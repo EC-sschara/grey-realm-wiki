@@ -5400,6 +5400,13 @@
       width: 100%;
     }
   </style>
+<style>
+    /* 折叠卡片里的动画暂停，展开时自动恢复 */
+    .punch-card.is-collapsed .card-content,
+    .punch-card.is-collapsed .card-content * {
+      animation-play-state: paused !important;
+    }
+  </style>
 </head>
 <body class="home-active">
   <div class="home-ocean" id="homeOcean" aria-hidden="true">
@@ -10148,20 +10155,63 @@
       // 此时副轮在连心线方向 (alphaDeg + 180) 必须恰好对准一个齿槽中心 (+180/z2)。
       const theta2Base = alphaDeg + 180 - 180 / z2;
       const speedDegPerSec = 5.4; // 优雅沉稳的机械转速（度/秒）
-      let startTs = null;
+      const TARGET_FPS = 120;     // JS 动画更新上限；实际显示仍取决于屏幕刷新率
+      const FRAME_MS = 1000 / TARGET_FPS;
+      let elapsed = 0;
+      let lastTs = 0;
+      let nextFrame = 0;
+      let heroVisible = true;
+      const reduceGears = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      if ('IntersectionObserver' in window) {
+        const gearObserver = new IntersectionObserver((entries) => {
+          heroVisible = entries[0].isIntersecting;
+        }, { rootMargin: '160px 0px' });
+        gearObserver.observe(svg);
+      }
+
+      function resetGearClock() {
+        lastTs = 0;
+        nextFrame = 0;
+      }
 
       function animateGears(ts) {
-        if (startTs === null) startTs = ts;
-        const elapsed = (ts - startTs) / 1000;
-        const delta1 = elapsed * speedDegPerSec;
-        const theta1 = alphaDeg + delta1;
-        const theta2 = theta2Base - (z1 / z2) * delta1;
-        const ringDeg = -delta1 * 0.35;
+        if (!lastTs) {
+          lastTs = ts;
+          nextFrame = ts;
+        }
 
-        g1.setAttribute('transform', `rotate(${theta1.toFixed(3)})`);
-        g2.setAttribute('transform', `rotate(${theta2.toFixed(3)})`);
-        ringGroup.setAttribute('transform', `rotate(${ringDeg.toFixed(3)})`);
+        const canRun = heroVisible && !document.hidden && !reduceGears.matches;
+        if (canRun) {
+          const dt = Math.min(50, ts - lastTs);
+          elapsed += dt / 1000;
+          lastTs = ts;
+
+          if (ts + 0.5 >= nextFrame) {
+            const delta1 = elapsed * speedDegPerSec;
+            const theta1 = alphaDeg + delta1;
+            const theta2 = theta2Base - (z1 / z2) * delta1;
+            const ringDeg = -delta1 * 0.35;
+
+            g1.setAttribute('transform', `rotate(${theta1.toFixed(3)})`);
+            g2.setAttribute('transform', `rotate(${theta2.toFixed(3)})`);
+            ringGroup.setAttribute('transform', `rotate(${ringDeg.toFixed(3)})`);
+
+            nextFrame += FRAME_MS;
+            if (nextFrame < ts) nextFrame = ts + FRAME_MS;
+          }
+        } else {
+          lastTs = ts;
+        }
+
         requestAnimationFrame(animateGears);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) resetGearClock();
+      });
+      if (reduceGears.addEventListener) {
+        reduceGears.addEventListener('change', resetGearClock);
       }
       requestAnimationFrame(animateGears);
     }
@@ -10661,7 +10711,15 @@
       const topBtn = document.getElementById('backToTopBtn');
       if (topBtn) topBtn.classList.toggle('visible', scrollTop > 260);
     }
-    window.addEventListener('scroll', updateScrollDecor, { passive: true });
+    let scrollDecorTicking = false;
+    window.addEventListener('scroll', () => {
+      if (scrollDecorTicking) return;
+      scrollDecorTicking = true;
+      requestAnimationFrame(() => {
+        updateScrollDecor();
+        scrollDecorTicking = false;
+      });
+    }, { passive: true });
     window.addEventListener('resize', () => {
       updateScrollDecor();
       renderMainWheel();
