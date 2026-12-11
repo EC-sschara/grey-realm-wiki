@@ -5379,10 +5379,8 @@
 <style>
     .hero-chassis-ticket.ticket-opening {
       transition:
-        height 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
-        padding-top 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
-        padding-bottom 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
-        border-width 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
+        clip-path 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
+        -webkit-clip-path 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
         opacity 0.35s ease;
     }
     .hero-chassis-ticket.ticket-opening .hero-block-ticket {
@@ -10878,12 +10876,14 @@
       let ticking = false;
 
       function closedStyles() {
-        ticket.style.height = '0px';
-        ticket.style.paddingTop = '0px';
-        ticket.style.paddingBottom = '0px';
-        ticket.style.borderWidth = '0px';
+        ticket.style.height = fullHeight ? `${fullHeight}px` : '0px';
+        ticket.style.paddingTop = '36px';
+        ticket.style.paddingBottom = '38px';
+        ticket.style.borderWidth = '2px';
+        ticket.style.clipPath = 'inset(100% 0 0 0)';
+        ticket.style.webkitClipPath = 'inset(100% 0 0 0)';
         ticket.style.overflow = 'hidden';
-        ticket.style.opacity = '0';
+        ticket.style.opacity = '1';
         ticket.style.visibility = 'hidden';
         ticket.style.pointerEvents = 'none';
         if (content) {
@@ -10909,6 +10909,8 @@
         ticket.style.paddingTop = '';
         ticket.style.paddingBottom = '';
         ticket.style.borderWidth = '';
+        ticket.style.clipPath = '';
+        ticket.style.webkitClipPath = '';
         if (slot) {
           slot.classList.remove('is-managed');
           slot.style.height = '';
@@ -10929,12 +10931,15 @@
           return;
         }
         const p = Math.min(1, Math.max(0, window.scrollY / snapY));
-        ticket.style.height = `${fullHeight * (1 - p)}px`;
-        ticket.style.paddingTop = `${36 * (1 - p)}px`;
-        ticket.style.paddingBottom = `${38 * (1 - p)}px`;
-        ticket.style.borderWidth = `${2 * (1 - p)}px`;
+        const clip = `inset(${(p * 100).toFixed(3)}% 0 0 0)`;
+        ticket.style.height = `${fullHeight}px`;
+        ticket.style.paddingTop = '36px';
+        ticket.style.paddingBottom = '38px';
+        ticket.style.borderWidth = '2px';
+        ticket.style.clipPath = clip;
+        ticket.style.webkitClipPath = clip;
         ticket.style.overflow = 'hidden';
-        ticket.style.opacity = String(1 - p * 0.92);
+        ticket.style.opacity = '1';
         ticket.style.visibility = p > 0.995 ? 'hidden' : 'visible';
         ticket.style.pointerEvents = p > 0.85 ? 'none' : '';
         if (content) {
@@ -10968,23 +10973,22 @@
 
         if (slot) slot.style.height = `${fullHeight}px`;
         ticket.classList.add('ticket-opening');
-        ticket.style.height = '0px';
-        ticket.style.paddingTop = '0px';
-        ticket.style.paddingBottom = '0px';
-        ticket.style.borderWidth = '0px';
-        ticket.style.opacity = '0';
+        ticket.style.height = `${fullHeight}px`;
+        ticket.style.paddingTop = '36px';
+        ticket.style.paddingBottom = '38px';
+        ticket.style.borderWidth = '2px';
+        ticket.style.clipPath = 'inset(100% 0 0 0)';
+        ticket.style.webkitClipPath = 'inset(100% 0 0 0)';
+        ticket.style.opacity = '1';
         ticket.style.visibility = 'visible';
         ticket.style.pointerEvents = 'none';
         ticket.style.overflow = 'hidden';
         if (content) content.style.opacity = '0';
 
-        // Force the zero state, then animate to the measured height.
+        // Force the fully clipped state, then reveal from top to bottom.
         void ticket.offsetHeight;
-        ticket.style.height = `${fullHeight}px`;
-        ticket.style.paddingTop = '36px';
-        ticket.style.paddingBottom = '38px';
-        ticket.style.borderWidth = '2px';
-        ticket.style.opacity = '1';
+        ticket.style.clipPath = 'inset(0 0 0 0)';
+        ticket.style.webkitClipPath = 'inset(0 0 0 0)';
         if (content) content.style.opacity = '1';
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
