@@ -5410,6 +5410,12 @@
       animation-play-state: paused !important;
     }
   </style>
+<style>
+    /* 展开卡片会改变文档高度；关闭浏览器滚动锚定，定位完全由脚本控制 */
+    html {
+      overflow-anchor: none;
+    }
+  </style>
 </head>
 <body class="home-active">
   <div class="home-ocean" id="homeOcean" aria-hidden="true">
@@ -9649,12 +9655,17 @@
       syncOtherworldEffect();
     }
 
+    function scrollAnchorToTop(anchor, behavior = 'smooth') {
+      if (!anchor) return;
+      const y = anchor.getBoundingClientRect().top + window.scrollY - 72;
+      window.scrollTo({ top: Math.max(0, y), behavior });
+    }
+
     function scrollCardTitleToTop(card) {
-      requestAnimationFrame(() => {
-        const anchor = card.querySelector('.card-title-bar') || card.querySelector('.punch-card-toggle') || card;
-        // scrollIntoView 会同时处理向上和向下定位，比手动算 scrollTo 更可靠。
-        anchor.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
-      });
+      const anchor = card.querySelector('.card-title-bar') || card.querySelector('.punch-card-toggle') || card;
+      // 卡片展开动画会改变文档高度；等布局稳定后再做一次精确定位。
+      requestAnimationFrame(() => scrollAnchorToTop(anchor, 'smooth'));
+      setTimeout(() => scrollAnchorToTop(anchor, 'auto'), 360);
     }
 
     function toggleCard(card) {
@@ -9795,10 +9806,10 @@
             ? (hostCard.querySelector('.card-title-bar') || hostCard)
             : el;
           if (anchor === el) {
-            const y = anchor.getBoundingClientRect().top + window.scrollY - 72;
-            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+            scrollAnchorToTop(anchor, 'smooth');
+            setTimeout(() => scrollAnchorToTop(anchor, 'auto'), 360);
           } else {
-            anchor.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+            scrollAnchorToTop(anchor, 'smooth');
           }
           el.classList.remove('card-flash');
           void el.offsetWidth;
