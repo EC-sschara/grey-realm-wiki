@@ -912,6 +912,9 @@
       border-bottom: none;
       flex: 1;
     }
+    .card-title-bar {
+      scroll-margin-top: 72px;
+    }
 
     .card-chevron {
       font-family: var(--font-mono);
@@ -9649,8 +9652,8 @@
     function scrollCardTitleToTop(card) {
       requestAnimationFrame(() => {
         const anchor = card.querySelector('.card-title-bar') || card.querySelector('.punch-card-toggle') || card;
-        const y = anchor.getBoundingClientRect().top + window.scrollY - 72;
-        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        // scrollIntoView 会同时处理向上和向下定位，比手动算 scrollTo 更可靠。
+        anchor.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
       });
     }
 
@@ -9791,8 +9794,12 @@
           const anchor = (el.classList.contains('punch-card') && hostCard)
             ? (hostCard.querySelector('.card-title-bar') || hostCard)
             : el;
-          const y = anchor.getBoundingClientRect().top + window.scrollY - 72;
-          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          if (anchor === el) {
+            const y = anchor.getBoundingClientRect().top + window.scrollY - 72;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          } else {
+            anchor.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+          }
           el.classList.remove('card-flash');
           void el.offsetWidth;
           el.classList.add('card-flash');
