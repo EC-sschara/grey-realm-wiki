@@ -5310,6 +5310,52 @@
       .eye-glance { animation: none; }
     }
   </style>
+<style>
+    /* 船票收起后的展开按钮 */
+    .expand-ticket-btn {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      z-index: 86;
+      transform: translate(-50%, -8px);
+      padding: 7px 18px;
+      background: linear-gradient(180deg, #e0c07b, #a97a32);
+      border: 1px solid #6b4a16;
+      color: #2a1908;
+      font-family: var(--font-serif);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 220, 0.65),
+        0 4px 14px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 1px 0 rgba(255, 248, 220, 0.55);
+      transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.2s ease;
+    }
+    body.home-active.ticket-collapsed .expand-ticket-btn {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    .expand-ticket-btn:hover {
+      background: linear-gradient(180deg, #efd391, #c08d3e);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 252, 226, 0.8),
+        0 4px 18px rgba(0, 0, 0, 0.65);
+    }
+    @media (max-width: 700px) {
+      .expand-ticket-btn {
+        top: 60px;
+        font-size: 0.72rem;
+        padding: 6px 14px;
+      }
+    }
+  </style>
 </head>
 <body class="home-active">
   <div class="home-ocean" id="homeOcean" aria-hidden="true">
@@ -5430,6 +5476,8 @@
       <span class="top-status" id="currentSectorStatus">VIEW: 主页 · 海关封面</span>
     </div>
   </header>
+
+  <button class="expand-ticket-btn" id="expandTicketBtn" type="button" aria-controls="ticketSlot">▴ 展开船票</button>
 
   <!-- 遮罩 -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -10768,15 +10816,34 @@
       if (!ticket) return;
       const slot = document.getElementById('ticketSlot');
       const key = document.getElementById('homeBoundaryKey');
+      const expandBtn = document.getElementById('expandTicketBtn');
       const content = ticket.querySelector('.hero-block-ticket');
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
       let fullHeight = 0;
       let snapY = 0;
       let lastY = window.scrollY;
       let snapped = false;
+      let collapsed = false;
       let ticking = false;
 
+      function closedStyles() {
+        ticket.style.height = '0px';
+        ticket.style.paddingTop = '0px';
+        ticket.style.paddingBottom = '0px';
+        ticket.style.borderWidth = '0px';
+        ticket.style.overflow = 'hidden';
+        ticket.style.opacity = '0';
+        ticket.style.visibility = 'hidden';
+        ticket.style.pointerEvents = 'none';
+        if (content) {
+          content.style.opacity = '0';
+          content.style.transform = '';
+        }
+      }
+
       function reset() {
+        collapsed = false;
+        document.body.classList.remove('ticket-collapsed');
         ticket.style.height = '';
         ticket.style.opacity = '';
         ticket.style.overflow = '';
@@ -10798,6 +10865,7 @@
       function update() {
         if (reduce.matches) { reset(); return; }
         if (!fullHeight || !snapY) return;
+        if (collapsed) { closedStyles(); return; }
         const p = Math.min(1, Math.max(0, window.scrollY / snapY));
         ticket.style.height = `${fullHeight * (1 - p)}px`;
         ticket.style.paddingTop = `${36 * (1 - p)}px`;
@@ -10811,6 +10879,25 @@
           content.style.opacity = String(Math.max(0, 1 - p * 1.45));
           content.style.transform = '';
         }
+      }
+
+      function collapseTicket() {
+        if (collapsed) return;
+        collapsed = true;
+        snapped = true;
+        document.body.classList.add('ticket-collapsed');
+        closedStyles();
+      }
+
+      function expandTicket() {
+        if (reduce.matches) { reset(); return; }
+        collapsed = false;
+        snapped = false;
+        document.body.classList.remove('ticket-collapsed');
+        lastY = window.scrollY;
+        update();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (expandBtn) expandBtn.blur();
       }
 
       function measure() {
@@ -10831,7 +10918,7 @@
           const keyTop = key.getBoundingClientRect().top + window.scrollY;
           snapY = Math.max(0, keyTop - 62);
         }
-        snapped = false;
+        if (!collapsed) snapped = false;
         lastY = window.scrollY;
         update();
       }
@@ -10839,11 +10926,17 @@
       function onScroll() {
         const y = window.scrollY;
         const goingDown = y > lastY;
-        if (goingDown && !snapped && snapY && y >= snapY - 100 && y <= snapY + 8) {
-          snapped = true;
-          window.scrollTo({ top: snapY, behavior: 'smooth' });
+
+        if (!collapsed && !reduce.matches && snapY) {
+          if (goingDown && !snapped && y >= snapY - 100 && y <= snapY + 8) {
+            snapped = true;
+            window.scrollTo({ top: snapY, behavior: 'smooth' });
+          }
+          if (goingDown && y >= snapY - 2) {
+            collapseTicket();
+          }
         }
-        if (y < snapY - 40) snapped = false;
+
         lastY = y;
         if (ticking) return;
         ticking = true;
@@ -10859,7 +10952,13 @@
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(measure);
       }
-      if (reduce.addEventListener) reduce.addEventListener('change', update);
+      if (expandBtn) expandBtn.addEventListener('click', expandTicket);
+      if (reduce.addEventListener) {
+        reduce.addEventListener('change', () => {
+          if (reduce.matches) reset();
+          else update();
+        });
+      }
     }
 
     initMeshedHeroGears();
