@@ -4800,6 +4800,7 @@
     .ticket-slot {
       display: flow-root;
       position: relative;
+      overflow-anchor: none;
     }
     .ticket-slot .hero-chassis-ticket { margin-bottom: 0; }
     .ticket-slot.is-managed .hero-chassis-ticket {
@@ -4813,7 +4814,7 @@
     }
     .home-boundary-key {
       position: relative;
-      height: 28px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -5311,41 +5312,42 @@
     }
   </style>
 <style>
-    /* 船票收起后，在主页内显示展开条 */
-    .ticket-collapsed-bar {
+    /* 船票收起后，分界线本身变成展开按钮 */
+    .ticket-expand-inline {
       display: none;
-      width: 100%;
-      padding: 12px 16px;
-      margin: 0 0 12px;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 5px 18px;
       background: linear-gradient(180deg, #e0c07b, #a97a32);
       border: 1px solid #6b4a16;
       color: #2a1908;
       font-family: var(--font-serif);
-      font-size: 0.86rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.14em;
-      text-align: center;
       cursor: pointer;
+      pointer-events: auto;
+      z-index: 2;
       box-shadow:
         inset 0 1px 0 rgba(255, 248, 220, 0.65),
-        0 4px 14px rgba(0, 0, 0, 0.45);
+        0 3px 12px rgba(0, 0, 0, 0.5);
       text-shadow: 0 1px 0 rgba(255, 248, 220, 0.55);
       transition: background 0.2s ease, box-shadow 0.2s ease;
     }
-    body.home-active.ticket-collapsed .ticket-collapsed-bar {
+    body.home-active.ticket-collapsed .ticket-expand-inline {
       display: block;
     }
-    .ticket-collapsed-bar:hover {
+    body.home-active.ticket-collapsed .home-boundary-key::before,
+    body.home-active.ticket-collapsed .home-boundary-key::after {
+      opacity: 0;
+    }
+    .ticket-expand-inline:hover {
       background: linear-gradient(180deg, #efd391, #c08d3e);
       box-shadow:
         inset 0 1px 0 rgba(255, 252, 226, 0.8),
-        0 4px 18px rgba(0, 0, 0, 0.6);
-    }
-    @media (max-width: 700px) {
-      .ticket-collapsed-bar {
-        font-size: 0.78rem;
-        padding: 10px 14px;
-      }
+        0 3px 16px rgba(0, 0, 0, 0.6);
     }
   </style>
 </head>
@@ -5554,8 +5556,6 @@
 
     <!-- ==================== 主页视图 ==================== -->
     <section class="view-panel active" id="view-home">
-      <button class="ticket-collapsed-bar" id="expandTicketBtn" type="button" aria-controls="ticketSlot">▴ 展开船票</button>
-
       <div class="ticket-slot" id="ticketSlot">
         <div class="hero-chassis hero-chassis-ticket">
         <span class="rivet tl"></span>
@@ -5588,7 +5588,10 @@
       </div>
       </div>
 
-      <div class="home-boundary-key" id="homeBoundaryKey" aria-hidden="true"></div>
+      <div class="home-boundary-key" id="homeBoundaryKey">
+        <button class="ticket-expand-inline" id="expandTicketBtn" type="button" aria-controls="ticketSlot">▴ 展开船票</button>
+      </div>
+
 
       <div class="hero-chassis hero-chassis-wiki">
         <span class="rivet tl"></span>
@@ -10879,15 +10882,13 @@
 
       function collapseTicket() {
         if (collapsed) return;
+        const slotTop = slot ? slot.getBoundingClientRect().top + window.scrollY : 0;
         collapsed = true;
         snapped = true;
         document.body.classList.add('ticket-collapsed');
         closedStyles();
         if (slot) slot.style.height = '0px';
-        if (expandBtn) {
-          const btnTop = expandBtn.getBoundingClientRect().top + window.scrollY;
-          window.scrollTo({ top: Math.max(0, btnTop - 72), behavior: 'auto' });
-        }
+        window.scrollTo({ top: Math.max(0, slotTop - 62), behavior: 'auto' });
       }
 
       function expandTicket() {
@@ -10928,10 +10929,6 @@
         const goingDown = y > lastY;
 
         if (!collapsed && !reduce.matches && snapY) {
-          if (goingDown && !snapped && y >= snapY - 100 && y <= snapY + 8) {
-            snapped = true;
-            window.scrollTo({ top: snapY, behavior: 'smooth' });
-          }
           if (goingDown && y >= snapY - 2) {
             collapseTicket();
           }
