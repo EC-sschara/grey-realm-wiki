@@ -9646,8 +9646,18 @@
       syncOtherworldEffect();
     }
 
+    function scrollCardTitleToTop(card) {
+      requestAnimationFrame(() => {
+        const anchor = card.querySelector('.card-title-bar') || card.querySelector('.punch-card-toggle') || card;
+        const y = anchor.getBoundingClientRect().top + window.scrollY - 72;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      });
+    }
+
     function toggleCard(card) {
-      setCardCollapsed(card, !card.classList.contains('is-collapsed'));
+      const willExpand = card.classList.contains('is-collapsed');
+      setCardCollapsed(card, !willExpand);
+      if (willExpand) scrollCardTitleToTop(card);
     }
 
     function toggleSectorCards(panelId) {
@@ -9778,8 +9788,11 @@
           if (hostCard) {
             setCardCollapsed(hostCard, false);
           }
-          const y = el.getBoundingClientRect().top + window.scrollY - 72;
-          window.scrollTo({ top: y, behavior: 'smooth' });
+          const anchor = (el.classList.contains('punch-card') && hostCard)
+            ? (hostCard.querySelector('.card-title-bar') || hostCard)
+            : el;
+          const y = anchor.getBoundingClientRect().top + window.scrollY - 72;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
           el.classList.remove('card-flash');
           void el.offsetWidth;
           el.classList.add('card-flash');
