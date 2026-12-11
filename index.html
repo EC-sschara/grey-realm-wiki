@@ -5376,6 +5376,25 @@
       }
     }
   </style>
+<style>
+    .hero-chassis-ticket.ticket-opening {
+      transition:
+        height 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
+        padding-top 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
+        padding-bottom 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
+        border-width 0.5s cubic-bezier(0.22, 0.78, 0.25, 1),
+        opacity 0.35s ease;
+    }
+    .hero-chassis-ticket.ticket-opening .hero-block-ticket {
+      transition: opacity 0.35s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-chassis-ticket.ticket-opening,
+      .hero-chassis-ticket.ticket-opening .hero-block-ticket {
+        transition: none;
+      }
+    }
+  </style>
 </head>
 <body class="home-active">
   <div class="home-ocean" id="homeOcean" aria-hidden="true">
@@ -10847,6 +10866,8 @@
       let lastY = window.scrollY;
       let snapped = false;
       let collapsed = false;
+      let opening = false;
+      let openTimer = null;
       let ticking = false;
 
       function closedStyles() {
@@ -10866,6 +10887,12 @@
 
       function reset() {
         collapsed = false;
+        opening = false;
+        if (openTimer) {
+          clearTimeout(openTimer);
+          openTimer = null;
+        }
+        ticket.classList.remove('ticket-opening');
         document.body.classList.remove('ticket-collapsed');
         ticket.style.height = '';
         ticket.style.opacity = '';
@@ -10887,6 +10914,7 @@
 
       function update() {
         if (reduce.matches) { reset(); return; }
+        if (opening) return;
         if (!fullHeight || !snapY) return;
         if (collapsed) {
           closedStyles();
@@ -10921,11 +10949,46 @@
 
       function expandTicket() {
         if (reduce.matches) { reset(); return; }
+        if (openTimer) {
+          clearTimeout(openTimer);
+          openTimer = null;
+        }
         collapsed = false;
         snapped = false;
+        opening = true;
         document.body.classList.remove('ticket-collapsed');
         measure();
+
+        if (slot) slot.style.height = `${fullHeight}px`;
+        ticket.classList.add('ticket-opening');
+        ticket.style.height = '0px';
+        ticket.style.paddingTop = '0px';
+        ticket.style.paddingBottom = '0px';
+        ticket.style.borderWidth = '0px';
+        ticket.style.opacity = '0';
+        ticket.style.visibility = 'visible';
+        ticket.style.pointerEvents = 'none';
+        ticket.style.overflow = 'hidden';
+        if (content) content.style.opacity = '0';
+
+        // Force the zero state, then animate to the measured height.
+        void ticket.offsetHeight;
+        ticket.style.height = `${fullHeight}px`;
+        ticket.style.paddingTop = '36px';
+        ticket.style.paddingBottom = '38px';
+        ticket.style.borderWidth = '2px';
+        ticket.style.opacity = '1';
+        if (content) content.style.opacity = '1';
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        openTimer = setTimeout(() => {
+          opening = false;
+          openTimer = null;
+          ticket.classList.remove('ticket-opening');
+          update();
+        }, 560);
+
         if (expandBtn) expandBtn.blur();
       }
 
@@ -10956,7 +11019,7 @@
         const y = window.scrollY;
         const goingDown = y > lastY;
 
-        if (!collapsed && !reduce.matches && snapY) {
+        if (!collapsed && !opening && !reduce.matches && snapY) {
           if (goingDown && y >= snapY - 2) {
             collapseTicket();
           }
