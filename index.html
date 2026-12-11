@@ -5311,48 +5311,40 @@
     }
   </style>
 <style>
-    /* 船票收起后的展开按钮 */
-    .expand-ticket-btn {
-      position: fixed;
-      top: 64px;
-      left: 50%;
-      z-index: 86;
-      transform: translate(-50%, -8px);
-      padding: 7px 18px;
+    /* 船票收起后，在主页内显示展开条 */
+    .ticket-collapsed-bar {
+      display: none;
+      width: 100%;
+      padding: 12px 16px;
+      margin: 0 0 12px;
       background: linear-gradient(180deg, #e0c07b, #a97a32);
       border: 1px solid #6b4a16;
       color: #2a1908;
       font-family: var(--font-serif);
-      font-size: 0.78rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
+      text-align: center;
       cursor: pointer;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
       box-shadow:
         inset 0 1px 0 rgba(255, 248, 220, 0.65),
-        0 4px 14px rgba(0, 0, 0, 0.55);
+        0 4px 14px rgba(0, 0, 0, 0.45);
       text-shadow: 0 1px 0 rgba(255, 248, 220, 0.55);
-      transition: opacity 0.25s ease, transform 0.25s ease, box-shadow 0.2s ease;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
-    body.home-active.ticket-collapsed .expand-ticket-btn {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translate(-50%, 0);
+    body.home-active.ticket-collapsed .ticket-collapsed-bar {
+      display: block;
     }
-    .expand-ticket-btn:hover {
+    .ticket-collapsed-bar:hover {
       background: linear-gradient(180deg, #efd391, #c08d3e);
       box-shadow:
         inset 0 1px 0 rgba(255, 252, 226, 0.8),
-        0 4px 18px rgba(0, 0, 0, 0.65);
+        0 4px 18px rgba(0, 0, 0, 0.6);
     }
     @media (max-width: 700px) {
-      .expand-ticket-btn {
-        top: 60px;
-        font-size: 0.72rem;
-        padding: 6px 14px;
+      .ticket-collapsed-bar {
+        font-size: 0.78rem;
+        padding: 10px 14px;
       }
     }
   </style>
@@ -5477,8 +5469,6 @@
     </div>
   </header>
 
-  <button class="expand-ticket-btn" id="expandTicketBtn" type="button" aria-controls="ticketSlot">▴ 展开船票</button>
-
   <!-- 遮罩 -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
@@ -5564,6 +5554,8 @@
 
     <!-- ==================== 主页视图 ==================== -->
     <section class="view-panel active" id="view-home">
+      <button class="ticket-collapsed-bar" id="expandTicketBtn" type="button" aria-controls="ticketSlot">▴ 展开船票</button>
+
       <div class="ticket-slot" id="ticketSlot">
         <div class="hero-chassis hero-chassis-ticket">
         <span class="rivet tl"></span>
@@ -10865,7 +10857,11 @@
       function update() {
         if (reduce.matches) { reset(); return; }
         if (!fullHeight || !snapY) return;
-        if (collapsed) { closedStyles(); return; }
+        if (collapsed) {
+          closedStyles();
+          if (slot) slot.style.height = '0px';
+          return;
+        }
         const p = Math.min(1, Math.max(0, window.scrollY / snapY));
         ticket.style.height = `${fullHeight * (1 - p)}px`;
         ticket.style.paddingTop = `${36 * (1 - p)}px`;
@@ -10887,6 +10883,11 @@
         snapped = true;
         document.body.classList.add('ticket-collapsed');
         closedStyles();
+        if (slot) slot.style.height = '0px';
+        if (expandBtn) {
+          const btnTop = expandBtn.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({ top: Math.max(0, btnTop - 72), behavior: 'auto' });
+        }
       }
 
       function expandTicket() {
@@ -10894,8 +10895,7 @@
         collapsed = false;
         snapped = false;
         document.body.classList.remove('ticket-collapsed');
-        lastY = window.scrollY;
-        update();
+        measure();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (expandBtn) expandBtn.blur();
       }
@@ -10911,7 +10911,7 @@
         ticket.style.borderWidth = '';
         fullHeight = ticket.offsetHeight;
         if (slot) {
-          slot.style.height = `${fullHeight}px`;
+          slot.style.height = collapsed ? '0px' : `${fullHeight}px`;
           slot.classList.add('is-managed');
         }
         if (key) {
