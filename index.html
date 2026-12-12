@@ -7109,7 +7109,10 @@
     </div>
   </header>
 
-  <audio id="bgMusicAudio" loop preload="auto" src="xqgba%20-%2014%20-%20Moss%20Islands%20Pt%201.mp3"></audio>
+  <audio id="bgMusicAudio" loop preload="auto" playsinline>
+    <source src="assets/audio/moss-islands-pt1.mp3" type="audio/mpeg">
+    您的浏览器不支持背景音乐播放。
+  </audio>
 
   <!-- 遮罩 -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -7212,7 +7215,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span id="drawerEngineVer">BABBAGE-ENGINE v0.8</span>
+      <span id="drawerEngineVer">BABBAGE-ENGINE GR-08</span>
       <span>BRASS DIFFERENCE INDEX</span>
     </div>
   </aside>
@@ -7265,8 +7268,8 @@
           </div>
           <div class="telemetry-cell">
             <span class="telemetry-label">REVISION // 最近更新</span>
-            <span class="telemetry-value" id="statRevision">2026-12-12</span>
-            <span class="telemetry-sub" id="statVersion">v0.8</span>
+            <span class="telemetry-value" id="statRevision">2026-12-13</span>
+            <span class="telemetry-sub" id="statVersion">GR-08</span>
           </div>
         </div>
 
@@ -11247,8 +11250,8 @@
   <script>
     // 版本元信息：每次更新档案时日期精确到日，版本号 +1
     const ARCHIVE_META = {
-      updatedAt: '2026-12-12',
-      version: '0.8'
+      updatedAt: '2026-12-13',
+      version: 'GR-08'
     };
 
     const SECTOR_META = {
@@ -11798,11 +11801,11 @@
       document.getElementById('statRevision').textContent = ARCHIVE_META.updatedAt;
       const versionSubEl = document.getElementById('statVersion');
       if (versionSubEl) {
-        versionSubEl.textContent = `v${ARCHIVE_META.version}`;
+        versionSubEl.textContent = `${ARCHIVE_META.version}`;
       }
       const engineVerEl = document.getElementById('drawerEngineVer');
       if (engineVerEl) {
-        engineVerEl.textContent = `BABBAGE-ENGINE v${ARCHIVE_META.version}`;
+        engineVerEl.textContent = `BABBAGE-ENGINE ${ARCHIVE_META.version}`;
       }
     }
 
@@ -14238,11 +14241,14 @@
       startMusic(1400);
 
       function unlockOnGesture(e) {
-        if (unlocked || userPaused) return;
+        if (unlocked || userPaused || !audio.paused) return;
         if (e.target && e.target.closest && e.target.closest('#bgmToggleBtn')) return;
         startMusic(1200);
       }
       window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+      window.addEventListener('touchstart', unlockOnGesture, { passive: true });
+      window.addEventListener('touchend', unlockOnGesture, { passive: true });
+      window.addEventListener('click', unlockOnGesture, { passive: true });
       window.addEventListener('keydown', unlockOnGesture, { passive: true });
 
       audio.addEventListener('play', () => syncBtn(true));
