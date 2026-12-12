@@ -7109,7 +7109,10 @@
     </div>
   </header>
 
-  <audio id="bgMusicAudio" loop preload="auto" src="assets/audio/moss-islands-pt1.mp3"></audio>
+  <audio id="bgMusicAudio" loop preload="auto" playsinline>
+    <source src="assets/audio/moss-islands-pt1.mp3" type="audio/mpeg">
+    您的浏览器不支持背景音乐播放。
+  </audio>
 
   <!-- 遮罩 -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -14224,11 +14227,14 @@
       startMusic(1400);
 
       function unlockOnGesture(e) {
-        if (unlocked || userPaused) return;
+        if (unlocked || userPaused || !audio.paused) return;
         if (e.target && e.target.closest && e.target.closest('#bgmToggleBtn')) return;
         startMusic(1200);
       }
       window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+      window.addEventListener('touchstart', unlockOnGesture, { passive: true });
+      window.addEventListener('touchend', unlockOnGesture, { passive: true });
+      window.addEventListener('click', unlockOnGesture, { passive: true });
       window.addEventListener('keydown', unlockOnGesture, { passive: true });
 
       audio.addEventListener('play', () => syncBtn(true));
