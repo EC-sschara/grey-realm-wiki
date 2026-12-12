@@ -4773,7 +4773,7 @@
     }
   </style>
 <style>
-    /* GR-08 蓝色小字 */
+    /* v0.8 蓝色小字 */
     #drawerEngineVer { color: var(--mist-light); }
   </style>
 <style>
@@ -7109,10 +7109,7 @@
     </div>
   </header>
 
-  <audio id="bgMusicAudio" loop preload="auto" playsinline>
-    <source src="assets/audio/moss-islands-pt1.mp3" type="audio/mpeg">
-    您的浏览器不支持背景音乐播放。
-  </audio>
+  <audio id="bgMusicAudio" loop preload="auto" src="xqgba%20-%2014%20-%20Moss%20Islands%20Pt%201.mp3"></audio>
 
   <!-- 遮罩 -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -7215,7 +7212,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span id="drawerEngineVer">BABBAGE-ENGINE GR-08</span>
+      <span id="drawerEngineVer">BABBAGE-ENGINE v0.8</span>
       <span>BRASS DIFFERENCE INDEX</span>
     </div>
   </aside>
@@ -7268,8 +7265,8 @@
           </div>
           <div class="telemetry-cell">
             <span class="telemetry-label">REVISION // 最近更新</span>
-            <span class="telemetry-value" id="statRevision">2026-12-13</span>
-            <span class="telemetry-sub" id="statVersion">GR-08</span>
+            <span class="telemetry-value" id="statRevision">2026-12-12</span>
+            <span class="telemetry-sub" id="statVersion">v0.8</span>
           </div>
         </div>
 
@@ -11250,8 +11247,8 @@
   <script>
     // 版本元信息：每次更新档案时日期精确到日，版本号 +1
     const ARCHIVE_META = {
-      updatedAt: '2026-12-13',
-      version: 'GR-08'
+      updatedAt: '2026-12-12',
+      version: '0.8'
     };
 
     const SECTOR_META = {
@@ -11801,11 +11798,11 @@
       document.getElementById('statRevision').textContent = ARCHIVE_META.updatedAt;
       const versionSubEl = document.getElementById('statVersion');
       if (versionSubEl) {
-        versionSubEl.textContent = `${ARCHIVE_META.version}`;
+        versionSubEl.textContent = `v${ARCHIVE_META.version}`;
       }
       const engineVerEl = document.getElementById('drawerEngineVer');
       if (engineVerEl) {
-        engineVerEl.textContent = `BABBAGE-ENGINE ${ARCHIVE_META.version}`;
+        engineVerEl.textContent = `BABBAGE-ENGINE v${ARCHIVE_META.version}`;
       }
     }
 
@@ -13235,11 +13232,17 @@
 
         const float PI = 3.14159265;
         const mat2 OCT_ROT = mat2(0.80, -0.60, 0.60, 0.80);
+        const mat2 SEA_ROT = mat2(0.80, 0.60, -0.60, 0.80);
 
+        // 移动端 fp16/fp32 双精度安全哈希（先 mod 64 控幅，再用小常数非线性混合，杜绝安卓 GPU 精度塌陷）
         float hash21(vec2 p) {
-          p = fract(p * vec2(127.1, 311.7));
-          p += dot(p, p + 34.23);
-          return fract(p.x * p.y);
+          p = mod(p, 64.0);
+          float x = fract(p.x * 0.1031 + p.y * 0.1731);
+          float y = fract(p.y * 0.1030 + p.x * 0.1373);
+          float d = x * (y + 0.3713) + y * (x + 0.5179);
+          x = fract((x + d) * 2.7183);
+          y = fract((y + d) * 3.1416);
+          return fract(x * (y + 0.6180) * 7.3891 + y * 4.6692);
         }
 
         float vnoise(vec2 p) {
@@ -13253,13 +13256,13 @@
           return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
         }
 
-        // 平滑 5 层 FBM（用于云雾和泡沫纹理）
+        // 平滑 5 层 FBM（小偏移保持移动端浮点高精度）
         float fbm(vec2 p) {
           float v = 0.0;
           float a = 0.5;
           for (int i = 0; i < 5; i++) {
             v += a * vnoise(p);
-            p = OCT_ROT * p * 2.03 + vec2(17.1, 31.7);
+            p = OCT_ROT * p * 2.02 + vec2(3.7, 5.3);
             a *= 0.5;
           }
           return v;
@@ -13278,79 +13281,86 @@
           return fbm(p + 1.85 * r + drift * t * 0.55);
         }
 
-        // 尖峰海浪基函数（模拟真实海洋陡峭波峰与宽阔波谷）
+        // 尖峰海浪基函数（平滑绝对值 + 安全 pow 钳制，杜绝移动端斜向网格穿帮与 NaN）
         float seaOctave(vec2 uv, float choppy) {
           uv += vnoise(uv) * 0.85;
-          vec2 wv = 1.0 - abs(sin(uv));
-          vec2 swv = abs(cos(uv));
-          wv = mix(wv, swv, wv);
-          return pow(1.0 - pow(wv.x * wv.y, 0.65), choppy);
+          vec2 s = sin(uv);
+          vec2 c = cos(uv);
+          vec2 wv = 1.0 - sqrt(s * s + 0.008);
+          vec2 swv = sqrt(c * c + 0.008);
+          wv = mix(wv, swv, clamp(wv, 0.0, 1.0));
+          float prod = clamp(wv.x * wv.y, 0.002, 0.998);
+          float base = clamp(1.0 - pow(prod, 0.65), 0.002, 1.0);
+          return pow(base, choppy);
         }
 
-        // 粗海面高度（用于射线高度精化，快速稳定）
+        // 粗海面高度（纯旋转矩阵 + 合理倍频，避免高频爆炸与精度崩坏）
         float seaHeightCoarse(vec2 p, float t) {
-          float freq = 0.23;
-          float amp = 0.48;
-          float choppy = 3.1;
+          float freq = 0.28;
+          float amp = 0.46;
+          float choppy = 2.9;
           vec2 uv = p;
-          uv.x *= 0.80;
+          uv.x *= 0.82;
           float h = 0.0;
           for (int i = 0; i < 3; i++) {
             float d1 = seaOctave((uv + vec2(t * 0.64, -t * 0.36)) * freq, choppy);
             float d2 = seaOctave((uv + vec2(-t * 0.46, -t * 0.60)) * freq, choppy);
             h += (d1 + d2) * amp;
-            uv = mat2(1.62, 1.18, -1.18, 1.62) * uv;
-            freq *= 1.88;
+            uv = SEA_ROT * uv;
+            freq *= 1.92;
             amp *= 0.25;
             choppy = mix(choppy, 1.1, 0.24);
           }
           // 低频深海涌浪
-          h += 0.22 * sin(p.x * 0.14 + p.y * 0.28 - t * 0.78);
-          h += 0.14 * sin(p.x * -0.22 + p.y * 0.19 - t * 0.54 + 1.3);
+          h += 0.20 * sin(p.x * 0.14 + p.y * 0.28 - t * 0.78);
+          h += 0.13 * sin(p.x * -0.22 + p.y * 0.19 - t * 0.54 + 1.3);
           return h;
         }
 
         // 精细海面高度（用于法线计算、毛细碎波与白沫）
         float seaHeightDetailed(vec2 p, float t, float distFade) {
-          float freq = 0.23;
-          float amp = 0.48;
-          float choppy = 3.1;
+          float freq = 0.28;
+          float amp = 0.46;
+          float choppy = 2.9;
           vec2 uv = p;
-          uv.x *= 0.80;
+          uv.x *= 0.82;
           float h = 0.0;
           for (int i = 0; i < 6; i++) {
             float d1 = seaOctave((uv + vec2(t * 0.64, -t * 0.36)) * freq, choppy);
             float d2 = seaOctave((uv + vec2(-t * 0.46, -t * 0.60)) * freq, choppy);
             float detailWeight = (i >= 3) ? distFade : 1.0;
             h += (d1 + d2) * amp * detailWeight;
-            uv = mat2(1.62, 1.18, -1.18, 1.62) * uv;
-            freq *= 1.88;
+            uv = SEA_ROT * uv;
+            freq *= 1.92;
             amp *= 0.24;
             choppy = mix(choppy, 1.05, 0.22);
           }
-          h += 0.22 * sin(p.x * 0.14 + p.y * 0.28 - t * 0.78);
-          h += 0.14 * sin(p.x * -0.22 + p.y * 0.19 - t * 0.54 + 1.3);
+          h += 0.20 * sin(p.x * 0.14 + p.y * 0.28 - t * 0.78);
+          h += 0.13 * sin(p.x * -0.22 + p.y * 0.19 - t * 0.54 + 1.3);
           return h;
         }
 
-        // 射线与起伏海面的二分求交（无拉伸拖影，波峰轮廓清晰）
+        // 射线与起伏海面的稳定求交（紧致高度边界 + 远景平滑过渡，消除中景水平断层条纹）
         float traceSea(vec3 ro, vec3 rd, float t) {
-          float dMin = max(0.8, (1.25 - ro.y) / min(rd.y, -0.0005));
-          float dMax = min(220.0, (-0.55 - ro.y) / min(rd.y, -0.0005));
-          if (dMax <= dMin) return min(220.0, -ro.y / min(rd.y, -0.0005));
+          float denom = min(rd.y, -0.0006);
+          float flatD = min(220.0, -ro.y / denom);
+          if (flatD > 110.0) return flatD;
+
+          float dMin = max(0.8, (0.95 - ro.y) / denom);
+          float dMax = min(135.0, (-0.30 - ro.y) / denom);
+          if (dMax <= dMin) return flatD;
 
           float seaT = t * 0.88;
           float prevD = dMin;
-          float prevErr = (ro.y + rd.y * prevD) - seaHeightCoarse((ro.xz + rd.xz * prevD) * 0.48, seaT) * 0.52;
-
-          // 先线性探测区间，再做二分精化
           float lo = dMin;
           float hi = dMax;
           bool found = false;
-          for (int i = 1; i <= 6; i++) {
-            float curD = mix(dMin, dMax, float(i) / 6.0);
+
+          for (int i = 1; i <= 8; i++) {
+            float curD = mix(dMin, dMax, float(i) / 8.0);
             vec3 pos = ro + rd * curD;
-            float err = pos.y - seaHeightCoarse(pos.xz * 0.48, seaT) * 0.52;
+            float dispFade = smoothstep(125.0, 28.0, curD);
+            float err = pos.y - seaHeightCoarse(pos.xz * 0.48, seaT) * 0.48 * dispFade;
             if (err <= 0.0) {
               lo = prevD;
               hi = curD;
@@ -13358,17 +13368,17 @@
               break;
             }
             prevD = curD;
-            prevErr = err;
           }
 
           if (!found) {
-            return min(220.0, -ro.y / min(rd.y, -0.0005));
+            return flatD;
           }
 
           for (int j = 0; j < 5; j++) {
             float mid = 0.5 * (lo + hi);
             vec3 pos = ro + rd * mid;
-            float err = pos.y - seaHeightCoarse(pos.xz * 0.48, seaT) * 0.52;
+            float dispFade = smoothstep(125.0, 28.0, mid);
+            float err = pos.y - seaHeightCoarse(pos.xz * 0.48, seaT) * 0.48 * dispFade;
             if (err > 0.0) lo = mid;
             else hi = mid;
           }
@@ -13403,7 +13413,7 @@
           // 2) 柔焦杏仁眼裂（由上下抛物弧构成，边缘大幅羽化与雾气融合）
           float eyeHalfW = 0.245;
           float nx = clamp(ep.x / eyeHalfW, -1.25, 1.25);
-          float arch = max(0.0, 1.0 - nx * nx);
+          float arch = max(0.0001, 1.0 - nx * nx);
           float lidHalfH = 0.088 * pow(arch, 0.88) + 0.004;
           float lidDist = abs(ep.y + hazeWobble * 0.45) - lidHalfH;
 
@@ -13492,7 +13502,7 @@
 
           // 破云微光（异界没有太阳，随 ow 平滑隐去）
           float sunVis = 1.0 - ow;
-          float sunAmt = max(dot(rd, sunDir), 0.0);
+          float sunAmt = max(dot(rd, sunDir), 0.0001);
           col += vec3(0.96, 0.97, 0.95) * pow(sunAmt, 12.0) * 0.26 * sunVis;
           col += vec3(1.00, 0.99, 0.96) * pow(sunAmt, 110.0) * 0.36 * sunVis;
 
@@ -13560,9 +13570,9 @@
             nrm = normalize(mix(vec3(0.0, 1.0, 0.0), nrm, smoothstep(190.0, 14.0, dist)));
 
             vec3 V = -rd;
-            float NdotV = clamp(dot(nrm, V), 0.0, 1.0);
+            float NdotV = clamp(dot(nrm, V), 0.0, 0.999);
             // Schlick 菲涅尔反射
-            float fresnel = 0.025 + 0.975 * pow(1.0 - NdotV, 4.4);
+            float fresnel = 0.025 + 0.975 * pow(max(1.0 - NdotV, 0.0001), 4.4);
 
             // 反射天空（含天空之眼亮紫柔光倒影）
             vec3 reflDir = reflect(rd, nrm);
@@ -13574,7 +13584,8 @@
             vec3 deepWater = mix(vec3(0.048, 0.078, 0.102), vec3(0.095, 0.038, 0.175), ow);
             vec3 shallowTint = mix(vec3(0.13, 0.22, 0.26), vec3(0.27, 0.12, 0.44), ow);
             float crestFactor = smoothstep(0.38, 1.32, hC);
-            float sss = pow(clamp(dot(V, -sunDir + nrm * 0.45), 0.0, 1.0), 3.0) * crestFactor * 0.60 * sunVisSea;
+            float sssBase = clamp(dot(V, -sunDir + nrm * 0.45), 0.0001, 1.0);
+            float sss = pow(sssBase, 3.0) * crestFactor * 0.60 * sunVisSea;
             vec3 waterBody = mix(deepWater, shallowTint, clamp(crestFactor * 0.60 + sss, 0.0, 1.0));
 
             // 混合水体与天空反射（异界适当压低反射权重以突出深紫色海体）
@@ -13586,7 +13597,7 @@
             if (eyeAmt > 0.002) {
               vec3 eyeLightDir = normalize(vec3(0.0, 0.24, 1.0));
               vec3 He = normalize(eyeLightDir + V);
-              float NdotHe = max(dot(nrm, He), 0.0);
+              float NdotHe = max(dot(nrm, He), 0.0001);
               float eyeGlint = pow(NdotHe, 26.0) * 0.34 + pow(NdotHe, 140.0) * 0.95 * distFade;
               seaCol += vec3(0.84, 0.56, 1.00) * eyeGlint * eyeAmt;
             }
@@ -13594,7 +13605,7 @@
             // 太阳碎波面高光（仅在正常世界生效，异界没有太阳故完全移除）
             if (sunVisSea > 0.001) {
               vec3 H = normalize(sunDir + V);
-              float NdotH = max(dot(nrm, H), 0.0);
+              float NdotH = max(dot(nrm, H), 0.0001);
               float specBroad = pow(NdotH, 32.0) * 0.26;
               float specSharp = pow(NdotH, 260.0) * 1.45 * distFade;
               seaCol += vec3(0.93, 0.96, 0.98) * (specBroad + specSharp) * sunVisSea;
@@ -13614,7 +13625,7 @@
             seaCol = mix(seaCol, foamCol, foamMask);
 
             // 远景大气雾化直接融入地平线精确天色，实现无缝海天交融
-            float aerialFog = 1.0 - exp(-pow(dist * 0.0175, 1.35));
+            float aerialFog = 1.0 - exp(-pow(max(dist * 0.0175, 0.0001), 1.35));
             float horizonSoft = smoothstep(-0.024, 0.0, rd.y);
             col = mix(seaCol, horizonSkyCol, clamp(max(aerialFog, horizonSoft), 0.0, 1.0));
           }
@@ -14227,14 +14238,11 @@
       startMusic(1400);
 
       function unlockOnGesture(e) {
-        if (unlocked || userPaused || !audio.paused) return;
+        if (unlocked || userPaused) return;
         if (e.target && e.target.closest && e.target.closest('#bgmToggleBtn')) return;
         startMusic(1200);
       }
       window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
-      window.addEventListener('touchstart', unlockOnGesture, { passive: true });
-      window.addEventListener('touchend', unlockOnGesture, { passive: true });
-      window.addEventListener('click', unlockOnGesture, { passive: true });
       window.addEventListener('keydown', unlockOnGesture, { passive: true });
 
       audio.addEventListener('play', () => syncBtn(true));
