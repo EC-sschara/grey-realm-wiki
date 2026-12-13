@@ -14401,6 +14401,7 @@
         { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3', title: 'NCRVeteranRanger · Bonelight Sonata' }
       ];
       let currentTrack = -1;
+      let playQueue = [];
       let fadeRaf = 0;
       let userPaused = false;
       let unlocked = false;
@@ -14440,13 +14441,36 @@
         }
       }
 
-      function selectNextTrack() {
-        let next = 0;
+      function randomTrackIndex(exclude) {
+        let idx = 0;
         if (BGM_TRACKS.length > 1) {
           do {
-            next = Math.floor(Math.random() * BGM_TRACKS.length);
-          } while (next === currentTrack);
+            idx = Math.floor(Math.random() * BGM_TRACKS.length);
+          } while (idx === exclude);
         }
+        return idx;
+      }
+
+      // 按当前时钟秒数决定：1~7 对应第 1~7 首；8 随机 1 首；9 随机 2 首；0 随机 3 首。
+      function fillQueueBySecond() {
+        const digit = new Date().getSeconds() % 10;
+        playQueue = [];
+        if (digit >= 1 && digit <= 7) {
+          playQueue.push(digit - 1);
+          return;
+        }
+        const count = digit === 8 ? 1 : (digit === 9 ? 2 : 3);
+        let previous = currentTrack;
+        for (let i = 0; i < count; i++) {
+          const idx = randomTrackIndex(previous);
+          playQueue.push(idx);
+          previous = idx;
+        }
+      }
+
+      function selectNextTrack() {
+        if (!playQueue.length) fillQueueBySecond();
+        const next = playQueue.shift();
         currentTrack = next;
         const track = BGM_TRACKS[next];
         audio.pause();
@@ -14496,7 +14520,7 @@
         btn.blur();
       });
 
-      // 先随机选一首；首次进入尝试自动播放，被拦截则在首次点击/按键时启动
+      // 先按当前秒数选曲；首次进入尝试自动播放，被拦截则在首次点击/按键时启动
       selectNextTrack();
       startMusic(1400);
 
