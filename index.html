@@ -4802,7 +4802,11 @@
     /* 主页：上层灰雾，下层灰海 */
     .home-ocean {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 100vh;
+      height: 100dvh;
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
@@ -4822,9 +4826,10 @@
     }
     .home-ocean-canvas {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      left: -2%;
+      top: -2%;
+      width: 104%;
+      height: 104%;
       display: block;
       pointer-events: none;
     }
@@ -14087,8 +14092,9 @@
       }
 
       function resize() {
-        const vw = window.innerWidth || 1280;
-        const vh = window.innerHeight || 720;
+        const vv = window.visualViewport;
+        const vw = Math.max(1, Math.round(vv ? vv.width : (window.innerWidth || 1280)));
+        const vh = Math.max(1, Math.round(vv ? vv.height : (window.innerHeight || 720)));
         // 按设备分级控制渲染像素预算（兼顾清晰度与手机端 120Hz 下的流畅帧率）
         const dpr = Math.min(window.devicePixelRatio || 1, isMobileGpu ? 0.9 : (mode === 'webgl' ? 1.2 : 1.0));
         const maxW = isMobileGpu ? 460 : (mode === 'webgl' ? 1360 : 1280);
@@ -14295,12 +14301,17 @@
       resize();
       syncRunState();
 
-      window.addEventListener('resize', () => {
+      function handleViewportResize() {
         resize();
-        if (!running && isActive()) {
+        if (isActive()) {
           renderFrame(pausedElapsed || 12.0);
         }
-      }, { passive: true });
+      }
+      window.addEventListener('resize', handleViewportResize, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', handleViewportResize, { passive: true });
+        window.visualViewport.addEventListener('scroll', handleViewportResize, { passive: true });
+      }
 
       document.addEventListener('visibilitychange', syncRunState);
 
