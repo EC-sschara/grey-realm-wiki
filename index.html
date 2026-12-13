@@ -1692,10 +1692,12 @@
     }
     .read-progress-fill {
       height: 100%;
-      width: 0%;
+      width: 100%;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
       background: linear-gradient(90deg, var(--brass-dim), var(--brass-shine), var(--lamp-amber));
       box-shadow: 0 0 10px rgba(245, 171, 61, 0.8);
-      transition: width 0.08s linear;
+      will-change: transform;
     }
     .top-toggle-btn {
       top: 11px;
@@ -1817,8 +1819,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      flex: 1;
-      min-height: 0;
+      flex: 0 0 auto;
     }
 
     .wheel-header-bar {
@@ -4241,15 +4242,13 @@
       box-shadow: 0 0 20px rgba(228, 189, 103, 0.12), 0 10px 28px rgba(0, 0, 0, 0.42);
     }
 
-    /* 异界寄染：紫雾纸底、呼吸标题、紫徽 */
+    /* 异界寄染：静态紫雾纸底、呼吸标题、紫徽 */
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint {
       background:
         radial-gradient(circle at 8% 12%, rgba(120, 60, 200, 0.16), transparent 34%),
         radial-gradient(circle at 92% 88%, rgba(90, 40, 150, 0.14), transparent 38%),
         repeating-linear-gradient(135deg, rgba(120, 60, 200, 0.035) 0 1px, transparent 1px 10px),
         linear-gradient(180deg, #efeff2 0%, #e1e1e6 100%);
-      background-size: 160% 160%, 150% 150%, 10px 10px, auto;
-      animation: taint-aura 10s ease-in-out infinite alternate;
       border-color: rgba(140, 80, 220, 0.45);
       box-shadow: 0 0 26px rgba(120, 60, 200, 0.16), 0 14px 36px rgba(0, 0, 0, 0.62);
     }
@@ -4257,8 +4256,6 @@
       background:
         radial-gradient(circle at 20% 20%, rgba(120, 60, 200, 0.07), transparent 40%),
         radial-gradient(circle at 80% 80%, rgba(120, 60, 200, 0.07), transparent 45%);
-      background-size: 160% 160%, 150% 150%;
-      animation: taint-content-aura 12s ease-in-out infinite alternate;
     }
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title {
       color: #9b6ad8;
@@ -4428,42 +4425,25 @@
     #workshop-group .punch-card > .punch-strip { position: relative; z-index: 1; }
     #workshop-group .punch-card:hover::after { opacity: 0.3; }
 
-    /* 寄染：虚空外框 + 纸芯 + 眼与符环 */
+    /* 寄染：静态虚空外框 + 干净静态纸芯 */
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint {
       padding: 8px;
       background:
-        radial-gradient(circle at 18% 16%, rgba(120, 60, 200, 0.42), transparent 38%),
-        radial-gradient(circle at 82% 84%, rgba(60, 20, 110, 0.48), transparent 44%),
-        repeating-linear-gradient(45deg, rgba(160, 80, 220, 0.12) 0 1px, transparent 1px 8px),
+        radial-gradient(circle at 18% 16%, rgba(120, 60, 200, 0.36), transparent 40%),
+        radial-gradient(circle at 82% 84%, rgba(60, 20, 110, 0.42), transparent 46%),
+        repeating-linear-gradient(45deg, rgba(160, 80, 220, 0.1) 0 1px, transparent 1px 8px),
         linear-gradient(135deg, #1a0f2a 0%, #0a0610 100%);
-      background-size: 180% 180%, 160% 160%, 8px 8px, auto;
-      animation: taint-frame-drift 12s ease-in-out infinite alternate;
+      animation: none;
       border-color: rgba(140, 80, 220, 0.6);
       box-shadow: 0 0 32px rgba(120, 60, 200, 0.3), inset 0 0 26px rgba(0, 0, 0, 0.7);
     }
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint::after {
-      content: "";
-      position: absolute;
-      right: -26px;
-      bottom: -26px;
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      background: repeating-conic-gradient(from 20deg, rgba(160, 106, 216, 0.6) 0deg 3deg, transparent 3deg 14deg);
-      -webkit-mask: radial-gradient(circle, transparent 0 48%, #000 49% 66%, transparent 67%);
-      mask: radial-gradient(circle, transparent 0 48%, #000 49% 66%, transparent 67%);
-      opacity: 0.2;
-      animation: dlc-gear-spin 22s linear infinite reverse;
-      pointer-events: none;
-      z-index: 2;
+      content: none;
+      animation: none;
     }
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-content {
-      background:
-        radial-gradient(circle at 20% 20%, rgba(120, 60, 200, 0.08), transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(120, 60, 200, 0.08), transparent 45%),
-        linear-gradient(180deg, #efeff2 0%, #e1e1e6 100%);
-      background-size: 160% 160%, 150% 150%, auto;
-      animation: taint-content-aura 12s ease-in-out infinite alternate;
+      background: linear-gradient(180deg, #efeff2 0%, #e1e1e6 100%);
+      animation: none;
       position: relative;
       z-index: 1;
     }
@@ -5662,6 +5642,28 @@
       }
     }
     @media (max-width: 820px) {
+      .archive-drawer .drawer-header {
+        padding: 11px 16px 10px 16px;
+      }
+      .archive-drawer .drawer-plate-serial {
+        white-space: nowrap;
+        font-size: 0.54rem;
+      }
+      .archive-drawer .drawer-close-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 4px 9px;
+      }
+      .archive-drawer .drum-frame {
+        height: 212px;
+        min-height: 212px;
+        flex-shrink: 0;
+      }
+      .archive-drawer .subdrum-frame {
+        height: 142px;
+        min-height: 142px;
+        flex-shrink: 0;
+      }
       .archive-drawer .drum-gear-rail { width: 24px; }
       .archive-drawer .drum-stage,
       .archive-drawer .drum-reading-window,
@@ -5671,6 +5673,15 @@
       .archive-drawer .drum-side-pinion { width: 22px; height: 22px; left: -3px; }
       .archive-drawer .drum-side-pinion.top { top: calc(50% - 46px); }
       .archive-drawer .drum-side-pinion.bottom { top: calc(50% + 24px); }
+      .archive-drawer .drawer-footer {
+        padding: 7px 14px;
+        font-size: 0.56rem;
+        letter-spacing: 0.06em;
+        gap: 8px;
+      }
+      .archive-drawer .drawer-footer span {
+        white-space: nowrap;
+      }
     }
   </style>
 <style>
@@ -6973,6 +6984,67 @@
       .top-bgm-label {
         font-size: 0.72rem;
         letter-spacing: 0.02em;
+      }
+
+      /* ================= 移动端综合性能优化（释放 GPU 合成与滚动开销） ================= */
+      /* 1. WebGL 海洋引擎已覆盖全屏时，停掉冗余的 72px 全屏模糊雾层 */
+      .mist-atmosphere {
+        display: none;
+      }
+      /* 2. 移动端移除覆盖在实时动态 WebGL 画布上的高成本 backdrop-filter（逐帧重采样极耗带宽） */
+      .top-bar,
+      .drawer-backdrop,
+      .ticket-backdrop,
+      .ocean-drag-hint,
+      .hero-chassis.hero-chassis-wiki,
+      body.otherworld-active .sector-banner,
+      body.otherworld-active .rules-group-chassis,
+      body.otherworld-active .punch-card:not(#lore-otherworld-taint) {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .hero-chassis.hero-chassis-wiki {
+        background:
+          radial-gradient(circle at 86% 14%, rgba(107, 145, 163, 0.16), transparent 44%),
+          radial-gradient(circle at 14% 88%, rgba(197, 150, 66, 0.12), transparent 48%),
+          linear-gradient(155deg, rgba(28, 23, 18, 0.78) 0%, rgba(18, 15, 12, 0.82) 58%, rgba(13, 19, 24, 0.84) 100%);
+      }
+      body.otherworld-active .sector-banner,
+      body.otherworld-active .rules-group-chassis {
+        background: rgba(18, 14, 26, 0.72) !important;
+      }
+      body.otherworld-active .punch-card:not(#lore-otherworld-taint) {
+        background: linear-gradient(180deg, rgba(242, 234, 216, 0.86), rgba(231, 220, 199, 0.8)) !important;
+      }
+      /* 3. 简化四角角标滤镜，避免每帧对 SVG 叠加 blur + drop-shadow */
+      .corner-sigil {
+        filter: none;
+        opacity: 0.5;
+      }
+      /* 4. 异界滚动时避免重绘大型动画粒子与多背景位移 */
+      .punch-card {
+        contain: layout style;
+      }
+      /* 5. 关闭长列表外层昂贵的背景持续漂移动画，保持静态精致质感 */
+      .market-entry-dlc,
+      #market-page-workshop .market-page-head,
+      .food-poison-card,
+      .food-poison {
+        animation: none !important;
+      }
+    }
+    /* 当首页/异界启用 WebGL 海洋时，桌面端也关闭多余的 CSS 全屏 72px 雾层 */
+    body.ocean-engine-ready.home-active .mist-atmosphere,
+    body.ocean-engine-ready.otherworld-active .mist-atmosphere,
+    body.ocean-engine-ready.ocean-view-mode .mist-atmosphere {
+      display: none;
+    }
+  </style>
+<style>
+    /* 手机版：隐藏差分机索引里两个转轮的控制按钮；桌面版保留 */
+    @media (max-width: 820px) {
+      .archive-drawer .drum-controls {
+        display: none !important;
       }
     }
   </style>
@@ -11945,65 +12017,92 @@
       // 此时副轮在连心线方向 (alphaDeg + 180) 必须恰好对准一个齿槽中心 (+180/z2)。
       const theta2Base = alphaDeg + 180 - 180 / z2;
       const speedDegPerSec = 5.4; // 优雅沉稳的机械转速（度/秒）
-      const TARGET_FPS = 120;     // JS 动画更新上限；实际显示仍取决于屏幕刷新率
+      const isCompactDevice = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+      const TARGET_FPS = isCompactDevice ? 30 : 60;
       const FRAME_MS = 1000 / TARGET_FPS;
       let elapsed = 0;
       let lastTs = 0;
       let nextFrame = 0;
       let heroVisible = true;
+      let gearRaf = 0;
       const reduceGears = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-      if ('IntersectionObserver' in window) {
-        const gearObserver = new IntersectionObserver((entries) => {
-          heroVisible = entries[0].isIntersecting;
-        }, { rootMargin: '160px 0px' });
-        gearObserver.observe(svg);
+      function shouldRunGears() {
+        const cls = document.body.classList;
+        return (
+          heroVisible &&
+          cls.contains('home-active') &&
+          !cls.contains('ocean-view-mode') &&
+          !document.hidden &&
+          !reduceGears.matches
+        );
       }
 
-      function resetGearClock() {
+      function stopGearLoop() {
+        if (gearRaf) {
+          cancelAnimationFrame(gearRaf);
+          gearRaf = 0;
+        }
         lastTs = 0;
         nextFrame = 0;
       }
 
+      function syncGearLoop() {
+        if (shouldRunGears()) {
+          if (!gearRaf) gearRaf = requestAnimationFrame(animateGears);
+        } else {
+          stopGearLoop();
+        }
+      }
+
+      if ('IntersectionObserver' in window) {
+        const gearObserver = new IntersectionObserver((entries) => {
+          heroVisible = entries[0].isIntersecting;
+          syncGearLoop();
+        }, { rootMargin: '160px 0px' });
+        gearObserver.observe(svg);
+      }
+
       function animateGears(ts) {
+        if (!shouldRunGears()) {
+          stopGearLoop();
+          return;
+        }
         if (!lastTs) {
           lastTs = ts;
           nextFrame = ts;
         }
 
-        const canRun = heroVisible && !document.hidden && !reduceGears.matches;
-        if (canRun) {
-          const dt = Math.min(50, ts - lastTs);
-          elapsed += dt / 1000;
-          lastTs = ts;
+        const dt = Math.min(50, ts - lastTs);
+        elapsed += dt / 1000;
+        lastTs = ts;
 
-          if (ts + 0.5 >= nextFrame) {
-            const delta1 = elapsed * speedDegPerSec;
-            const theta1 = alphaDeg + delta1;
-            const theta2 = theta2Base - (z1 / z2) * delta1;
-            const ringDeg = -delta1 * 0.35;
+        if (ts + 0.5 >= nextFrame) {
+          const delta1 = elapsed * speedDegPerSec;
+          const theta1 = alphaDeg + delta1;
+          const theta2 = theta2Base - (z1 / z2) * delta1;
+          const ringDeg = -delta1 * 0.35;
 
-            g1.setAttribute('transform', `rotate(${theta1.toFixed(3)})`);
-            g2.setAttribute('transform', `rotate(${theta2.toFixed(3)})`);
-            ringGroup.setAttribute('transform', `rotate(${ringDeg.toFixed(3)})`);
+          g1.setAttribute('transform', `rotate(${theta1.toFixed(2)})`);
+          g2.setAttribute('transform', `rotate(${theta2.toFixed(2)})`);
+          ringGroup.setAttribute('transform', `rotate(${ringDeg.toFixed(2)})`);
 
-            nextFrame += FRAME_MS;
-            if (nextFrame < ts) nextFrame = ts + FRAME_MS;
-          }
-        } else {
-          lastTs = ts;
+          nextFrame += FRAME_MS;
+          if (nextFrame < ts) nextFrame = ts + FRAME_MS;
         }
 
-        requestAnimationFrame(animateGears);
+        gearRaf = requestAnimationFrame(animateGears);
       }
 
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) resetGearClock();
-      });
+      document.addEventListener('visibilitychange', syncGearLoop);
       if (reduceGears.addEventListener) {
-        reduceGears.addEventListener('change', resetGearClock);
+        reduceGears.addEventListener('change', syncGearLoop);
       }
-      requestAnimationFrame(animateGears);
+      new MutationObserver(syncGearLoop).observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+      syncGearLoop();
     }
 
     // ================= 2. 左侧抽屉 3D 机械转轮导航 =================
@@ -12515,13 +12614,13 @@
       }, { passive: true });
     }
 
-    // 阅读进度条与返回顶部黄铜圆钮联动
+    // 阅读进度条与返回顶部黄铜圆钮联动（使用 transform:scaleX 避免滚动触发重排）
     function updateScrollDecor() {
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
       const bar = document.getElementById('readProgressFill');
-      if (bar) bar.style.width = ratio.toFixed(1) + '%';
+      if (bar) bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
       const topBtn = document.getElementById('backToTopBtn');
       if (topBtn) topBtn.classList.toggle('visible', scrollTop > 260);
     }
@@ -13185,6 +13284,7 @@
       if (!container || !canvas) return;
 
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isMobileGpu = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
       let rafId = 0;
       let startTime = performance.now();
       let pausedElapsed = 0;
@@ -13204,6 +13304,14 @@
       let lastDragTime = 0;
       let activeDragId = null;
       let lastTickNow = performance.now();
+      let lastRenderNow = 0;
+      let lastScrollActivity = 0;
+
+      if (isMobileGpu) {
+        window.addEventListener('scroll', () => {
+          lastScrollActivity = performance.now();
+        }, { passive: true });
+      }
 
       function isActive() {
         const cls = document.body.classList;
@@ -13214,7 +13322,7 @@
         ) && !document.hidden;
       }
 
-      // ---------- WebGL 着色器 ----------
+      // ---------- WebGL 着色器（按桌面/移动端自动分级编译，兼顾画质与流畅帧率） ----------
       const VERT_SRC = `
         attribute vec2 aPos;
         varying vec2 vUv;
@@ -13226,6 +13334,7 @@
 
       const FRAG_SRC = `
         precision highp float;
+        #define MOBILE_GPU ${isMobileGpu ? 1 : 0}
         varying vec2 vUv;
         uniform vec2 uRes;
         uniform float uTime;
@@ -13259,11 +13368,15 @@
           return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
         }
 
-        // 平滑 5 层 FBM（小偏移保持移动端浮点高精度）
+        // 平滑 FBM（桌面 5 层 / 移动端 3 层，大幅降低移动端片元算力开销）
         float fbm(vec2 p) {
           float v = 0.0;
           float a = 0.5;
+          #if MOBILE_GPU
+          for (int i = 0; i < 3; i++) {
+          #else
           for (int i = 0; i < 5; i++) {
+          #endif
             v += a * vnoise(p);
             p = OCT_ROT * p * 2.02 + vec2(3.7, 5.3);
             a *= 0.5;
@@ -13271,17 +13384,21 @@
           return v;
         }
 
-        // 域扭曲流动迷雾（双层平流卷曲，形成真实丝缕流动感）
+        // 域扭曲流动迷雾（移动端单层平流卷曲、桌面双层平流卷曲，兼具丝缕流动感与高帧率）
         float flowingFog(vec2 p, float t, vec2 drift) {
           vec2 q = vec2(
             fbm(p + drift * t),
             fbm(p + vec2(5.2, 1.3) + drift * t * 0.82)
           );
+          #if MOBILE_GPU
+          return fbm(p + 2.05 * q + drift * t * 0.72);
+          #else
           vec2 r = vec2(
             fbm(p + 2.35 * q + vec2(1.7, 9.2) + drift * t * 1.18),
             fbm(p + 2.35 * q + vec2(8.3, 2.8) + vec2(drift.x * 0.9, -drift.y * 0.6) * t)
           );
           return fbm(p + 1.85 * r + drift * t * 0.55);
+          #endif
         }
 
         // 尖峰海浪基函数（平滑绝对值 + 安全 pow 钳制，杜绝移动端斜向网格穿帮与 NaN）
@@ -13305,7 +13422,11 @@
           vec2 uv = p;
           uv.x *= 0.82;
           float h = 0.0;
+          #if MOBILE_GPU
+          for (int i = 0; i < 2; i++) {
+          #else
           for (int i = 0; i < 3; i++) {
+          #endif
             float d1 = seaOctave((uv + vec2(t * 0.64, -t * 0.36)) * freq, choppy);
             float d2 = seaOctave((uv + vec2(-t * 0.46, -t * 0.60)) * freq, choppy);
             h += (d1 + d2) * amp;
@@ -13320,7 +13441,7 @@
           return h;
         }
 
-        // 精细海面高度（用于法线计算、毛细碎波与白沫）
+        // 精细海面高度（桌面 6 层 / 移动端 4 层，流畅且保留浪峰质感）
         float seaHeightDetailed(vec2 p, float t, float distFade) {
           float freq = 0.28;
           float amp = 0.46;
@@ -13328,10 +13449,15 @@
           vec2 uv = p;
           uv.x *= 0.82;
           float h = 0.0;
+          #if MOBILE_GPU
+          for (int i = 0; i < 4; i++) {
+            float detailWeight = (i >= 2) ? distFade : 1.0;
+          #else
           for (int i = 0; i < 6; i++) {
+            float detailWeight = (i >= 3) ? distFade : 1.0;
+          #endif
             float d1 = seaOctave((uv + vec2(t * 0.64, -t * 0.36)) * freq, choppy);
             float d2 = seaOctave((uv + vec2(-t * 0.46, -t * 0.60)) * freq, choppy);
-            float detailWeight = (i >= 3) ? distFade : 1.0;
             h += (d1 + d2) * amp * detailWeight;
             uv = SEA_ROT * uv;
             freq *= 1.92;
@@ -13343,14 +13469,14 @@
           return h;
         }
 
-        // 射线与起伏海面的稳定求交（紧致高度边界 + 远景平滑过渡，消除中景水平断层条纹）
+        // 射线与起伏海面的稳定求交（紧致高度边界 + 远景平滑过渡）
         float traceSea(vec3 ro, vec3 rd, float t) {
           float denom = min(rd.y, -0.0006);
           float flatD = min(220.0, -ro.y / denom);
-          if (flatD > 110.0) return flatD;
+          if (flatD > 105.0) return flatD;
 
           float dMin = max(0.8, (0.95 - ro.y) / denom);
-          float dMax = min(135.0, (-0.30 - ro.y) / denom);
+          float dMax = min(130.0, (-0.30 - ro.y) / denom);
           if (dMax <= dMin) return flatD;
 
           float seaT = t * 0.88;
@@ -13359,10 +13485,18 @@
           float hi = dMax;
           bool found = false;
 
-          for (int i = 1; i <= 8; i++) {
-            float curD = mix(dMin, dMax, float(i) / 8.0);
+          #if MOBILE_GPU
+          const int LIN_STEPS = 5;
+          const int BIN_STEPS = 3;
+          #else
+          const int LIN_STEPS = 8;
+          const int BIN_STEPS = 5;
+          #endif
+
+          for (int i = 1; i <= LIN_STEPS; i++) {
+            float curD = mix(dMin, dMax, float(i) / float(LIN_STEPS));
             vec3 pos = ro + rd * curD;
-            float dispFade = smoothstep(125.0, 28.0, curD);
+            float dispFade = smoothstep(120.0, 26.0, curD);
             float err = pos.y - seaHeightCoarse(pos.xz * 0.48, seaT) * 0.48 * dispFade;
             if (err <= 0.0) {
               lo = prevD;
@@ -13377,10 +13511,10 @@
             return flatD;
           }
 
-          for (int j = 0; j < 5; j++) {
+          for (int j = 0; j < BIN_STEPS; j++) {
             float mid = 0.5 * (lo + hi);
             vec3 pos = ro + rd * mid;
-            float dispFade = smoothstep(125.0, 28.0, mid);
+            float dispFade = smoothstep(120.0, 26.0, mid);
             float err = pos.y - seaHeightCoarse(pos.xz * 0.48, seaT) * 0.48 * dispFade;
             if (err > 0.0) lo = mid;
             else hi = mid;
@@ -13493,8 +13627,8 @@
           return skyCol;
         }
 
-        // 北极阴翳雾天穹色 / 异界浅紫迷雾天穹色（供天空与海面反射共用）
-        vec3 evalSky(vec3 rd, vec3 sunDir, float t, float ow, float eyeAmt) {
+        // 北极阴翳雾天穹色 / 异界浅紫迷雾天穹色（withClouds=false 用于海面反射与地平线，节省大量片元开销）
+        vec3 evalSky(vec3 rd, vec3 sunDir, float t, float ow, float eyeAmt, bool withClouds) {
           float h = clamp(rd.y, 0.0, 1.0);
           vec3 zenith = mix(vec3(0.54, 0.59, 0.64), vec3(0.52, 0.40, 0.68), ow);
           vec3 midSky = mix(vec3(0.67, 0.72, 0.76), vec3(0.71, 0.60, 0.86), ow);
@@ -13513,7 +13647,7 @@
           col = blendSkyEye(col, rd, t, eyeAmt);
 
           // 高空流云纹理（平滑过渡至地平线）
-          if (rd.y > 0.005) {
+          if (withClouds && rd.y > 0.005) {
             vec2 cloudUv = rd.xz / (rd.y + 0.18) * 0.62;
             float c1 = flowingFog(cloudUv * 1.15, t * 0.28, vec2(0.24, 0.04));
             float c2 = fbm(cloudUv * 2.5 + vec2(t * 0.09, -t * 0.02));
@@ -13550,12 +13684,11 @@
           // 破云微光方向（偏右上方）
           vec3 sunDir = normalize(vec3(0.46, 0.23, 1.0));
 
-          // 计算当前视线对应的天空与地平线大气底色（海面雾化融进同一底色，消除地平线接缝）
-          vec3 skyCol = evalSky(vec3(rd.x, max(rd.y, 0.0), rd.z), sunDir, t, ow, eyeAmt);
-          vec3 horizonSkyCol = evalSky(normalize(vec3(rd.x, 0.0, rd.z)), sunDir, t, ow, eyeAmt * 0.4);
-          vec3 col = skyCol;
-
-          if (rd.y < 0.0) {
+          vec3 col;
+          if (rd.y >= 0.0) {
+            col = evalSky(rd, sunDir, t, ow, eyeAmt, true);
+          } else {
+            vec3 horizonSkyCol = evalSky(normalize(vec3(rd.x, 0.0, rd.z)), sunDir, t, ow, eyeAmt * 0.4, false);
             float dist = traceSea(ro, rd, t);
             vec3 hitPos = ro + rd * dist;
             vec2 seaP = hitPos.xz * 0.48;
@@ -13577,10 +13710,10 @@
             // Schlick 菲涅尔反射
             float fresnel = 0.025 + 0.975 * pow(max(1.0 - NdotV, 0.0001), 4.4);
 
-            // 反射天空（含天空之眼亮紫柔光倒影）
+            // 反射天空（含天空之眼亮紫柔光倒影；海面反射免去高空流云采样大幅提速）
             vec3 reflDir = reflect(rd, nrm);
             reflDir.y = max(reflDir.y, 0.012);
-            vec3 reflCol = evalSky(reflDir, sunDir, t, ow, eyeAmt);
+            vec3 reflCol = evalSky(reflDir, sunDir, t, ow, eyeAmt, false);
 
             // 水体色：主页为冷灰蓝绿深海，异界为幽邃深紫海洋（异界无太阳透射高光）
             float sunVisSea = 1.0 - ow;
@@ -13614,18 +13747,21 @@
               seaCol += vec3(0.93, 0.96, 0.98) * (specBroad + specSharp) * sunVisSea;
             }
 
-            // 浪峰白沫蕾丝与风吹泡沫条带
-            float foamNoise = fbm(seaP * 2.9 + vec2(t * 0.18, -t * 0.10));
-            float foamFine = vnoise(seaP * 11.0 + vec2(-t * 0.28, t * 0.16));
-            float slope = 1.0 - clamp(nrm.y, 0.0, 1.0);
-            float crestFoam = smoothstep(0.84, 1.38, hC + foamNoise * 0.46 + slope * 0.45) * (0.42 + 0.58 * foamFine);
-            float streakNoise = fbm(vec2(seaP.x * 0.52 + foamNoise * 0.72, seaP.y * 2.2 - t * 0.20));
-            float windStreaks = smoothstep(0.62, 0.85, streakNoise) * smoothstep(0.48, 1.08, hC) * 0.42;
-            float foamMask = clamp((crestFoam * 0.68 + windStreaks) * smoothstep(95.0, 6.5, dist), 0.0, 0.82);
-            vec3 foamDark = mix(vec3(0.66, 0.73, 0.77), vec3(0.66, 0.52, 0.84), ow);
-            vec3 foamBright = mix(vec3(0.90, 0.93, 0.95), vec3(0.89, 0.81, 0.98), ow);
-            vec3 foamCol = mix(foamDark, foamBright, 0.5 + 0.5 * clamp(nrm.y, 0.0, 1.0));
-            seaCol = mix(seaCol, foamCol, foamMask);
+            // 浪峰白沫蕾丝与风吹泡沫条带（远景自动跳过采样）
+            float foamFade = smoothstep(95.0, 6.5, dist);
+            if (foamFade > 0.01) {
+              float foamNoise = fbm(seaP * 2.9 + vec2(t * 0.18, -t * 0.10));
+              float foamFine = vnoise(seaP * 11.0 + vec2(-t * 0.28, t * 0.16));
+              float slope = 1.0 - clamp(nrm.y, 0.0, 1.0);
+              float crestFoam = smoothstep(0.84, 1.38, hC + foamNoise * 0.46 + slope * 0.45) * (0.42 + 0.58 * foamFine);
+              float streakNoise = fbm(vec2(seaP.x * 0.52 + foamNoise * 0.72, seaP.y * 2.2 - t * 0.20));
+              float windStreaks = smoothstep(0.62, 0.85, streakNoise) * smoothstep(0.48, 1.08, hC) * 0.42;
+              float foamMask = clamp((crestFoam * 0.68 + windStreaks) * foamFade, 0.0, 0.82);
+              vec3 foamDark = mix(vec3(0.66, 0.73, 0.77), vec3(0.66, 0.52, 0.84), ow);
+              vec3 foamBright = mix(vec3(0.90, 0.93, 0.95), vec3(0.89, 0.81, 0.98), ow);
+              vec3 foamCol = mix(foamDark, foamBright, 0.5 + 0.5 * clamp(nrm.y, 0.0, 1.0));
+              seaCol = mix(seaCol, foamCol, foamMask);
+            }
 
             // 远景大气雾化直接融入地平线精确天色，实现无缝海天交融
             float aerialFog = 1.0 - exp(-pow(max(dist * 0.0175, 0.0001), 1.35));
@@ -13633,46 +13769,60 @@
             col = mix(seaCol, horizonSkyCol, clamp(max(aerialFog, horizonSoft), 0.0, 1.0));
           }
 
-          // ---------- 多层流动迷雾系统（主页灰白流雾 / 异界浅紫流雾，按视差随左右环视同步平移） ----------
+          // ---------- 多层流动迷雾系统（按垂直覆盖带提前剪枝，避免无效像素重复采样） ----------
           // 1) 高空厚重流雾层（自左向右持续漫流）
-          vec2 fogUvHigh = vec2((uv.x * aspect + uYaw * 0.65) * 1.15, uv.y * 2.1);
-          float fogHigh = flowingFog(fogUvHigh, t * 0.22, vec2(-0.22, 0.03));
           float highBand = smoothstep(0.38, 0.70, uv.y) * smoothstep(1.06, 0.72, uv.y);
-          float highAlpha = smoothstep(0.28, 0.78, fogHigh) * highBand * 0.46;
-          vec3 highFogCol = mix(vec3(0.86, 0.89, 0.91), vec3(0.88, 0.80, 0.97), ow);
-          col = mix(col, highFogCol, highAlpha);
+          if (highBand > 0.005) {
+            vec2 fogUvHigh = vec2((uv.x * aspect + uYaw * 0.65) * 1.15, uv.y * 2.1);
+            float fogHigh = flowingFog(fogUvHigh, t * 0.22, vec2(-0.22, 0.03));
+            float highAlpha = smoothstep(0.28, 0.78, fogHigh) * highBand * 0.46;
+            vec3 highFogCol = mix(vec3(0.86, 0.89, 0.91), vec3(0.88, 0.80, 0.97), ow);
+            col = mix(col, highFogCol, highAlpha);
+          }
 
-          // 2) 海平线主迷雾墙（双层交错翻涌）
-          vec2 fogUvHoriz = vec2((uv.x * aspect + uYaw * 0.95) * 1.60, (uv.y - horizonY) * 4.0);
-          float fogHorizA = flowingFog(fogUvHoriz, t * 0.32, vec2(-0.30, -0.02));
-          float fogHorizB = flowingFog(fogUvHoriz * 1.65 + vec2(3.4, -1.9), t * 0.40, vec2(0.18, 0.03));
-          float horizDensity = fogHorizA * 0.64 + fogHorizB * 0.36;
+          // 2) 海平线主迷雾墙（双层交错翻涌；移动端单层卷曲即可达到自然流雾效果）
           float horizBand = exp(-pow((uv.y - (horizonY - 0.015)) / 0.165, 2.0));
-          float horizAlpha = smoothstep(0.22, 0.74, horizDensity) * horizBand * 0.82;
-          vec3 horizFogA = mix(vec3(0.71, 0.76, 0.80), vec3(0.75, 0.64, 0.90), ow);
-          vec3 horizFogB = mix(vec3(0.92, 0.95, 0.97), vec3(0.93, 0.86, 0.99), ow);
-          vec3 horizFogCol = mix(horizFogA, horizFogB, smoothstep(0.32, 0.76, fogHorizB));
-          col = mix(col, horizFogCol, horizAlpha);
+          if (horizBand > 0.008) {
+            vec2 fogUvHoriz = vec2((uv.x * aspect + uYaw * 0.95) * 1.60, (uv.y - horizonY) * 4.0);
+            float fogHorizA = flowingFog(fogUvHoriz, t * 0.32, vec2(-0.30, -0.02));
+            #if MOBILE_GPU
+            float fogHorizB = fbm(fogUvHoriz * 1.65 + vec2(3.4 + t * 0.18, -1.9 + t * 0.03));
+            #else
+            float fogHorizB = flowingFog(fogUvHoriz * 1.65 + vec2(3.4, -1.9), t * 0.40, vec2(0.18, 0.03));
+            #endif
+            float horizDensity = fogHorizA * 0.64 + fogHorizB * 0.36;
+            float horizAlpha = smoothstep(0.22, 0.74, horizDensity) * horizBand * 0.82;
+            vec3 horizFogA = mix(vec3(0.71, 0.76, 0.80), vec3(0.75, 0.64, 0.90), ow);
+            vec3 horizFogB = mix(vec3(0.92, 0.95, 0.97), vec3(0.93, 0.86, 0.99), ow);
+            vec3 horizFogCol = mix(horizFogA, horizFogB, smoothstep(0.32, 0.76, fogHorizB));
+            col = mix(col, horizFogCol, horizAlpha);
+          }
 
           // 3) 海面掠波低空平流雾带（丝缕状贴水滑行，流动方向清晰可见）
-          vec2 fogUvLow = vec2((uv.x * aspect + uYaw * 1.25) * 2.05, uv.y * 3.0);
-          float fogLow = flowingFog(fogUvLow + vec2(0.0, 2.5), t * 0.44, vec2(-0.42, 0.045));
-          float fogWisp = fbm(fogUvLow * 2.7 + vec2(-t * 0.28, t * 0.06));
           float lowBand = smoothstep(0.0, 0.30, uv.y) * smoothstep(0.68, 0.26, uv.y);
-          float lowAlpha = smoothstep(0.36, 0.78, fogLow * 0.68 + fogWisp * 0.32) * lowBand * 0.44;
-          vec3 lowFogA = mix(vec3(0.74, 0.80, 0.84), vec3(0.78, 0.67, 0.93), ow);
-          vec3 lowFogB = mix(vec3(0.88, 0.92, 0.94), vec3(0.92, 0.85, 0.99), ow);
-          vec3 lowFogCol = mix(lowFogA, lowFogB, smoothstep(0.35, 0.82, fogWisp));
-          col = mix(col, lowFogCol, lowAlpha);
+          if (lowBand > 0.005) {
+            vec2 fogUvLow = vec2((uv.x * aspect + uYaw * 1.25) * 2.05, uv.y * 3.0);
+            float fogLow = flowingFog(fogUvLow + vec2(0.0, 2.5), t * 0.44, vec2(-0.42, 0.045));
+            float fogWisp = fbm(fogUvLow * 2.7 + vec2(-t * 0.28, t * 0.06));
+            float lowAlpha = smoothstep(0.36, 0.78, fogLow * 0.68 + fogWisp * 0.32) * lowBand * 0.44;
+            vec3 lowFogA = mix(vec3(0.74, 0.80, 0.84), vec3(0.78, 0.67, 0.93), ow);
+            vec3 lowFogB = mix(vec3(0.88, 0.92, 0.94), vec3(0.92, 0.85, 0.99), ow);
+            vec3 lowFogCol = mix(lowFogA, lowFogB, smoothstep(0.35, 0.82, fogWisp));
+            col = mix(col, lowFogCol, lowAlpha);
+          }
 
-          // 4) 前景近海流雾丝缕（左右边缘更明显，烘托景深）
-          vec2 fogUvFore = vec2((uv.x * aspect + uYaw * 1.55) * 1.50, uv.y * 2.35);
-          float fogFore = flowingFog(fogUvFore + vec2(7.1, 4.3), t * 0.54, vec2(-0.52, -0.03));
+          // 4) 前景近海流雾丝缕（桌面端保留，移动端已由低空雾带覆盖以省下整屏片元算力）
+          #if !MOBILE_GPU
           float edgeWeight = 0.52 + 0.48 * smoothstep(0.15, 0.95, abs(uv.x - 0.5) * 2.0);
           float foreBand = smoothstep(0.56, 0.0, uv.y) * edgeWeight;
-          float foreAlpha = smoothstep(0.42, 0.84, fogFore) * foreBand * 0.34;
-          vec3 foreFogCol = mix(vec3(0.68, 0.75, 0.80), vec3(0.76, 0.64, 0.92), ow);
-          col = mix(col, foreFogCol, foreAlpha);
+          if (foreBand > 0.005) {
+            vec2 fogUvFore = vec2((uv.x * aspect + uYaw * 1.55) * 1.50, uv.y * 2.35);
+            float fogFore = flowingFog(fogUvFore + vec2(7.1, 4.3), t * 0.54, vec2(-0.52, -0.03));
+            float foreAlpha = smoothstep(0.42, 0.84, fogFore) * foreBand * 0.34;
+            vec3 foreFogCol = mix(vec3(0.68, 0.75, 0.80), vec3(0.76, 0.64, 0.92), ow);
+            col = mix(col, foreFogCol, foreAlpha);
+          }
+          #endif
 
           // 电影级柔和暗角
           vec2 vigUv = uv * 2.0 - 1.0;
@@ -13914,12 +14064,15 @@
       function resize() {
         const vw = window.innerWidth || 1280;
         const vh = window.innerHeight || 720;
-        // 限制渲染分辨率兼顾清晰度与高帧率
-        const dpr = Math.min(window.devicePixelRatio || 1, mode === 'webgl' ? 1.25 : 1.0);
-        const maxW = mode === 'webgl' ? 1440 : 1280;
-        const scale = Math.min(dpr, maxW / Math.max(vw, 1));
-        const targetW = Math.max(320, Math.round(vw * scale));
-        const targetH = Math.max(200, Math.round(vh * scale));
+        // 按设备分级控制渲染像素预算（兼顾清晰度与手机端 120Hz 下的流畅帧率）
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobileGpu ? 0.9 : (mode === 'webgl' ? 1.2 : 1.0));
+        const maxW = isMobileGpu ? 460 : (mode === 'webgl' ? 1360 : 1280);
+        const maxPixels = isMobileGpu ? 210000 : 1100000;
+        let scale = Math.min(dpr, maxW / Math.max(vw, 1));
+        const pxScale = Math.sqrt(maxPixels / Math.max(vw * vh, 1));
+        scale = Math.min(scale, pxScale);
+        const targetW = Math.max(240, Math.round(vw * scale));
+        const targetH = Math.max(180, Math.round(vh * scale));
         if (canvas.width !== targetW || canvas.height !== targetH) {
           canvas.width = targetW;
           canvas.height = targetH;
@@ -13954,10 +14107,18 @@
         if (!running) return;
         const dt = Math.min(0.1, Math.max(0.001, (now - lastTickNow) * 0.001));
         lastTickNow = now;
-        const isOw = document.body.classList.contains('otherworld-active');
-        const isOceanView = document.body.classList.contains('ocean-view-mode');
+        const cls = document.body.classList;
+        const isOw = cls.contains('otherworld-active');
+        const isOceanView = cls.contains('ocean-view-mode');
         const targetOw = isOw ? 1 : 0;
         const targetEye = (isOw && isOceanView) ? 1 : 0;
+        const transitioning =
+          Math.abs(targetOw - otherworldMix) > 0.001 ||
+          Math.abs(targetEye - skyEyeMix) > 0.001 ||
+          isDraggingOcean ||
+          Math.abs(yawVel) > 0.002 ||
+          Math.abs(targetYaw - yaw) > 0.001;
+
         if (Math.abs(targetOw - otherworldMix) > 0.001) {
           otherworldMix += (targetOw - otherworldMix) * Math.min(1, dt * 4.5);
         } else {
@@ -13982,6 +14143,20 @@
         } else {
           yaw = targetYaw;
         }
+
+        // 移动端自适应帧率节流：防止 120Hz 屏幕下背景海面抢占主线程与 GPU，优先保障页面滚动跟手
+        if (isMobileGpu) {
+          const isScrollingPage = !isOceanView && (now - lastScrollActivity < 140);
+          const drawerCovering = cls.contains('drawer-open') && !isOceanView;
+          const minInterval = transitioning
+            ? 20   // 拖动/切换态约 50fps
+            : (isOceanView ? 30 : 45); // 观海态约 33fps，正文背景约 22fps
+          if (isScrollingPage || drawerCovering || (now - lastRenderNow < minInterval)) {
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+        }
+        lastRenderNow = now;
         const elapsedSec = pausedElapsed + (now - startTime) * 0.001;
         renderFrame(elapsedSec, otherworldMix, skyEyeMix, yaw);
         rafId = requestAnimationFrame(tick);
