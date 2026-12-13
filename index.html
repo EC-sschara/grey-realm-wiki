@@ -14392,8 +14392,9 @@
 
       const TARGET_VOL = 0.5;
       const BGM_TRACKS = [
-        { src: 'assets/audio/ghostbei-dusk-a-05.mp3', title: '幽灵碑 · dusk a 05' },
         { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3', title: 'xqgba · Frozen Remains Pt 1' },
+        { src: 'assets/audio/moss-islands-pt1.mp3', title: 'xqgba · Moss Islands Pt 1' },
+        { src: 'assets/audio/ghostbei-dusk-a-05.mp3', title: '幽灵碑 · dusk a 05' },
         { src: 'assets/audio/ghostbei-dusk-a-01.mp3', title: '幽灵碑 · dusk a 01' },
         { src: 'assets/audio/ghostbei-dusk-a-02.mp3', title: '幽灵碑 · dusk a 02' },
         { src: 'assets/audio/ncrveteranranger-stargrid.mp3', title: 'NCRVeteranRanger · Stargrid' },
@@ -14451,17 +14452,16 @@
         return idx;
       }
 
-      // 按当前时钟秒数决定：1~7 对应第 1~7 首；8 随机 1 首；9 随机 2 首；0 随机 3 首。
+      // 按当前时钟秒数决定：1~8 对应第 1~8 首；9 和 0 都随机 2 首。
       function fillQueueBySecond() {
         const digit = new Date().getSeconds() % 10;
         playQueue = [];
-        if (digit >= 1 && digit <= 7) {
+        if (digit >= 1 && digit <= 8) {
           playQueue.push(digit - 1);
           return;
         }
-        const count = digit === 8 ? 1 : (digit === 9 ? 2 : 3);
         let previous = currentTrack;
-        for (let i = 0; i < count; i++) {
+        for (let i = 0; i < 2; i++) {
           const idx = randomTrackIndex(previous);
           playQueue.push(idx);
           previous = idx;
