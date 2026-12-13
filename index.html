@@ -7202,7 +7202,7 @@
       <span class="brand-code">OUTPOST-27 // BABBAGE ARCHIVE</span>
     </div>
     <div class="top-bar-right">
-      <button class="top-bgm-btn" id="bgmToggleBtn" type="button" aria-pressed="false" title="播放 / 暂停背景音乐：Moss Islands Pt 1">
+      <button class="top-bgm-btn" id="bgmToggleBtn" type="button" aria-pressed="false" title="播放 / 暂停背景音乐">
         <span class="top-bgm-code">AUDIO // BGM</span>
         <span class="top-bgm-label">
           <span class="bgm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -7217,10 +7217,7 @@
     </div>
   </header>
 
-  <audio id="bgMusicAudio" loop preload="auto" playsinline>
-    <source src="assets/audio/moss-islands-pt1.mp3" type="audio/mpeg">
-    您的浏览器不支持背景音乐播放。
-  </audio>
+  <audio id="bgMusicAudio" preload="metadata" playsinline></audio>
 
   <!-- 遮罩 -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -14394,6 +14391,16 @@
       if (!audio || !btn) return;
 
       const TARGET_VOL = 0.5;
+      const BGM_TRACKS = [
+        { src: 'assets/audio/ghostbei-dusk-a-05.mp3', title: '幽灵碑 · dusk a 05' },
+        { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3', title: 'xqgba · Frozen Remains Pt 1' },
+        { src: 'assets/audio/ghostbei-dusk-a-01.mp3', title: '幽灵碑 · dusk a 01' },
+        { src: 'assets/audio/ghostbei-dusk-a-02.mp3', title: '幽灵碑 · dusk a 02' },
+        { src: 'assets/audio/ncrveteranranger-stargrid.mp3', title: 'NCRVeteranRanger · Stargrid' },
+        { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3', title: 'NCRVeteranRanger · Would You Even Know' },
+        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3', title: 'NCRVeteranRanger · Bonelight Sonata' }
+      ];
+      let currentTrack = -1;
       let fadeRaf = 0;
       let userPaused = false;
       let unlocked = false;
@@ -14433,7 +14440,27 @@
         }
       }
 
+      function selectNextTrack() {
+        let next = 0;
+        if (BGM_TRACKS.length > 1) {
+          do {
+            next = Math.floor(Math.random() * BGM_TRACKS.length);
+          } while (next === currentTrack);
+        }
+        currentTrack = next;
+        const track = BGM_TRACKS[next];
+        audio.pause();
+        audio.innerHTML = '';
+        const source = document.createElement('source');
+        source.src = track.src;
+        source.type = 'audio/mpeg';
+        audio.appendChild(source);
+        audio.load();
+        btn.title = `播放 / 暂停背景音乐：${track.title}`;
+      }
+
       function startMusic(fadeMs = 1200) {
+        if (currentTrack < 0) selectNextTrack();
         const p = audio.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
@@ -14469,7 +14496,8 @@
         btn.blur();
       });
 
-      // 首次进入尝试自动播放；若被浏览器自动播放策略拦截，则在首次点击/按键时无感启动
+      // 先随机选一首；首次进入尝试自动播放，被拦截则在首次点击/按键时启动
+      selectNextTrack();
       startMusic(1400);
 
       function unlockOnGesture(e) {
@@ -14486,6 +14514,18 @@
       audio.addEventListener('play', () => syncBtn(true));
       audio.addEventListener('pause', () => {
         if (!fadeRaf) syncBtn(false);
+      });
+      audio.addEventListener('ended', () => {
+        if (userPaused) return;
+        audio.volume = 0;
+        selectNextTrack();
+        startMusic(700);
+      });
+      audio.addEventListener('error', () => {
+        if (userPaused) return;
+        audio.volume = 0;
+        selectNextTrack();
+        startMusic(500);
       });
     }
 
