@@ -7082,6 +7082,39 @@
       }
     }
   </style>
+<style>
+    /* 背景音乐驱动的首页海面主题 */
+    .home-ocean-grade {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+    body[data-bgm-theme="xqgba"] .home-ocean-grade {
+      opacity: 1;
+      background:
+        radial-gradient(circle at 72% 16%, rgba(255, 248, 170, 0.95) 0 6%, rgba(255, 224, 80, 0.55) 18%, transparent 44%),
+        linear-gradient(180deg, rgba(255, 226, 100, 0.55) 0%, rgba(255, 204, 50, 0.38) 36%, rgba(232, 176, 30, 0.26) 100%);
+      mix-blend-mode: screen;
+    }
+    body[data-bgm-theme="xqgba"] .home-ocean-canvas {
+      filter: sepia(1) saturate(2.3) hue-rotate(2deg) brightness(1.26) contrast(1.02);
+      transition: filter 0.9s ease;
+    }
+    body[data-bgm-theme="dusk"] .home-ocean-grade {
+      opacity: 1;
+      background:
+        radial-gradient(circle at 24% 20%, rgba(255, 150, 70, 0.55), transparent 42%),
+        linear-gradient(180deg, rgba(255, 120, 60, 0.35) 0%, rgba(145, 75, 105, 0.28) 48%, rgba(30, 20, 45, 0.52) 100%);
+      mix-blend-mode: soft-light;
+    }
+    body[data-bgm-theme="dusk"] .home-ocean-canvas {
+      filter: sepia(0.55) saturate(1.28) hue-rotate(-18deg) brightness(0.88) contrast(1.05);
+      transition: filter 0.9s ease;
+    }
+  </style>
 </head>
 <body class="home-active">
   <div class="home-ocean" id="homeOcean" aria-hidden="true">
@@ -7090,6 +7123,7 @@
     <div class="ocean-fog fog-high"></div>
     <div class="ocean-fog fog-mid"></div>
     <div class="ocean-fog fog-low"></div>
+    <div class="home-ocean-grade" aria-hidden="true"></div>
   </div>
   <div class="mist-atmosphere" aria-hidden="true"></div>
   <div class="world-desaturate-veil" aria-hidden="true"></div>
@@ -14392,13 +14426,13 @@
 
       const TARGET_VOL = 0.5;
       const BGM_TRACKS = [
-        { src: 'assets/audio/ghostbei-dusk-a-05.mp3', title: '幽灵碑 · dusk a 05' },
-        { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3', title: 'xqgba · Frozen Remains Pt 1' },
-        { src: 'assets/audio/ghostbei-dusk-a-01.mp3', title: '幽灵碑 · dusk a 01' },
-        { src: 'assets/audio/ghostbei-dusk-a-02.mp3', title: '幽灵碑 · dusk a 02' },
-        { src: 'assets/audio/ncrveteranranger-stargrid.mp3', title: 'NCRVeteranRanger · Stargrid' },
-        { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3', title: 'NCRVeteranRanger · Would You Even Know' },
-        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3', title: 'NCRVeteranRanger · Bonelight Sonata' }
+        { src: 'assets/audio/ghostbei-dusk-a-05.mp3', title: '幽灵碑 · dusk a 05', theme: 'dusk' },
+        { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3', title: 'xqgba · Frozen Remains Pt 1', theme: 'xqgba' },
+        { src: 'assets/audio/ghostbei-dusk-a-01.mp3', title: '幽灵碑 · dusk a 01', theme: 'dusk' },
+        { src: 'assets/audio/ghostbei-dusk-a-02.mp3', title: '幽灵碑 · dusk a 02', theme: 'dusk' },
+        { src: 'assets/audio/ncrveteranranger-stargrid.mp3', title: 'NCRVeteranRanger · Stargrid', theme: 'default' },
+        { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3', title: 'NCRVeteranRanger · Would You Even Know', theme: 'default' },
+        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3', title: 'NCRVeteranRanger · Bonelight Sonata', theme: 'default' }
       ];
       let currentTrack = -1;
       let playQueue = [];
@@ -14473,6 +14507,7 @@
         const next = playQueue.shift();
         currentTrack = next;
         const track = BGM_TRACKS[next];
+        document.body.dataset.bgmTheme = track.theme || 'default';
         audio.pause();
         audio.innerHTML = '';
         const source = document.createElement('source');
