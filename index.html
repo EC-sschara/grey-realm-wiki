@@ -14485,19 +14485,20 @@
 
       function startMusic(fadeMs = 1200) {
         if (currentTrack < 0) selectNextTrack();
+        // 直接给到目标音量，避免 requestAnimationFrame 被系统/WebView 暂停时音量卡在 0。
+        audio.volume = TARGET_VOL;
         const p = audio.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
             unlocked = true;
             syncBtn(true);
-            fadeVolume(TARGET_VOL, fadeMs);
+            audio.volume = TARGET_VOL;
           }).catch(() => {
             syncBtn(false);
           });
         } else {
           unlocked = true;
           syncBtn(true);
-          fadeVolume(TARGET_VOL, fadeMs);
         }
       }
 
@@ -14506,6 +14507,10 @@
         fadeVolume(0, 380, () => {
           audio.pause();
         });
+        // 淡出失败时也保证最终能暂停。
+        setTimeout(() => {
+          if (userPaused) audio.pause();
+        }, 520);
       }
 
       btn.addEventListener('click', (e) => {
