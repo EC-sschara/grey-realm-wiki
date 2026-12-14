@@ -15969,7 +15969,7 @@
               seaCol = mix(seaCol, vec3(0.95, 0.99, 1.00), clamp(crackLine * 0.72 * iceVis, 0.0, 0.85));
 
               // 3D 圣诞树与礼物盒在冰面上的真实阳光斜长投影 + 冰面树影彩灯倒影
-              vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4) + 1.6, 0.15, 17.2);
+              vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4) + 1.6, 0.15, 20.0);
               vec2 relXZ = hitPos.xz - treeWorldPos.xz;
               // 太阳来自右前方 (0.36, 0.34, 1.0)，影子投向左后方 (-0.36, -1.0)
               vec2 sunProjDir = normalize(vec2(-sunDirDay.x, -sunDirDay.z));
@@ -16088,7 +16088,7 @@
           // 锚定在 3D 世界坐标的冰面之上（由已经旋转过 uYaw 的 3D 相机射线 rd 直接光线步进求交，真实透视与深度遮挡）
           float treeVis = mSnow * (1.0 - ow);
           if (treeVis > 0.005 && rd.z > 0.05) {
-            vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4) + 1.6, 0.15, 17.2);
+            vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4) + 1.6, 0.15, 20.0);
             float treeHitDist = 220.0;
             vec4 tree3D = traceAndShadeTree3D(ro, rd, treeWorldPos, sunDir, seaDist, t, treeHitDist);
             if (tree3D.a > 0.001) {
