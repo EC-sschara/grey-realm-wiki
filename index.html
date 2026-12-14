@@ -13725,7 +13725,10 @@
           { id: 'bgm-4', label: '5. 幽灵碑 · dusk a 02', track: 4 },
           { id: 'bgm-5', label: '6. NCRVeteranRanger · Stargrid', track: 5 },
           { id: 'bgm-6', label: '7. NCRVeteranRanger · Would You Even Know', track: 6 },
-          { id: 'bgm-7', label: '8. NCRVeteranRanger · Bonelight Sonata', track: 7 }
+          { id: 'bgm-7', label: '8. NCRVeteranRanger · Bonelight Sonata', track: 7 },
+          { id: 'bgm-8', label: '9. DYYL. · 雨爱 (DJ版)', track: 8 },
+          { id: 'bgm-9', label: '10. 楠幸村1017 · 雨爱司凤版音频古岛斐', track: 9 },
+          { id: 'bgm-10', label: '11. Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', track: 10 }
         ]
       }
     ];
@@ -16098,7 +16101,10 @@
         { src: 'assets/audio/ghostbei-dusk-a-02.mp3?v=128', title: '幽灵碑 · dusk a 02', mood: 'dusk' },
         { src: 'assets/audio/ncrveteranranger-stargrid.mp3?v=128', title: 'NCRVeteranRanger · Stargrid', mood: 'night' },
         { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3?v=128', title: 'NCRVeteranRanger · Would You Even Know', mood: 'night' },
-        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3?v=128', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' }
+        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3?v=128', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' },
+        { src: 'assets/audio/dyyl-rain-love-dj.mp3?v=128', title: 'DYYL. · 雨爱 (DJ版)', mood: 'night' },
+        { src: 'assets/audio/nanyukimura-rain-love-shifeng.mp3?v=128', title: '楠幸村1017 · 雨爱司凤版音频古岛斐', mood: 'dusk' },
+        { src: 'assets/audio/mitchie-m-suki-yuki-honki-magic.mp3?v=128', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'day' }
       ];
       let currentTrack = -1;
       let playQueue = [];
@@ -16145,30 +16151,11 @@
         }
       }
 
-      function randomTrackIndex(exclude) {
-        let idx = 0;
-        if (BGM_TRACKS.length > 1) {
-          do {
-            idx = Math.floor(Math.random() * BGM_TRACKS.length);
-          } while (idx === exclude);
-        }
-        return idx;
-      }
-
-      // 按当前时钟秒数决定：1~8 对应第 1~8 首；9 和 0 都随机 2 首。
-      function fillQueueBySecond() {
-        const digit = new Date().getSeconds() % 10;
+      // 固定顺序播放：1 → 2 → ... → 11 → 1，循环往复。
+      function fillNextTrackQueue() {
         playQueue = [];
-        if (digit >= 1 && digit <= 8) {
-          playQueue.push(digit - 1);
-          return;
-        }
-        let previous = currentTrack;
-        for (let i = 0; i < 2; i++) {
-          const idx = randomTrackIndex(previous);
-          playQueue.push(idx);
-          previous = idx;
-        }
+        const next = currentTrack < 0 ? 0 : (currentTrack + 1) % BGM_TRACKS.length;
+        playQueue.push(next);
       }
 
       function resolveTrackSrc(track) {
@@ -16177,7 +16164,7 @@
       }
 
       function selectNextTrack() {
-        if (!playQueue.length) fillQueueBySecond();
+        if (!playQueue.length) fillNextTrackQueue();
         const next = playQueue.shift();
         currentTrack = next;
         const track = BGM_TRACKS[next];

@@ -4,8 +4,13 @@
     "files":  [
                   {
                       "path":  "index.html",
-                      "size":  836926,
-                      "sha256":  "a0ba53f47de1f403545a4c3f50ebfc785ceb99216066b7c085ed677f91bbe317"
+                      "size":  837117,
+                      "sha256":  "239b4656c874611527aed08f4edc6c85554deaf1a8953a38c186feeed0552fcf"
+                  },
+                  {
+                      "path":  "assets/audio/dyyl-rain-love-dj.mp3",
+                      "size":  3601398,
+                      "sha256":  "1faed408373ff2f02da091368ebc9e0b3287a5da2fdc50a2218ccdda1d0cdd31"
                   },
                   {
                       "path":  "assets/audio/ghostbei-dusk-a-01.mp3",
@@ -23,9 +28,19 @@
                       "sha256":  "74c7e538b88ebff5e5c43f21c8cde42702529437a7ffa069415eb00fa3750d95"
                   },
                   {
+                      "path":  "assets/audio/mitchie-m-suki-yuki-honki-magic.mp3",
+                      "size":  3252613,
+                      "sha256":  "1803ba17d1974f3904f1a9e0db8f8dbb9ec95da530cb9e616e750d4a9661b42e"
+                  },
+                  {
                       "path":  "assets/audio/moss-islands-pt1.mp3",
                       "size":  5478379,
                       "sha256":  "c0d6235a202e0eb5085cdf9d599c87e323b57152e10c3c34678ca5699d7a3297"
+                  },
+                  {
+                      "path":  "assets/audio/nanyukimura-rain-love-shifeng.mp3",
+                      "size":  2249177,
+                      "sha256":  "82c02b751c55012dbae4ba5dfa853e007576ba7910024b1763b0a692e0343a5d"
                   },
                   {
                       "path":  "assets/audio/ncrveteranranger-bonelight-sonata.mp3",
