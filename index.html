@@ -17007,6 +17007,9 @@
       ];
       let currentTrack = -1;
       let playQueue = [];
+      // 打开网页时按当前时钟秒数选首曲：1~11 对应 1~11 首，之后按 11 取模循环。
+      const initialSeconds = new Date().getSeconds();
+      let initialTrackPending = true;
       let fadeRaf = 0;
       let userPaused = false;
       let unlocked = false;
@@ -17050,9 +17053,15 @@
         }
       }
 
-      // 固定顺序播放：1 → 2 → ... → 11 → 1，循环往复。
+      // 首曲按打开网页时的秒数决定；之后固定顺序 1 → 2 → ... → 11 → 1 循环。
       function fillNextTrackQueue() {
         playQueue = [];
+        if (initialTrackPending) {
+          const index = (((initialSeconds - 1) % BGM_TRACKS.length) + BGM_TRACKS.length) % BGM_TRACKS.length;
+          playQueue.push(index);
+          initialTrackPending = false;
+          return;
+        }
         const next = currentTrack < 0 ? 0 : (currentTrack + 1) % BGM_TRACKS.length;
         playQueue.push(next);
       }
@@ -17106,6 +17115,7 @@
 
       function playTrackAt(index) {
         if (!Number.isInteger(index) || index < 0 || index >= BGM_TRACKS.length) return;
+        initialTrackPending = false;
         playQueue = [index];
         userPaused = false;
         selectNextTrack();
