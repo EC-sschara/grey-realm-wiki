@@ -4,63 +4,63 @@
     "files":  [
                   {
                       "path":  "index.html",
-                      "size":  879611,
-                      "sha256":  "ee9a38e6911fa701bf7f096624d3793cb5a6056c6e1af41d6d6896782b743335"
+                      "size":  892875,
+                      "sha256":  "a7014a3ead3d3494de0145c0f145016d5b54fa6e9335928f671a0b917fd08e3a"
                   },
                   {
                       "path":  "assets/audio/dyyl-rain-love-dj.mp3",
-                      "size":  3601398,
-                      "sha256":  "1faed408373ff2f02da091368ebc9e0b3287a5da2fdc50a2218ccdda1d0cdd31"
+                      "size":  2701219,
+                      "sha256":  "d551c0c514edd5a0360f0f0198f7238ffcd19ea44aa24ed37470c3e47ca28d70"
                   },
                   {
                       "path":  "assets/audio/ghostbei-dusk-a-01.mp3",
-                      "size":  6861104,
-                      "sha256":  "2c77abd44660e6478edc8ac6eebb1644adba5c70ced931a7b456fccd14082423"
+                      "size":  5148412,
+                      "sha256":  "317714691ce0e8a2f9178caed1dbf040b895ef1d269586afd21e61cb9c75e62f"
                   },
                   {
                       "path":  "assets/audio/ghostbei-dusk-a-02.mp3",
-                      "size":  4672669,
-                      "sha256":  "596b759e065f10efe0d166edc9abd27ec105fb4f77e78c8cba92d8a9d10a18ec"
+                      "size":  3507087,
+                      "sha256":  "05bf2e07b18b8d8d6d3dceeee453069006d0687b49d14fd23837d41692418a9f"
                   },
                   {
                       "path":  "assets/audio/ghostbei-dusk-a-05.mp3",
-                      "size":  7410302,
-                      "sha256":  "74c7e538b88ebff5e5c43f21c8cde42702529437a7ffa069415eb00fa3750d95"
+                      "size":  5560311,
+                      "sha256":  "fcabb379b0eeaff3a822b5f281b2758f27a25bcb0275c9d24f74792c9b1b9f34"
                   },
                   {
                       "path":  "assets/audio/mitchie-m-suki-yuki-honki-magic.mp3",
-                      "size":  3252613,
-                      "sha256":  "1803ba17d1974f3904f1a9e0db8f8dbb9ec95da530cb9e616e750d4a9661b42e"
+                      "size":  2439683,
+                      "sha256":  "1b7ee8b6c1bc998531bc89938ab89c78f6997b1bf62013fb96a906d663db8306"
                   },
                   {
                       "path":  "assets/audio/moss-islands-pt1.mp3",
-                      "size":  5478379,
-                      "sha256":  "c0d6235a202e0eb5085cdf9d599c87e323b57152e10c3c34678ca5699d7a3297"
+                      "size":  4111862,
+                      "sha256":  "95ad5a203ff7321995a440f0135b65c5ba62346a5edc347f66bbdc907e7e1009"
                   },
                   {
                       "path":  "assets/audio/nanyukimura-rain-love-shifeng.mp3",
-                      "size":  2249177,
-                      "sha256":  "82c02b751c55012dbae4ba5dfa853e007576ba7910024b1763b0a692e0343a5d"
+                      "size":  1689426,
+                      "sha256":  "f89b5a39672dc8041e1c43f97a6e723f1de594348701a12b2b68713e00185dd9"
                   },
                   {
                       "path":  "assets/audio/ncrveteranranger-bonelight-sonata.mp3",
-                      "size":  2269003,
-                      "sha256":  "21088438e951587d73c82a57bcfdc25a3914027b37d859c359eba73ecc0726a0"
+                      "size":  1704341,
+                      "sha256":  "1992922184c70549fb17344e888dc1dcf896bd8bbb1357624fcf2c0941c15443"
                   },
                   {
                       "path":  "assets/audio/ncrveteranranger-stargrid.mp3",
-                      "size":  4893799,
-                      "sha256":  "be4b9ccc381098d855720928e9945346052503faea8204c6e9e5376a6e1016bc"
+                      "size":  3672941,
+                      "sha256":  "26c98fac61d4daf13b5d4c618a30038d453914e9222fcfb1ebe3997ba94bfc81"
                   },
                   {
                       "path":  "assets/audio/ncrveteranranger-would-you-even-know.mp3",
-                      "size":  2914817,
-                      "sha256":  "7abb5ac16a4e6d4128ecb735634fab32a908b120aee40266cf8afc4799842ccb"
+                      "size":  2188718,
+                      "sha256":  "63eb5b99d3035406381020723db3d1abf6f1cf9e73248fa87ad8bb65a1ef8096"
                   },
                   {
                       "path":  "assets/audio/xqgba-frozen-remains-pt1.mp3",
-                      "size":  8541752,
-                      "sha256":  "954eab21d919e6689dca47559877a235ac30723ff74c7021f0d933e99c353c19"
+                      "size":  6409429,
+                      "sha256":  "93eb47648c7eef01de5acb24d7179c1bc79a66e2d6d777015dc9f9c3c70fc374"
                   },
                   {
                       "path":  "assets/characters/peirpont.jpg",

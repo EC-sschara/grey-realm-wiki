@@ -15462,7 +15462,7 @@
           return (core + halo) * (0.55 + 0.45 * fract(rnd * 13.1));
         }
 
-        // 五角星 SDF（用于圣诞树树顶伯利恒金星）
+        // 五角星 2D SDF（用于 3D 五角星柱体的截面计算）
         float sdFiveStar(vec2 p, float r, float rf) {
           const vec2 k1 = vec2(0.809016994375, -0.587785252292);
           const vec2 k2 = vec2(-k1.x, k1.y);
@@ -15476,181 +15476,368 @@
           return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
         }
 
-        // 冰面旁的圣诞树、树顶五角星、彩球彩灯与树下礼物盒（立于右侧冰面之上，随视角环视自然移动）
-        vec4 evalIceChristmasTree(vec2 q, float t) {
-          if (q.x < -0.52 || q.x > 0.52 || q.y < -0.10 || q.y > 0.72) return vec4(0.0);
+        // 3D 圆台/圆锥 SDF（底半径 r1，顶半径 r2，半高 h）
+        float sdCappedCone3D(vec3 p, float h, float r1, float r2) {
+          vec2 q = vec2(length(p.xz), p.y);
+          vec2 k1 = vec2(r2, h);
+          vec2 k2 = vec2(r2 - r1, 2.0 * h);
+          vec2 ca = vec2(q.x - min(q.x, (q.y < 0.0) ? r1 : r2), abs(q.y) - h);
+          vec2 cb = q - k1 + k2 * clamp(dot(k1 - q, k2) / dot(k2, k2), 0.0, 1.0);
+          float s = (cb.x < 0.0 && ca.y < 0.0) ? -1.0 : 1.0;
+          return s * sqrt(max(min(dot(ca, ca), dot(cb, cb)), 0.0));
+        }
 
-          vec3 col = vec3(0.0);
-          float alpha = 0.0;
+        // 3D 圆角长方体 SDF（用于 3D 立体礼物盒）
+        float sdRoundBox3D(vec3 p, vec3 b, float r) {
+          vec3 q = abs(p) - b;
+          return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+        }
 
-          // 1) 冰面上的柔和环境投影与积雪雪堆底座
-          vec2 shadowP = (q - vec2(0.02, -0.015)) / vec2(0.28, 0.042);
-          float baseShadow = exp(-dot(shadowP, shadowP) * 1.45) * 0.48;
-          col = mix(col, vec3(0.32, 0.50, 0.68), baseShadow);
-          alpha = max(alpha, baseShadow);
+        // 平滑并集（用于雪堆与松冠层间自然融合）
+        float smin3D(float a, float b, float k) {
+          float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+          return mix(b, a, h) - k * h * (1.0 - h);
+        }
 
-          vec2 moundP = (q - vec2(0.0, 0.004)) / vec2(0.24, 0.030);
-          float snowMound = smoothstep(1.0, 0.45, length(moundP));
-          if (snowMound > 0.001) {
-            vec3 moundCol = mix(vec3(0.76, 0.88, 0.97), vec3(0.97, 0.99, 1.00), clamp((q.y + 0.02) * 28.0 + q.x * 1.6, 0.0, 1.0));
-            col = mix(col, moundCol, snowMound);
-            alpha = max(alpha, snowMound);
-          }
+        // 冰面 3D 圣诞树、五角星、装饰球、螺旋彩带、暖光串灯与树下 3D 礼物盒场景距离场（返回 vec2(dist, matId)）
+        // matId: 1=地面雪堆, 2=3D树干, 3=四层3D松冠, 4=树顶3D五角星, 5=3D立体螺旋金彩带, 6.x=3D圆球装饰, 7.x=3D立体礼物盒(含独立盒盖), 8.x=3D蝴蝶结与丝带, 9=暖白呼吸小串灯
+        vec2 mapChristmasTree3D(vec3 p) {
+          // 1) 冰面上的 3D 积雪雪堆底座（中心隆起、四周自然起伏的积雪丘）
+          float moundRipple = sin(p.x * 2.1 + p.z * 1.7) * 0.04 + cos(p.x * 3.3 - p.z * 2.4) * 0.025;
+          vec3 mp = p - vec3(0.0, -0.10 + moundRipple, 0.0);
+          float dMound = (length(mp * vec3(0.38, 1.75, 0.38)) - 0.96) * 0.52;
+          vec2 res = vec2(dMound, 1.0);
 
-          // 2) 树干（深暖胡桃木色 + 右侧日光受光面）
-          vec2 trunkP = abs(q - vec2(0.0, 0.052)) - vec2(0.024, 0.048);
-          float trunkD = max(trunkP.x, trunkP.y);
-          float trunkMask = smoothstep(0.004, -0.002, trunkD);
-          if (trunkMask > 0.001) {
-            vec3 trunkCol = mix(vec3(0.28, 0.16, 0.09), vec3(0.50, 0.31, 0.17), smoothstep(-0.02, 0.022, q.x));
-            col = mix(col, trunkCol, trunkMask);
-            alpha = max(alpha, trunkMask);
-          }
+          // 2) 3D 圆柱树干（上细下粗的自然树干锥度）
+          float trunkRad = mix(0.38, 0.24, clamp(p.y / 1.5, 0.0, 1.0));
+          vec2 trQ = vec2(length(p.xz) - trunkRad, abs(p.y - 0.72) - 0.72);
+          float dTrunk = min(max(trQ.x, trQ.y), 0.0) + length(max(trQ, 0.0)) - 0.03;
+          if (dTrunk < res.x) res = vec2(dTrunk, 2.0);
 
-          // 3) 四层苍翠松冠 + 枝头积雪边 + 金色流苏彩带
-          float foliageMaskTotal = 0.0;
-          for (int i = 0; i < 4; i++) {
-            float fi = float(i);
-            float yBot = 0.072 + fi * 0.094;
-            float yTop = yBot + 0.156 - fi * 0.011;
-            float baseW = 0.195 - fi * 0.036;
-            float hFrac = clamp((q.y - yBot) / max(yTop - yBot, 0.001), 0.0, 1.0);
-            float halfW = mix(baseW, 0.008, pow(hFrac, 0.90));
-            // 下摆自然松针波浪弧度
-            float scallop = sin(q.x * 58.0 + fi * 2.1) * 0.007 * (1.0 - hFrac);
-            float edgeNoise = (vnoise(q * 72.0 + fi * 7.3) - 0.5) * 0.011;
-            float inY = smoothstep(yBot + scallop - 0.005, yBot + scallop + 0.004, q.y) * smoothstep(yTop + 0.005, yTop - 0.004, q.y);
-            float inX = smoothstep(halfW + edgeNoise + 0.005, halfW + edgeNoise - 0.004, abs(q.x));
-            float tierMask = inX * inY;
-            if (tierMask > 0.001) {
-              // 右上方晴日受光，左侧冷蓝背阴，针叶纹理
-              float needle = fbm(q * 48.0 + vec2(fi * 3.1, fi * 5.7));
-              float sunLit = smoothstep(-halfW * 0.7, halfW * 0.85, q.x) * 0.65 + hFrac * 0.35;
-              vec3 pineDark = vec3(0.06, 0.24, 0.17);
-              vec3 pineBright = vec3(0.18, 0.52, 0.30);
-              vec3 tierCol = mix(pineDark, pineBright, clamp(sunLit + (needle - 0.5) * 0.35, 0.0, 1.0));
-              // 下层投影
-              tierCol *= mix(0.76, 1.05, hFrac);
-
-              // 枝头与下缘积雪覆霜
-              float snowCap = smoothstep(0.24, 0.02, hFrac) * smoothstep(0.18, 0.68, needle + (1.0 - hFrac) * 0.35);
-              float snowRim = smoothstep(halfW - 0.024, halfW, abs(q.x)) * smoothstep(0.15, 0.85, hFrac) * 0.75;
-              float snowAmt = clamp(max(snowCap, snowRim), 0.0, 0.92);
-              vec3 snowCol = mix(vec3(0.80, 0.91, 0.99), vec3(0.98, 0.99, 1.00), clamp(sunLit + 0.25, 0.0, 1.0));
-              tierCol = mix(tierCol, snowCol, snowAmt);
-
-              // 环绕树冠的暖金彩带（Garland）
-              float garlandY = yBot + 0.048 + 0.018 * cos((q.x / max(halfW, 0.02)) * 2.6 + fi * 1.2);
-              float garlandD = abs(q.y - garlandY);
-              float garlandMask = smoothstep(0.0075, 0.002, garlandD) * smoothstep(halfW, halfW - 0.015, abs(q.x));
-              float tinselSpark = 0.75 + 0.25 * sin(q.x * 160.0 + t * 3.0 + fi);
-              tierCol = mix(tierCol, vec3(1.00, 0.84, 0.36) * tinselSpark, garlandMask * 0.88);
-
-              col = mix(col, tierCol, tierMask);
-              alpha = max(alpha, tierMask);
-              foliageMaskTotal = max(foliageMaskTotal, tierMask);
+          // 3) 四层 3D 立体圆锥松树冠（带三维松枝放射分叉、垂枝裙摆弧度与多层针叶簇）
+          if (p.y > 0.60 && p.y < 6.55) {
+            float ang = atan(p.z, p.x);
+            float rad = length(p.xz);
+            float dFoliage = 1e5;
+            for (int i = 0; i < 4; i++) {
+              float fi = float(i);
+              float yMid = 1.62 + fi * 1.14;
+              float halfH = 0.86 - fi * 0.045;
+              float rBot = 2.06 - fi * 0.38;
+              float rTop = 0.26 - fi * 0.045;
+              float hNorm = clamp((p.y - (yMid - halfH)) / (2.0 * halfH), 0.0, 1.0);
+              // 松枝自然下垂外扩弧线（底部边缘向外微微翘起，形成蓬松层叠感）
+              float flare = pow(1.0 - hNorm, 2.2) * 0.16;
+              float branchCount = 8.0 + fi * 2.0;
+              float branchWave = cos(ang * branchCount + fi * 1.9);
+              float subBranch = sin(ang * branchCount * 2.0 - fi * 1.1) * 0.35;
+              // 每一层下摆呈真实松枝瓣状起伏
+              float skirtDroop = (branchWave * 0.7 + subBranch * 0.3) * 0.095 * (1.0 - hNorm * 0.55);
+              vec3 cp = p - vec3(0.0, yMid + skirtDroop * 0.55, 0.0);
+              float dCone = sdCappedCone3D(cp, halfH, rBot + flare, rTop);
+              // 三维松针簇表面凹凸体积感
+              float branchFlutes = (branchWave + subBranch * 0.5) * 0.075 * (1.0 - hNorm * 0.50);
+              float boughLayered = sin(p.y * 11.0 + branchWave * 1.6) * 0.032;
+              dCone += branchFlutes + boughLayered;
+              // Lipschitz 安全系数控制在 0.65，防止视角边缘步进穿透产生撕裂噪点
+              dFoliage = smin3D(dFoliage, dCone * 0.65, 0.08);
             }
-          }
+            if (dFoliage < res.x) res = vec2(dFoliage, 3.0);
 
-          // 4) 树上的装饰彩球与呼吸闪烁彩灯（红、金、冰蓝、初音青绿、暖白）
-          if (q.y > 0.08 && q.y < 0.52 && abs(q.x) < 0.20) {
-            for (int k = 0; k < 11; k++) {
+            // 4) 双道立体螺旋金色流苏彩带 + 缠绕暖白呼吸小串灯（沿着 3D 树冠表面真实自然下垂悬链）
+            if (p.y > 1.02 && p.y < 5.42) {
+              float hNormG = (p.y - 1.02) / 4.40;
+              float targetR = mix(1.86, 0.30, hNormG) + 0.05 * cos(p.y * 5.2);
+              float spiralPhase = p.y * 0.74 - ang / (2.0 * PI);
+              float spiralY = fract(spiralPhase) - 0.5;
+              // 彩带微垂弧度
+              float drape = sin(ang * 6.0 + p.y * 2.0) * 0.035;
+              float dSpiralY = (spiralY + drape) / 0.74;
+              float dSpiralR = rad - targetR;
+              float dGarland = (length(vec2(dSpiralR, dSpiralY)) - 0.064) * 0.75;
+              if (dGarland < res.x) res = vec2(dGarland, 5.0);
+
+              // 反向交错螺旋的暖白星光小串灯珠
+              float stringPhase = p.y * 0.95 + ang / (2.0 * PI);
+              float stringY = (fract(stringPhase) - 0.5) / 0.95;
+              float bulbCell = floor(ang * 5.5 / PI + p.y * 3.0);
+              float bulbWave = sin(ang * 11.0 + p.y * 4.2);
+              float dBulb = (length(vec3(rad - (targetR + 0.03), stringY, bulbWave * 0.04)) - 0.042) * 0.75;
+              if (dBulb < res.x && fract(bulbCell * 0.618) > 0.25) {
+                res = vec2(dBulb, 9.0);
+              }
+            }
+
+            // 5) 环绕悬挂在三维树冠四周的 15 颗 3D 球体装饰彩球（错落分布在各层松枝尖端）
+            for (int k = 0; k < 15; k++) {
               float fk = float(k);
-              float row = floor(fk / 3.0);
-              float oy = 0.105 + fk * 0.034;
-              float maxW = mix(0.145, 0.028, (oy - 0.09) / 0.41);
-              float ox = sin(fk * 2.39996 + 0.7) * maxW * 0.82;
-              vec2 op = q - vec2(ox, oy);
-              float od = length(op);
-              float orad = 0.0135 - row * 0.001;
-              float ballMask = smoothstep(orad + 0.002, orad - 0.002, od);
-              // 彩球高光与色彩
-              vec3 bCol = (k == 0 || k == 4 || k == 8) ? vec3(0.96, 0.18, 0.26) :
-                          (k == 1 || k == 5 || k == 9) ? vec3(1.00, 0.78, 0.20) :
-                          (k == 2 || k == 6 || k == 10) ? vec3(0.18, 0.86, 0.84) :
-                                                          vec3(0.36, 0.68, 1.00);
-              float spec = smoothstep(orad * 0.55, 0.0, length(op - vec2(orad * 0.32, orad * 0.32)));
-              vec3 ballFinal = bCol * (0.65 + 0.45 * clamp((op.x + op.y) / orad, -0.5, 1.0)) + vec3(1.0) * spec * 0.75;
-              col = mix(col, ballFinal, ballMask);
-              alpha = max(alpha, ballMask);
-
-              // 柔和暖光彩灯辉光
-              float twinkle = 0.65 + 0.35 * sin(t * 2.6 + fk * 1.9);
-              float glow = exp(-pow(od / (orad * 2.4), 2.0)) * 0.34 * twinkle;
-              col += mix(bCol, vec3(1.0, 0.95, 0.80), 0.45) * glow;
+              float oy = 1.08 + fk * 0.295;
+              float oRadRing = mix(1.88, 0.35, (oy - 1.02) / 4.42);
+              float oAng = fk * 2.3999632 + 0.42;
+              vec3 oPos = vec3(cos(oAng) * oRadRing, oy, sin(oAng) * oRadRing);
+              float ballRad = mix(0.155, 0.115, fk / 14.0);
+              float dBall = length(p - oPos) - ballRad;
+              if (dBall < res.x) res = vec2(dBall, 6.0 + fk * 0.01);
             }
           }
 
-          // 5) 树顶闪耀五角星（正五角星 + 金色芒晖）
-          vec2 starP = q - vec2(0.0, 0.525);
-          float starDist = sdFiveStar(starP, 0.044, 0.44);
-          float starMask = smoothstep(0.003, -0.002, starDist);
-          float starHalo = exp(-dot(starP, starP) / (0.068 * 0.068));
-          float starRays = exp(-abs(starP.x) * 42.0) * exp(-abs(starP.y) * 12.0) + exp(-abs(starP.y) * 42.0) * exp(-abs(starP.x) * 12.0);
-          if (starMask > 0.001) {
-            float bevel = clamp(1.0 - starDist * -35.0, 0.2, 1.0);
-            vec3 starCol = mix(vec3(1.00, 0.78, 0.22), vec3(1.00, 0.98, 0.86), bevel);
-            col = mix(col, starCol, starMask);
-            alpha = max(alpha, starMask);
-          }
-          if (starHalo > 0.002) {
-            float pulse = 0.88 + 0.12 * sin(t * 3.2);
-            col += vec3(1.00, 0.88, 0.44) * (starHalo * 0.55 + starRays * 0.28) * pulse;
-            alpha = max(alpha, clamp(starHalo * 0.55, 0.0, 1.0));
+          // 6) 树顶 3D 立体双层八芒/五角伯利恒金星（带立体宝石中脊棱面与金属底座）
+          if (p.y > 5.30) {
+            vec3 sp = p - vec3(0.0, 6.02, 0.0);
+            float dStar2D = sdFiveStar(sp.xy, 0.52, 0.43);
+            // 前后隆起的立体钻石切面斜角
+            float starThick = max(0.032, 0.165 - max(0.0, -dStar2D) * 0.30);
+            vec2 wStar = vec2(dStar2D, abs(sp.z) - starThick);
+            float dStar3D = min(max(wStar.x, wStar.y), 0.0) + length(max(wStar, 0.0)) - 0.016;
+            // 连接树尖的金属金托柱
+            vec2 mountQ = vec2(length(sp.xz) - 0.06, abs(sp.y + 0.45) - 0.18);
+            float dMount = min(max(mountQ.x, mountQ.y), 0.0) + length(max(mountQ, 0.0)) - 0.01;
+            dStar3D = min(dStar3D, dMount);
+            if (dStar3D < res.x) res = vec2(dStar3D, 4.0);
           }
 
-          // 6) 树下礼物盒（4 个带十字丝带与蝴蝶结的圣诞礼盒）
-          for (int g = 0; g < 4; g++) {
-            vec2 gCenter = (g == 0) ? vec2(-0.125, 0.024) :
-                           (g == 1) ? vec2(-0.048, 0.016) :
-                           (g == 2) ? vec2( 0.068, 0.022) :
-                                      vec2( 0.142, 0.015);
-            vec2 gHalf   = (g == 0) ? vec2(0.034, 0.028) :
-                           (g == 1) ? vec2(0.028, 0.022) :
-                           (g == 2) ? vec2(0.036, 0.030) :
-                                      vec2(0.027, 0.021);
-            vec3 boxBase = (g == 0) ? vec3(0.86, 0.16, 0.22) :
-                           (g == 1) ? vec3(0.16, 0.62, 0.74) :
-                           (g == 2) ? vec3(0.20, 0.52, 0.30) :
-                                      vec3(0.58, 0.28, 0.76);
-            vec3 ribCol  = (g == 0 || g == 2) ? vec3(1.00, 0.84, 0.32) :
-                           (g == 1)           ? vec3(0.98, 0.96, 0.92) :
-                                                vec3(1.00, 0.76, 0.84);
+          // 7) 树下环绕摆放的 5 个 3D 立体礼物盒（含立体加宽盒盖、凸起十字丝带与双环立体蝴蝶结）
+          if (p.y < 1.40) {
+            for (int g = 0; g < 5; g++) {
+              vec3 gPos = (g == 0) ? vec3(-1.42, 0.36, -0.76) :
+                          (g == 1) ? vec3(-0.56, 0.29, -1.56) :
+                          (g == 2) ? vec3( 0.70, 0.40, -1.38) :
+                          (g == 3) ? vec3( 1.56, 0.31, -0.50) :
+                                     vec3( 0.10, 0.25, -1.86);
+              vec3 gSize = (g == 0) ? vec3(0.39, 0.34, 0.37) :
+                           (g == 1) ? vec3(0.33, 0.27, 0.33) :
+                           (g == 2) ? vec3(0.43, 0.38, 0.39) :
+                           (g == 3) ? vec3(0.34, 0.29, 0.36) :
+                                      vec3(0.29, 0.23, 0.29);
+              float gAng = (g == 0) ? 0.35 : (g == 1) ? -0.42 : (g == 2) ? 0.28 : (g == 3) ? -0.55 : 0.15;
+              vec3 gp = p - gPos;
+              float cg = cos(gAng);
+              float sg = sin(gAng);
+              gp.xz = mat2(cg, -sg, sg, cg) * gp.xz;
 
-            vec2 gp = q - gCenter;
-            vec2 bd = abs(gp) - gHalf;
-            float boxD = max(bd.x, bd.y);
-            float boxMask = smoothstep(0.003, -0.002, boxD);
-            if (boxMask > 0.001) {
-              // 侧面明暗立体感 + 盒盖微阴影
-              float sideLit = smoothstep(-gHalf.x * 0.4, gHalf.x * 0.5, gp.x);
-              vec3 gCol = boxBase * mix(0.72, 1.12, sideLit);
-              // 盒盖边沿与积雪薄顶
-              float lidLine = smoothstep(0.004, 0.0, abs(gp.y - gHalf.y * 0.52));
-              gCol *= (1.0 - lidLine * 0.22);
-              // 十字包装丝带
-              float ribV = smoothstep(gHalf.x * 0.22, gHalf.x * 0.14, abs(gp.x));
-              float ribH = smoothstep(gHalf.y * 0.22, gHalf.y * 0.14, abs(gp.y));
-              float ribMask = max(ribV, ribH);
-              gCol = mix(gCol, ribCol, ribMask);
-              // 盒顶薄雪高光
-              float topSnow = smoothstep(gHalf.y * 0.72, gHalf.y * 0.96, gp.y);
-              gCol = mix(gCol, vec3(0.96, 0.99, 1.00), topSnow * 0.45);
-              col = mix(col, gCol, boxMask);
-              alpha = max(alpha, boxMask);
-            }
-            // 礼盒顶部蝴蝶结
-            vec2 bowP = gp - vec2(0.0, gHalf.y + 0.005);
-            float bowL = length((bowP - vec2(-0.009, 0.002)) * vec2(1.0, 1.6)) - 0.0085;
-            float bowR = length((bowP - vec2( 0.009, 0.002)) * vec2(1.0, 1.6)) - 0.0085;
-            float bowMask = smoothstep(0.0025, -0.0015, min(bowL, bowR));
-            if (bowMask > 0.001) {
-              col = mix(col, ribCol, bowMask);
-              alpha = max(alpha, bowMask);
+              // 盒身 + 顶部微凸出的立体盒盖（真实礼盒双层几何结构）
+              float dBody = sdRoundBox3D(gp, gSize, 0.025);
+              vec3 lidPos = gp - vec3(0.0, gSize.y * 0.68, 0.0);
+              vec3 lidSize = vec3(gSize.x + 0.024, gSize.y * 0.32, gSize.z + 0.024);
+              float dLid = sdRoundBox3D(lidPos, lidSize, 0.022);
+              float dBox = min(dBody, dLid);
+              if (dBox < res.x) res = vec2(dBox, 7.0 + float(g) * 0.1);
+
+              // 盒外微凸起的立体十字丝带 + 盒顶 3D 立体双翼蝴蝶结
+              float dRibX = sdRoundBox3D(gp, vec3(0.062, gSize.y + 0.014, gSize.z + 0.032), 0.012);
+              float dRibZ = sdRoundBox3D(gp, vec3(gSize.x + 0.032, gSize.y + 0.014, 0.062), 0.012);
+              vec3 bp = gp - vec3(0.0, gSize.y + 0.075, 0.0);
+              float dBow1 = sdRoundBox3D(bp - vec3(-0.095, 0.01, 0.0), vec3(0.085, 0.055, 0.048), 0.022);
+              float dBow2 = sdRoundBox3D(bp - vec3( 0.095, 0.01, 0.0), vec3(0.085, 0.055, 0.048), 0.022);
+              float dBow3 = sdRoundBox3D(bp - vec3(0.0, 0.01, -0.085), vec3(0.045, 0.048, 0.075), 0.020);
+              float dBow4 = sdRoundBox3D(bp - vec3(0.0, 0.01,  0.085), vec3(0.045, 0.048, 0.075), 0.020);
+              float dRibBow = min(min(dRibX, dRibZ), min(min(dBow1, dBow2), min(dBow3, dBow4)));
+              if (dRibBow < res.x) res = vec2(dRibBow, 8.0 + float(g) * 0.1);
             }
           }
 
-          return vec4(col, clamp(alpha, 0.0, 1.0));
+          return res;
+        }
+
+        // 计算 3D 圣诞树表面的三维法线向量（四面体差分法，开销低且立体光影精准）
+        vec3 calcTreeNormal3D(vec3 p) {
+          const float h = 0.010;
+          const vec2 k = vec2(1.0, -1.0);
+          return normalize(
+            k.xyy * mapChristmasTree3D(p + k.xyy * h).x +
+            k.yyx * mapChristmasTree3D(p + k.yyx * h).x +
+            k.yxy * mapChristmasTree3D(p + k.yxy * h).x +
+            k.xxx * mapChristmasTree3D(p + k.xxx * h).x
+          );
+        }
+
+        // 3D 软阴影与环境光遮蔽（AO），让松冠层间、礼盒底部与彩球背后拥有真实立体深浅层次
+        float calcTreeAO3D(vec3 pos, vec3 nor) {
+          float occ = 0.0;
+          float sca = 1.0;
+          for (int i = 1; i <= 3; i++) {
+            float h = 0.04 * float(i);
+            float d = mapChristmasTree3D(pos + h * nor).x;
+            occ += (h - d) * sca;
+            sca *= 0.65;
+          }
+          return clamp(1.0 - 2.4 * occ, 0.25, 1.0);
+        }
+
+        // 射线与 3D 包围球快速相交测试（未命中包围球时直接跳过 Raymarching，保证高帧率）
+        vec2 intersectSphere3D(vec3 ro, vec3 rd, vec3 center, float rad) {
+          vec3 oc = ro - center;
+          float b = dot(oc, rd);
+          float c = dot(oc, oc) - rad * rad;
+          float h = b * b - c;
+          if (h < 0.0) return vec2(-1.0);
+          h = sqrt(h);
+          return vec2(-b - h, -b + h);
+        }
+
+        // 在 3D 世界坐标中对圣诞树与礼物盒进行光线步进（Raymarching）与三维 PBR 光照着色
+        vec4 traceAndShadeTree3D(vec3 ro, vec3 rd, vec3 treeWorldPos, vec3 sunDir, float maxDist, float t, out float hitDist) {
+          hitDist = maxDist;
+          vec3 localRo = ro - treeWorldPos;
+          // 包围球中心 (0, 2.85, 0)，半径 4.10，覆盖整棵 3D 树与树下礼物
+          vec2 bound = intersectSphere3D(localRo, rd, vec3(0.0, 2.85, 0.0), 4.10);
+          if (bound.y < 0.0 || bound.x > maxDist) return vec4(0.0);
+
+          float tMin = max(0.2, bound.x);
+          float tMax = min(maxDist, bound.y);
+          if (tMax <= tMin) return vec4(0.0);
+
+          float dTotal = tMin;
+          float matId = -1.0;
+          float minDist = 1e5;
+          float glowAcc = 0.0;
+          bool hit = false;
+
+          #if MOBILE_GPU
+          const int TREE_STEPS = 34;
+          #else
+          const int TREE_STEPS = 54;
+          #endif
+
+          for (int i = 0; i < TREE_STEPS; i++) {
+            vec3 pos = localRo + rd * dTotal;
+            vec2 h = mapChristmasTree3D(pos);
+            minDist = min(minDist, h.x);
+            // 收集树顶五角星与彩灯的近表面体积暖光晕
+            if (h.y >= 3.9 && h.y < 9.5) {
+              glowAcc += exp(-max(h.x, 0.0) * 14.0) * 0.016;
+            }
+            if (h.x < 0.011) {
+              matId = h.y;
+              hit = true;
+              break;
+            }
+            dTotal += h.x;
+            if (dTotal > tMax) break;
+          }
+
+          if (!hit) {
+            // 即使射线擦过树顶五角星/彩灯边缘未直接命中几何体，也保留柔和的 3D 体积光晕与边缘抗锯齿
+            if (glowAcc > 0.002) {
+              return vec4(vec3(1.00, 0.88, 0.48), clamp(glowAcc * 0.85, 0.0, 0.45));
+            }
+            return vec4(0.0);
+          }
+
+          hitDist = dTotal;
+          vec3 p = localRo + rd * dTotal;
+          vec3 nrm = calcTreeNormal3D(p);
+          float ao = calcTreeAO3D(p, nrm);
+          vec3 V = -rd;
+          vec3 L = normalize(sunDir);
+          vec3 H = normalize(L + V);
+
+          float diff = max(dot(nrm, L), 0.0);
+          float skyUp = clamp(nrm.y * 0.5 + 0.5, 0.0, 1.0);
+          // 冰面向上反弹的冰蓝漫反射次级光源（Bounce Light）
+          float iceBounce = clamp(-nrm.y * 0.5 + 0.5, 0.0, 1.0) * smoothstep(4.5, 0.0, p.y);
+          float backLight = max(dot(nrm, normalize(vec3(-L.x, 0.25, -L.z))), 0.0) * 0.28;
+          float fresnel = pow(clamp(1.0 - max(dot(nrm, V), 0.0), 0.0, 1.0), 3.0);
+
+          vec3 baseCol = vec3(1.0);
+          float specStrength = 0.25;
+          float specPow = 24.0;
+          vec3 emissive = vec3(0.0);
+
+          if (matId < 1.5) {
+            // 1) 3D 地面雪堆底座（带细腻雪晶闪烁与礼盒底部接触阴影）
+            float snowSparkle = vnoise(p.xz * 18.0);
+            baseCol = mix(vec3(0.75, 0.87, 0.97), vec3(0.99, 0.996, 1.00), clamp(diff * 0.68 + skyUp * 0.32, 0.0, 1.0));
+            specStrength = 0.38 + 0.35 * step(0.82, snowSparkle);
+            specPow = 36.0;
+          } else if (matId < 2.5) {
+            // 2) 3D 树干（带木纹与树冠投射下来的环境遮蔽暗影）
+            float bark = fbm(vec2(atan(p.z, p.x) * 4.5, p.y * 6.5));
+            baseCol = mix(vec3(0.25, 0.13, 0.06), vec3(0.48, 0.29, 0.15), bark);
+            baseCol *= smoothstep(1.3, 0.2, p.y) * 0.45 + 0.45;
+            specStrength = 0.08;
+          } else if (matId < 3.5) {
+            // 3) 3D 四层圆锥松冠 + 朝上三维曲面自然覆雪 + 树上彩灯对松针的暖色点光源照亮
+            float needleNoise = fbm(p.xz * 7.8 + vec2(p.y * 5.4, -p.y * 3.2));
+            vec3 pineShadow = vec3(0.04, 0.22, 0.14);
+            vec3 pineLit = vec3(0.17, 0.52, 0.29);
+            baseCol = mix(pineShadow, pineLit, clamp(diff * 0.78 + (needleNoise - 0.5) * 0.34 + 0.22, 0.0, 1.0));
+            // 根据 3D 表面法线朝向（nrm.y）在松枝朝上一侧自然覆盖厚实白雪
+            float snowOnBough = smoothstep(0.30, 0.65, nrm.y + (needleNoise - 0.42) * 0.42);
+            vec3 snowTint = mix(vec3(0.80, 0.91, 0.99), vec3(0.99, 0.996, 1.00), clamp(diff + 0.28, 0.0, 1.0));
+            baseCol = mix(baseCol, snowTint, snowOnBough * 0.92);
+            specStrength = mix(0.16, 0.52, snowOnBough);
+            // 树冠内部暖金串灯透出的柔和次表面暖光
+            float warmScatter = (0.5 + 0.5 * sin(p.y * 6.5 + atan(p.z, p.x) * 4.0 + t * 2.4)) * (1.0 - snowOnBough * 0.5);
+            emissive = vec3(0.95, 0.68, 0.22) * warmScatter * 0.11;
+          } else if (matId < 4.5) {
+            // 4) 树顶 3D 立体棱面五角星（金属暖金高光 + 自发光芒）
+            baseCol = vec3(1.00, 0.82, 0.24);
+            specStrength = 1.55;
+            specPow = 56.0;
+            float pulse = 0.88 + 0.12 * sin(t * 3.0);
+            emissive = vec3(1.00, 0.78, 0.26) * (0.48 + 0.38 * fresnel) * pulse;
+          } else if (matId < 5.5) {
+            // 5) 3D 立体螺旋金色彩带（带金属流苏细闪）
+            float tinsel = 0.75 + 0.25 * sin(atan(p.z, p.x) * 45.0 + p.y * 30.0 + t * 3.0);
+            baseCol = vec3(1.00, 0.83, 0.28) * tinsel;
+            specStrength = 1.25;
+            specPow = 42.0;
+            emissive = vec3(0.48, 0.34, 0.09) * tinsel;
+          } else if (matId < 6.5) {
+            // 6) 3D 球面彩球装饰（清漆金属光泽 + 呼吸暖光）
+            float idx = floor((matId - 6.0) * 100.0 + 0.5);
+            int m = int(mod(idx, 5.0));
+            baseCol = (m == 0) ? vec3(0.95, 0.14, 0.24) :
+                      (m == 1) ? vec3(1.00, 0.78, 0.18) :
+                      (m == 2) ? vec3(0.10, 0.84, 0.80) :
+                      (m == 3) ? vec3(0.32, 0.66, 1.00) :
+                                 vec3(0.96, 0.42, 0.72);
+            specStrength = 1.65;
+            specPow = 76.0;
+            float twinkle = 0.65 + 0.35 * sin(t * 2.8 + idx * 1.9);
+            emissive = baseCol * (0.36 + 0.44 * twinkle);
+          } else if (matId < 7.8) {
+            // 7) 3D 立体礼物盒盒身与盒盖
+            int g = int(floor((matId - 7.0) * 10.0 + 0.5));
+            baseCol = (g == 0) ? vec3(0.86, 0.14, 0.22) :
+                      (g == 1) ? vec3(0.14, 0.60, 0.74) :
+                      (g == 2) ? vec3(0.18, 0.52, 0.30) :
+                      (g == 3) ? vec3(0.56, 0.26, 0.76) :
+                                 vec3(0.92, 0.46, 0.18);
+            // 礼盒朝上一面覆盖微薄雪霜
+            float boxTopSnow = smoothstep(0.65, 0.95, nrm.y);
+            baseCol = mix(baseCol, vec3(0.94, 0.98, 1.00), boxTopSnow * 0.28);
+            specStrength = 0.34;
+            specPow = 28.0;
+          } else if (matId < 8.8) {
+            // 8) 礼盒立体十字包装丝带与 3D 蝴蝶结（丝绸高光质感）
+            int g = int(floor((matId - 8.0) * 10.0 + 0.5));
+            baseCol = (g == 0 || g == 2) ? vec3(1.00, 0.84, 0.28) :
+                      (g == 1 || g == 4) ? vec3(0.98, 0.97, 0.94) :
+                                           vec3(1.00, 0.74, 0.84);
+            specStrength = 1.05;
+            specPow = 40.0;
+            emissive = baseCol * 0.12;
+          } else {
+            // 9) 缠绕在树冠上的暖白呼吸小串灯珠
+            baseCol = vec3(1.00, 0.95, 0.82);
+            specStrength = 1.2;
+            specPow = 48.0;
+            float bulbPulse = 0.70 + 0.30 * sin(t * 4.2 + p.y * 8.0 + p.x * 5.0);
+            emissive = vec3(1.00, 0.84, 0.42) * (0.95 * bulbPulse);
+          }
+
+          // 晴空三维光照合成（太阳主光 + 冰天漫反射环境光 + 冰面反弹冷光 + 环境光遮蔽 AO + 镜面高光）
+          vec3 ambient = mix(vec3(0.34, 0.50, 0.70), vec3(0.76, 0.89, 0.99), skyUp) * ao;
+          vec3 bounceCol = vec3(0.48, 0.74, 0.94) * iceBounce * 0.26 * ao;
+          vec3 sunLight = vec3(1.00, 0.97, 0.90) * (diff * 0.94 + backLight * ao);
+          float spec = pow(max(dot(nrm, H), 0.0), specPow) * specStrength;
+          vec3 shaded = baseCol * (ambient * 0.58 + bounceCol + sunLight) + vec3(1.00, 0.98, 0.92) * spec + emissive;
+          // 冰原边缘菲涅尔冷光轮廓 + 局部暖光溢散，增强 3D 体积感
+          shaded += vec3(0.78, 0.91, 1.00) * fresnel * 0.18 + vec3(1.00, 0.86, 0.46) * clamp(glowAcc * 0.45, 0.0, 0.28);
+
+          return vec4(shaded, 1.0);
         }
 
         void main() {
@@ -15764,7 +15951,7 @@
             vec3 reflTint = mix(reflTintNormal, vec3(0.86, 0.72, 1.00), ow);
             vec3 seaCol = mix(waterBody, reflCol * reflTint, clamp(fresnel * reflWeight, 0.0, 0.92));
 
-            // 冰封海面专属：冰层纹理、细长冰裂纹、覆雪斑块与阳光下的钻石冰晶闪点
+            // 冰封海面专属：冰层纹理、细长冰裂纹、覆雪斑块、3D 圣诞树在冰面上的真实投影与倒影、阳光钻石冰晶闪点
             float iceVis = mSnow * sunVisSea;
             if (iceVis > 0.005) {
               vec2 iceUv = hitPos.xz * 0.34;
@@ -15780,6 +15967,35 @@
               float cN2 = abs(fbm(iceUv * 5.4 + vec2(-6.2, 2.9)) - 0.48);
               float crackLine = (smoothstep(0.032, 0.003, cN1) * 0.75 + smoothstep(0.024, 0.002, cN2) * 0.55) * smoothstep(85.0, 5.0, dist);
               seaCol = mix(seaCol, vec3(0.95, 0.99, 1.00), clamp(crackLine * 0.72 * iceVis, 0.0, 0.85));
+
+              // 3D 圣诞树与礼物盒在冰面上的真实阳光斜长投影 + 冰面树影彩灯倒影
+              vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4), 0.15, 13.8);
+              vec2 relXZ = hitPos.xz - treeWorldPos.xz;
+              // 太阳来自右前方 (0.36, 0.34, 1.0)，影子投向左后方 (-0.36, -1.0)
+              vec2 sunProjDir = normalize(vec2(-sunDirDay.x, -sunDirDay.z));
+              float along = dot(relXZ, sunProjDir);
+              float perp = length(relXZ - sunProjDir * along);
+              float coneShadowW = mix(1.95, 0.12, clamp(along / 7.5, 0.0, 1.0));
+              float treeCastShadow = smoothstep(coneShadowW + 0.65, coneShadowW - 0.25, perp) * smoothstep(-1.2, 0.4, along) * smoothstep(8.2, 1.2, along);
+              float ambientBaseShadow = exp(-dot(relXZ, relXZ) / 4.8);
+              float totalIceShadow = clamp(max(treeCastShadow * 0.52, ambientBaseShadow * 0.62), 0.0, 0.68);
+              seaCol = mix(seaCol, vec3(0.28, 0.48, 0.70), totalIceShadow * iceVis);
+
+              // 3D 圣诞树与树顶金星、树上彩灯在冰面上的镜面微朦倒影与暖金光斑
+              float reflZ = treeWorldPos.z - hitPos.z;
+              if (reflZ > -0.8 && reflZ < 8.2) {
+                float reflH = clamp(reflZ * 0.92, 0.0, 6.2);
+                float reflMaxW = mix(1.98, 0.14, clamp(reflH / 5.7, 0.0, 1.0));
+                float reflMask = smoothstep(reflMaxW + 0.55, reflMaxW - 0.18, abs(relXZ.x)) * smoothstep(-0.6, 0.5, reflZ) * smoothstep(7.8, 1.4, reflZ);
+                vec3 treeReflCol = mix(vec3(0.08, 0.34, 0.22), vec3(1.00, 0.82, 0.30), smoothstep(4.4, 5.7, reflH));
+                // 树上暖灯与彩球在冰面上的散景反射光斑
+                float bokeh = 0.5 + 0.5 * sin(relXZ.x * 4.5 + reflZ * 3.2 + t * 2.5);
+                treeReflCol += vec3(1.00, 0.72, 0.32) * bokeh * 0.26;
+                seaCol = mix(seaCol, treeReflCol, reflMask * (1.0 - snowPatchMask * 0.60) * 0.40 * iceVis);
+              }
+              // 树周冰面被树上暖白串灯与金星照亮的柔和暖金环境辉光圈
+              float warmIceGlow = exp(-dot(relXZ, relXZ) / 14.0) * (1.0 - totalIceShadow * 0.5);
+              seaCol += vec3(1.00, 0.84, 0.48) * warmIceGlow * 0.16 * iceVis;
 
               // 冰晶在晴朗阳光下的细碎闪烁
               vec2 glintCell = floor(iceUv * 26.0);
@@ -15868,13 +16084,27 @@
             col = mix(seaCol, horizonSkyCol, clamp(max(aerialFog, horizonSoft), 0.0, 1.0));
           }
 
-          // ---------- 冰封海面旁的圣诞树与树下礼物（立于右侧冰原上，树冠跨越地平线映入晴空） ----------
+          // ---------- 3D 场景中的立体圣诞树、树顶 3D 五角星、环绕装饰与树下 3D 礼物盒 ----------
+          // 锚定在 3D 世界坐标的冰面之上（由已经旋转过 uYaw 的 3D 相机射线 rd 直接光线步进求交，真实透视与深度遮挡）
           float treeVis = mSnow * (1.0 - ow);
-          if (treeVis > 0.005) {
-            float treeAnchorX = min(aspect * 0.33, 0.52);
-            vec2 treeQ = (vec2(p.x + uYaw * 1.48 - treeAnchorX, uv.y - (horizonY - 0.22))) / 0.76;
-            vec4 treeSample = evalIceChristmasTree(treeQ, t);
-            col = mix(col, treeSample.rgb, treeSample.a * treeVis);
+          if (treeVis > 0.005 && rd.z > 0.05) {
+            vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4), 0.15, 13.8);
+            float treeHitDist = 220.0;
+            vec4 tree3D = traceAndShadeTree3D(ro, rd, treeWorldPos, sunDir, seaDist, t, treeHitDist);
+            if (tree3D.a > 0.001) {
+              // 融入场景真实 3D 距离大气透视雾化
+              float treeAerial = 1.0 - exp(-pow(max(treeHitDist * 0.012, 0.0001), 1.35));
+              vec3 treeInScene = mix(tree3D.rgb, vec3(0.89, 0.96, 1.00), clamp(treeAerial * 0.35, 0.0, 0.45));
+              col = mix(col, treeInScene, tree3D.a * treeVis);
+            }
+            // 树顶 3D 五角星在三维空间方向上的柔和金色星芒（基于相机射线与五角星 3D 坐标的夹角）
+            vec3 starWorldPos = treeWorldPos + vec3(0.0, 5.98, 0.0);
+            vec3 toStar = starWorldPos - ro;
+            float starDist3D = length(toStar);
+            vec3 starDir = toStar / max(starDist3D, 0.001);
+            float starDot = max(dot(rd, starDir), 0.0);
+            float starGlow = pow(starDot, 1600.0) * 0.68 * (0.88 + 0.12 * sin(t * 3.2));
+            col += vec3(1.00, 0.88, 0.42) * starGlow * treeVis;
           }
 
           // ---------- 多层流动迷雾系统（白昼/冬晴暖白轻雾 / 黄昏金橘霞雾 / 静夜幽蓝夜岚 / 阴雨灰紫雨雾 / 异界浅紫流雾） ----------
@@ -16763,17 +16993,17 @@
 
       const TARGET_VOL = 0.5;
       const BGM_TRACKS = [
-        { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3?v=128', title: 'xqgba · Frozen Remains Pt 1', mood: 'day' },
-        { src: 'assets/audio/moss-islands-pt1.mp3?v=128', title: 'xqgba · Moss Islands Pt 1', mood: 'day' },
-        { src: 'assets/audio/ghostbei-dusk-a-05.mp3?v=128', title: '幽灵碑 · dusk a 05', mood: 'dusk' },
-        { src: 'assets/audio/ghostbei-dusk-a-01.mp3?v=128', title: '幽灵碑 · dusk a 01', mood: 'dusk' },
-        { src: 'assets/audio/ghostbei-dusk-a-02.mp3?v=128', title: '幽灵碑 · dusk a 02', mood: 'dusk' },
-        { src: 'assets/audio/ncrveteranranger-stargrid.mp3?v=128', title: 'NCRVeteranRanger · Stargrid', mood: 'night' },
-        { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3?v=128', title: 'NCRVeteranRanger · Would You Even Know', mood: 'night' },
-        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3?v=128', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' },
-        { src: 'assets/audio/dyyl-rain-love-dj.mp3?v=128', title: 'DYYL. · 雨爱 (DJ版)', mood: 'rain' },
-        { src: 'assets/audio/nanyukimura-rain-love-shifeng.mp3?v=128', title: '楠幸村1017 · 雨爱司凤版音频古岛斐', mood: 'rain' },
-        { src: 'assets/audio/mitchie-m-suki-yuki-honki-magic.mp3?v=128', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'snow' }
+        { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3?v=96', title: 'xqgba · Frozen Remains Pt 1', mood: 'day' },
+        { src: 'assets/audio/moss-islands-pt1.mp3?v=96', title: 'xqgba · Moss Islands Pt 1', mood: 'day' },
+        { src: 'assets/audio/ghostbei-dusk-a-05.mp3?v=96', title: '幽灵碑 · dusk a 05', mood: 'dusk' },
+        { src: 'assets/audio/ghostbei-dusk-a-01.mp3?v=96', title: '幽灵碑 · dusk a 01', mood: 'dusk' },
+        { src: 'assets/audio/ghostbei-dusk-a-02.mp3?v=96', title: '幽灵碑 · dusk a 02', mood: 'dusk' },
+        { src: 'assets/audio/ncrveteranranger-stargrid.mp3?v=96', title: 'NCRVeteranRanger · Stargrid', mood: 'night' },
+        { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3?v=96', title: 'NCRVeteranRanger · Would You Even Know', mood: 'night' },
+        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3?v=96', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' },
+        { src: 'assets/audio/dyyl-rain-love-dj.mp3?v=96', title: 'DYYL. · 雨爱 (DJ版)', mood: 'rain' },
+        { src: 'assets/audio/nanyukimura-rain-love-shifeng.mp3?v=96', title: '楠幸村1017 · 雨爱司凤版音频古岛斐', mood: 'rain' },
+        { src: 'assets/audio/mitchie-m-suki-yuki-honki-magic.mp3?v=96', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'snow' }
       ];
       let currentTrack = -1;
       let playQueue = [];
@@ -16829,7 +17059,7 @@
 
       function resolveTrackSrc(track) {
         const isLocalPage = location.protocol === 'file:';
-        return isLocalPage ? track.src.replace(/\?v=128$/, '') : track.src;
+        return isLocalPage ? track.src.replace(/\?v=96$/, '') : track.src;
       }
 
       function selectNextTrack() {
