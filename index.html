@@ -6074,29 +6074,29 @@
         filter 0.36s ease-out;
     }
 
-    /* 文件夹底层硬皮夹板（深褐色皮革 + 金色包角 + 内衬 + 夹住船票） */
+    /* 文件夹底层硬皮夹板（冷烟熏深褐皮革 + 做旧黄铜包角，与全站工业档案色温统一） */
     .folio-back-board {
       position: relative;
       width: 100%;
       padding: 18px 20px 18px 24px;
-      border-radius: 6px 12px 12px 6px;
+      border-radius: 2px 4px 4px 2px;
       background:
-        radial-gradient(circle at 18% 12%, rgba(164, 108, 62, 0.26), transparent 45%),
-        radial-gradient(circle at 86% 90%, rgba(18, 9, 4, 0.65), transparent 55%),
-        repeating-linear-gradient(125deg, rgba(255, 224, 178, 0.018) 0 2px, transparent 2px 5px),
-        linear-gradient(148deg, #54331d 0%, #3d2313 46%, #29160b 100%);
-      border: 2px solid #b88b41;
+        radial-gradient(circle at 18% 12%, rgba(128, 96, 58, 0.16), transparent 46%),
+        radial-gradient(circle at 86% 90%, rgba(8, 6, 4, 0.68), transparent 56%),
+        repeating-linear-gradient(125deg, rgba(228, 189, 103, 0.016) 0 1px, transparent 1px 5px),
+        linear-gradient(148deg, #2d2219 0%, #211912 48%, #16110c 100%);
+      border: 1.5px solid #967336;
       box-shadow:
-        0 34px 72px rgba(0, 0, 0, 0.76),
-        0 10px 26px rgba(0, 0, 0, 0.62),
-        -7px 4px 0 #26140a,
-        -9px 5px 0 #8a6429,
-        inset 0 0 0 5px rgba(24, 12, 6, 0.42),
-        inset 0 0 0 6px rgba(224, 184, 97, 0.32),
-        inset 0 2px 12px rgba(255, 224, 152, 0.16);
+        0 34px 72px rgba(0, 0, 0, 0.8),
+        0 10px 26px rgba(0, 0, 0, 0.66),
+        -6px 3px 0 #15100c,
+        -8px 4px 0 #6e5222,
+        inset 0 0 0 5px rgba(12, 9, 6, 0.54),
+        inset 0 0 0 6px rgba(212, 172, 92, 0.24),
+        inset 0 1px 10px rgba(240, 206, 130, 0.1);
       transform-style: preserve-3d;
     }
-    /* 左侧皮革书脊折痕与金色装订线 */
+    /* 左侧皮革书脊折痕与哑光黄铜装订线 */
     .folio-back-board::before {
       content: "";
       position: absolute;
@@ -6104,9 +6104,9 @@
       top: 12px;
       bottom: 12px;
       width: 8px;
-      border-radius: 3px;
-      background: linear-gradient(90deg, rgba(16, 8, 4, 0.68), rgba(194, 145, 68, 0.24) 55%, rgba(16, 8, 4, 0.5));
-      border-right: 1px dashed rgba(232, 192, 108, 0.42);
+      border-radius: 1px;
+      background: linear-gradient(90deg, rgba(10, 8, 5, 0.78), rgba(168, 128, 62, 0.18) 55%, rgba(10, 8, 5, 0.56));
+      border-right: 1px dashed rgba(214, 174, 94, 0.34);
       pointer-events: none;
     }
 
@@ -6128,6 +6128,12 @@
     .folio-gold-corner.tr { top: 4px; right: 4px; transform: scaleX(-1); }
     .folio-gold-corner.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
     .folio-gold-corner.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+    /* 现实精装书/档案夹左侧为弯折书脊，金属包角仅装在封面右侧两个外角；内侧不装金属包角 */
+    .folio-cover-front .folio-gold-corner.tl,
+    .folio-cover-front .folio-gold-corner.bl,
+    .folio-back-board .folio-gold-corner {
+      display: none;
+    }
 
     /* 顶部黄铜票夹（把船票牢牢夹在褐色文件夹中） */
     .folio-brass-clip {
@@ -6297,29 +6303,29 @@
     .folio-cover-face {
       position: absolute;
       inset: 0;
-      border-radius: 6px 12px 12px 6px;
+      border-radius: 2px 4px 4px 2px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       overflow: hidden;
     }
 
-    /* 封面正面（深棕压纹牛皮 + 双重鎏金线框 + 中心海关徽章） */
+    /* 封面正面（冷烟熏暗褐牛皮 + 哑光古铜双线框 + 海关档案铭牌，与全站蒸汽工业气质统一） */
     .folio-cover-front {
       transform: translateZ(1px);
       background:
-        radial-gradient(circle at 26% 20%, rgba(196, 134, 78, 0.24), transparent 46%),
-        radial-gradient(circle at 78% 82%, rgba(14, 7, 3, 0.62), transparent 54%),
-        repeating-linear-gradient(135deg, rgba(255, 224, 174, 0.022) 0 2px, transparent 2px 6px),
-        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 4px),
-        linear-gradient(146deg, #5d3921 0%, #452816 44%, #311b0e 78%, #241309 100%);
-      border: 2px solid #cfa04e;
+        radial-gradient(circle at 24% 18%, rgba(146, 112, 68, 0.16), transparent 46%),
+        radial-gradient(circle at 78% 84%, rgba(8, 6, 4, 0.68), transparent 56%),
+        repeating-linear-gradient(0deg, rgba(228, 189, 103, 0.014) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 6px),
+        linear-gradient(152deg, #32261c 0%, #241b14 48%, #18120d 82%, #120e0a 100%);
+      border: 1.5px solid #9f7a38;
       box-shadow:
-        inset 0 0 0 8px rgba(28, 15, 7, 0.52),
-        inset 0 0 0 9.5px rgba(228, 189, 103, 0.64),
-        inset 0 0 0 15px rgba(28, 15, 7, 0.28),
-        inset 0 0 0 16px rgba(212, 168, 84, 0.34),
-        inset 0 2px 24px rgba(255, 220, 148, 0.16),
-        0 14px 34px rgba(0, 0, 0, 0.55);
+        inset 0 0 0 7px rgba(14, 10, 7, 0.62),
+        inset 0 0 0 8px rgba(212, 174, 96, 0.44),
+        inset 0 0 0 13px rgba(14, 10, 7, 0.34),
+        inset 0 0 0 14px rgba(168, 132, 68, 0.24),
+        inset 0 1px 16px rgba(240, 208, 134, 0.1),
+        0 14px 34px rgba(0, 0, 0, 0.64);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -6327,12 +6333,12 @@
       padding: 36px 42px;
       text-align: center;
     }
-    /* 封面开启/关闭时掠过的鎏金高光带 */
+    /* 封面开启/关闭时掠过的微弱哑光金属扫光 */
     .folio-cover-front::after {
       content: "";
       position: absolute;
       inset: -20%;
-      background: linear-gradient(112deg, transparent 34%, rgba(255, 232, 168, 0.26) 50%, transparent 66%);
+      background: linear-gradient(112deg, transparent 36%, rgba(244, 215, 142, 0.14) 50%, transparent 64%);
       transform: translateX(-65%);
       transition: transform 1.15s ease;
       pointer-events: none;
@@ -6348,15 +6354,15 @@
       transform: translateX(-10%);
     }
 
-    /* 封面左侧书脊鎏金箍带 */
+    /* 封面左侧书脊暗铜箍带 */
     .folio-spine-bands {
       position: absolute;
       left: 0;
       top: 0;
       bottom: 0;
-      width: 28px;
-      background: linear-gradient(90deg, #241309 0%, #3e2313 48%, #1e0f07 100%);
-      border-right: 1.5px solid rgba(224, 184, 97, 0.52);
+      width: 26px;
+      background: linear-gradient(90deg, #130f0b 0%, #241c15 48%, #110d0a 100%);
+      border-right: 1px solid rgba(196, 156, 78, 0.42);
       display: flex;
       flex-direction: column;
       justify-content: space-evenly;
@@ -6365,101 +6371,108 @@
       pointer-events: none;
     }
     .folio-spine-bands span {
-      height: 8px;
-      background: linear-gradient(180deg, #f3d282 0%, #b58332 52%, #593b10 100%);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+      height: 6px;
+      background: linear-gradient(180deg, #d8b263 0%, #8e6928 56%, #422e0e 100%);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
     }
 
-    /* 封面中心烫金海关徽饰 */
+    /* 封面中心海关档案铜铭牌（与全站 .telemetry-cell / 顶栏按钮同源的顶部亮金边暗铁铭牌） */
     .folio-crest-wrap {
       position: relative;
       z-index: 2;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      padding: 20px 30px;
-      border: 1px solid rgba(228, 189, 103, 0.36);
-      background: radial-gradient(circle at 50% 45%, rgba(228, 189, 103, 0.08), transparent 72%);
+      gap: 11px;
+      padding: 22px 34px;
+      border: 1px solid rgba(194, 154, 78, 0.42);
+      border-top: 2.5px solid #d9b260;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(228, 189, 103, 0.1), transparent 70%),
+        linear-gradient(180deg, rgba(24, 19, 15, 0.72) 0%, rgba(15, 12, 9, 0.82) 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(244, 215, 142, 0.16),
+        0 8px 22px rgba(0, 0, 0, 0.46);
     }
     .folio-crest-svg {
-      width: 96px;
-      height: 96px;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.72));
+      width: 84px;
+      height: 84px;
+      opacity: 0.92;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
     }
     .folio-cover-kicker {
       font-family: var(--font-mono);
-      font-size: 0.72rem;
-      letter-spacing: 0.24em;
-      color: #dfb96a;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      color: var(--lamp-amber);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
     }
     .folio-cover-title {
       font-family: var(--font-serif);
-      font-size: clamp(1.38rem, 2.8vw, 1.92rem);
+      font-size: clamp(1.32rem, 2.6vw, 1.82rem);
       font-weight: 700;
-      letter-spacing: 0.22em;
-      color: #f6d98c;
+      letter-spacing: 0.2em;
+      color: #ebd08c;
       text-shadow:
-        0 2px 6px rgba(0, 0, 0, 0.8),
-        0 0 18px rgba(240, 186, 78, 0.25);
+        0 2px 6px rgba(0, 0, 0, 0.85),
+        0 0 14px rgba(228, 189, 103, 0.2);
       margin: 0;
     }
     .folio-cover-rule {
-      width: 190px;
+      width: 176px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, #e8c36e 25%, #fff0bd 50%, #e8c36e 75%, transparent);
+      background: linear-gradient(90deg, transparent, rgba(214, 174, 94, 0.65) 25%, #efd592 50%, rgba(214, 174, 94, 0.65) 75%, transparent);
     }
     .folio-cover-sub {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       letter-spacing: 0.16em;
-      color: rgba(232, 200, 134, 0.76);
+      color: rgba(206, 186, 146, 0.72);
     }
 
-    /* 封面右侧金色黄铜搭扣 */
+    /* 封面右侧工业机械黄铜锁扣（方正暗铁 + 哑光古铜铆钉，去塑料高光感） */
     .folio-clasp {
       position: absolute;
-      right: -2px;
+      right: -1px;
       top: 50%;
       transform: translateY(-50%);
-      width: 44px;
-      height: 74px;
-      border-radius: 10px 4px 4px 10px;
-      background: linear-gradient(180deg, #f3d280 0%, #c6933c 44%, #825b1d 84%, #52370e 100%);
-      border: 1.5px solid #fae4a2;
+      width: 36px;
+      height: 64px;
+      border-radius: 3px 1px 1px 3px;
+      background: linear-gradient(180deg, #b88f42 0%, #866224 48%, #543b13 88%, #38260b 100%);
+      border: 1px solid #d9b462;
       box-shadow:
-        -4px 0 12px rgba(0, 0, 0, 0.52),
-        inset 0 1px 1px rgba(255, 250, 224, 0.75);
+        -4px 0 12px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(248, 224, 158, 0.45);
       display: grid;
       place-items: center;
       transition: transform 0.28s ease, box-shadow 0.28s ease;
     }
     .folio-clasp::after {
       content: "";
-      width: 15px;
-      height: 15px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      background: radial-gradient(circle at 32% 32%, #fff8d9, #d9a84c 52%, #593b0f 100%);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.68), 0 0 0 2px rgba(68, 44, 12, 0.45);
+      background: radial-gradient(circle at 35% 35%, #eed48e, #9c742c 56%, #362409 100%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 0 1.5px rgba(34, 22, 6, 0.55);
     }
     .ticket-cutscene.stage-open .folio-clasp {
       transform: translateY(-50%) translateX(8px);
-      box-shadow: 0 0 18px rgba(255, 218, 124, 0.7);
+      box-shadow: 0 0 14px rgba(228, 189, 103, 0.55);
     }
 
-    /* 封面背面（深棕绒面内衬 + 烫金内框，3D 翻开后完全遮挡正面、不穿帮） */
+    /* 封面背面（冷烟熏深褐内衬 + 哑光古铜内框，3D 翻开后完全遮挡正面、不穿帮） */
     .folio-cover-back {
       transform: rotateY(180deg) translateZ(1px);
       background:
-        radial-gradient(circle at 50% 45%, rgba(168, 114, 62, 0.16), transparent 64%),
-        repeating-linear-gradient(135deg, rgba(255, 224, 174, 0.016) 0 2px, transparent 2px 6px),
-        linear-gradient(145deg, #3c2415 0%, #2a170c 55%, #1d0f08 100%);
-      border: 2px solid #b5883c;
+        radial-gradient(circle at 50% 45%, rgba(126, 94, 54, 0.12), transparent 64%),
+        repeating-linear-gradient(0deg, rgba(228, 189, 103, 0.012) 0 1px, transparent 1px 4px),
+        linear-gradient(150deg, #241c15 0%, #19130e 58%, #110d09 100%);
+      border: 1.5px solid #8a692e;
       box-shadow:
-        inset 0 0 0 10px rgba(18, 9, 4, 0.56),
-        inset 0 0 0 11px rgba(224, 184, 97, 0.42),
-        inset -16px 0 28px rgba(0, 0, 0, 0.45);
+        inset 0 0 0 9px rgba(10, 8, 5, 0.62),
+        inset 0 0 0 10px rgba(196, 156, 78, 0.3),
+        inset -16px 0 28px rgba(0, 0, 0, 0.52);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -6684,6 +6697,31 @@
     .hero-chassis.hero-chassis-wiki .hero-gear-bg {
       opacity: 1;
       z-index: 1;
+    }
+    /* 主页板块四角：改为维多利亚档案 / 仪轨几何角标（替代塑料感黄铜圆点） */
+    .hero-chassis.hero-chassis-wiki .rivet {
+      width: 34px;
+      height: 34px;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      background-color: transparent;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Cpath d='M2 34V8L8 2H34' stroke='%23d8b162' stroke-width='1.4' stroke-opacity='0.88'/%3E%3Cpath d='M6 25V10L10 6H25' stroke='%23b5893a' stroke-width='0.85' stroke-opacity='0.65'/%3E%3Cpath d='M2 16A14 14 0 0 0 16 2' stroke='%23d8b162' stroke-width='0.85' stroke-opacity='0.52'/%3E%3Cpath d='M10.5 7.5L11.7 9.3L13.5 10.5L11.7 11.7L10.5 13.5L9.3 11.7L7.5 10.5L9.3 9.3Z' fill='%23efd28a' fill-opacity='0.9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .hero-chassis.hero-chassis-wiki .rivet.tl { top: 10px; left: 10px; transform: none; }
+    .hero-chassis.hero-chassis-wiki .rivet.tr { top: 10px; right: 10px; transform: scaleX(-1); }
+    .hero-chassis.hero-chassis-wiki .rivet.bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+    .hero-chassis.hero-chassis-wiki .rivet.br { bottom: 10px; right: 10px; transform: scale(-1, -1); }
+    @media (max-width: 820px) {
+      .hero-chassis.hero-chassis-wiki .rivet { width: 24px; height: 24px; }
+      .hero-chassis.hero-chassis-wiki .rivet.tl { top: 7px; left: 7px; }
+      .hero-chassis.hero-chassis-wiki .rivet.tr { top: 7px; right: 7px; }
+      .hero-chassis.hero-chassis-wiki .rivet.bl { bottom: 7px; left: 7px; }
+      .hero-chassis.hero-chassis-wiki .rivet.br { bottom: 7px; right: 7px; }
     }
     .hero-chassis.hero-chassis-wiki .telemetry-cell {
       background:
@@ -7080,6 +7118,228 @@
       .welcome-folio::before {
         display: none !important;
       }
+    }
+  </style>
+<style>
+    /* 科技水平 · 圣堂：涂黑 */
+    .redacted {
+      display: inline-block;
+      padding: 0 0.22em;
+      color: #070605;
+      background: #070605;
+      border-radius: 2px;
+      line-height: 1.2;
+      vertical-align: -0.08em;
+      cursor: default;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .redacted::selection { background: #070605; color: #070605; }
+  </style>
+<style>
+    /* ===== DLC：异界武装 · 黑底白边蓝图 ===== */
+    .market-entry-otherworld {
+      background:
+        repeating-linear-gradient(0deg, rgba(214, 238, 255, 0.06) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(90deg, rgba(214, 238, 255, 0.05) 0 1px, transparent 1px 18px),
+        linear-gradient(135deg, #07090c 0%, #10161d 100%) !important;
+      border-color: rgba(218, 240, 255, 0.65) !important;
+      border-top-color: #f2fbff !important;
+      box-shadow: inset 0 0 24px rgba(150, 200, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+      animation: none !important;
+    }
+    .market-entry-otherworld::before,
+    .market-entry-otherworld::after { content: none !important; }
+    .market-entry-otherworld .deck-plate-num { color: #e8cf9a; }
+    .market-entry-otherworld h3 { color: #f3dfae; }
+    .market-entry-otherworld p { color: #a9c0d0; }
+
+    #market-page-otherworld-arms {
+      background:
+        linear-gradient(rgba(6, 8, 11, 0.94), rgba(6, 8, 11, 0.94)),
+        repeating-linear-gradient(0deg, rgba(205, 232, 255, 0.07) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(90deg, rgba(205, 232, 255, 0.06) 0 1px, transparent 1px 22px),
+        #06080b;
+      border: 1px solid rgba(205, 230, 248, 0.55);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 0 60px rgba(94, 156, 210, 0.06);
+      padding: 1px;
+    }
+    #market-page-otherworld-arms .market-page-head {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(255, 218, 138, 0.15), transparent 46%),
+        repeating-linear-gradient(135deg, rgba(220, 240, 255, 0.035) 0 1px, transparent 1px 12px),
+        linear-gradient(135deg, #080b0f 0%, #111820 100%);
+      border-bottom: 1px solid rgba(205, 230, 248, 0.45);
+    }
+    #market-page-otherworld-arms .market-page-head::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -40%;
+      height: 30%;
+      background: linear-gradient(180deg, transparent, rgba(210, 240, 255, 0.09), transparent);
+      animation: blueprint-scan 9s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes blueprint-scan {
+      from { transform: translateY(0); }
+      to { transform: translateY(500%); }
+    }
+    #market-page-otherworld-arms .eyebrow { color: #e3c88f; }
+    #market-page-otherworld-arms h2 { color: #f3dfae; letter-spacing: 0.06em; }
+    #market-page-otherworld-arms .market-page-head p { color: #a9c0d0; }
+    #market-page-otherworld-arms .rules-group-chassis {
+      border: 1px solid rgba(205, 230, 248, 0.5);
+      background:
+        repeating-linear-gradient(0deg, rgba(205, 232, 255, 0.035) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(90deg, rgba(205, 232, 255, 0.03) 0 1px, transparent 1px 22px),
+        #080b0f;
+    }
+    #market-page-otherworld-arms .rules-group-header {
+      background: linear-gradient(180deg, rgba(180, 220, 250, 0.1), rgba(8, 11, 15, 0.9));
+      border-bottom: 1px solid rgba(205, 230, 248, 0.45);
+    }
+    #market-page-otherworld-arms .rules-group-title { color: #f3dfae; }
+    #market-page-otherworld-arms .rules-group-code { color: #d8bd86; }
+
+    .otherworld-arms-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .otherworld-arm {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 22%),
+        repeating-linear-gradient(0deg, rgba(205, 232, 255, 0.035) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(90deg, rgba(205, 232, 255, 0.03) 0 1px, transparent 1px 18px),
+        #0a0e13;
+      border: 1px solid rgba(214, 238, 255, 0.55);
+      box-shadow: inset 0 0 18px rgba(120, 180, 230, 0.05);
+      padding: 14px 15px 13px;
+      color: #dce8f0;
+    }
+    .otherworld-arm::before,
+    .otherworld-arm::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+    }
+    .otherworld-arm::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid #f1fbff;
+      border-left: 2px solid #f1fbff;
+    }
+    .otherworld-arm::after {
+      right: -1px; bottom: -1px;
+      border-right: 2px solid #f1fbff;
+      border-bottom: 2px solid #f1fbff;
+    }
+    .otherworld-arm:hover {
+      border-color: #f1fbff;
+      box-shadow: 0 0 18px rgba(240, 198, 100, 0.14), inset 0 0 22px rgba(200, 150, 55, 0.07);
+    }
+    .arm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .arm-head h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      color: #f4fbff;
+      letter-spacing: 0.04em;
+    }
+    .arm-tag {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      color: #f2d99b;
+      border: 1px solid rgba(228, 189, 103, 0.6);
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+    .arm-rule {
+      height: 1px;
+      margin: 9px 0 10px;
+      background: linear-gradient(90deg, rgba(230, 245, 255, 0.8), rgba(230, 245, 255, 0.08));
+    }
+    .otherworld-arm p {
+      margin: 0 0 8px;
+      color: #c7d7e2;
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+    .arm-stats { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0; }
+    .arm-stats span {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #b8d4e4;
+      border-left: 1px solid rgba(205, 230, 248, 0.35);
+      padding-left: 7px;
+    }
+    .arm-stats b { color: #f2fbff; font-weight: 600; }
+    .arm-skill {
+      border-top: 1px dashed rgba(205, 230, 248, 0.22);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+    .arm-skill-name { color: #f4fbff; font-family: var(--font-serif); font-weight: 700; }
+    .arm-skill-cost {
+      float: right;
+      color: #9fb9c9;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+    }
+    .arm-skill p { margin: 5px 0 0; }
+    .arm-warn {
+      color: #ffd3a1 !important;
+      font-size: 0.78rem !important;
+      border-left: 2px solid #d49a52;
+      padding-left: 8px;
+      margin: 8px 0 !important;
+    }
+    .arm-price {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: auto;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(205, 230, 248, 0.3);
+      margin-top: 10px;
+      padding-top: 8px;
+      color: #eaf6ff;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+    }
+    .arm-price .price-main { color: #fff; }
+    @media (max-width: 760px) {
+      .otherworld-arms-grid { grid-template-columns: 1fr; }
+      .arm-skill-cost { float: none; display: block; margin-top: 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #market-page-otherworld-arms .market-page-head::after { animation: none; }
+    }
+  </style>
+
+<style>
+    /* 指定市场分区：全部改为一行一件 */
+    #workshop-group .workshop-grid {
+      grid-template-columns: 1fr;
+    }
+    #market-page-bazaar #bazaar-lane .shop-grid,
+    #market-page-bazaar #bazaar-plaza .shop-grid,
+    #market-page-bazaar #bazaar-auction .shop-grid,
+    #market-page-bazaar #bazaar-submissions .shop-grid,
+    #market-page-bazaar #bazaar-workshop .shop-grid {
+      grid-template-columns: 1fr;
     }
   </style>
 </head>
@@ -7490,8 +7750,8 @@
                   <p>奇械的顶点，在蒸汽动力上的造诣已接近魔法领域。流水线工厂、螺旋桨铁甲舰、与乘马骑士等高的蒸汽甲胄已经出现，许多精密钟表与发条义体也都来自于欧齐亚诺的工坊。</p>
                 </div>
                 <div class="mini-plate">
-                  <h4>圣堂</h4>
-                  <p>遥远苦寒之地的物资匮乏。但借助古代文明留下的遗迹，圣堂拥有了世上最完善的奥术体系并将之与奇械技术结合。奥术锅炉、魔导大炮还有现今被广泛使用的魔弹枪械，大部分均出自圣堂工匠之手。</p>
+                  <h4><span class="redacted" title="已涂黑" aria-label="已涂黑">圣堂</span></h4>
+                  <p>遥远苦寒之地的物资匮乏。但借助古代文明留下的遗迹，<span class="redacted" title="已涂黑" aria-label="已涂黑">圣堂</span>拥有了世上最完善的奥术体系并将之与奇械技术结合。奥术锅炉、魔导大炮还有现今被广泛使用的魔弹枪械，大部分均出自<span class="redacted" title="已涂黑" aria-label="已涂黑">圣堂</span>工匠之手。</p>
                 </div>
                 <div class="mini-plate">
                   <h4>远东</h4>
@@ -8849,9 +9109,9 @@
         </div>
         <div class="quick-deck-grid geo-entry-grid">
           <button class="deck-plate" onclick="openGeoPage('old')">
-            <span class="deck-plate-num">CARD-05A // 8 个卷宗</span>
+            <span class="deck-plate-num">CARD-05A // 9 个卷宗</span>
             <h3>旧世界</h3>
-            <p>欧齐亚诺、卡罗琳诸国、云国、塔乌尔与奥尔汗苏丹国。</p>
+            <p>欧齐亚诺、卡罗琳诸国、云国、塔乌尔、奥尔汗苏丹国与布列塔尼亚殖民地。</p>
           </button>
           <button class="deck-plate" onclick="openGeoPage('new')">
             <span class="deck-plate-num">CARD-05B // 3 组 · 8 个卷宗</span>
@@ -8866,7 +9126,7 @@
           <div>
             <div class="eyebrow">CARD-05A // OLD WORLD</div>
             <h2>旧世界</h2>
-            <p>欧齐亚诺、卡罗琳诸国、云国、塔乌尔与奥尔汗苏丹国。</p>
+            <p>欧齐亚诺、卡罗琳诸国、云国、塔乌尔、奥尔汗苏丹国与布列塔尼亚殖民地。</p>
           </div>
           <div class="sector-banner-actions">
             <button class="top-btn" data-market-toggle="geo-old" onclick="toggleMarketPageCards('geo-page-old')">⊞ 全部展开</button>
@@ -8923,6 +9183,29 @@
                 <li>重型火炮</li>
                 <li>皇家海军</li>
               </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="punch-card" id="geo-brittania" data-search-title="旧世界 1A. 欧齐亚诺-布列塔尼亚殖民地">
+          <div class="punch-strip">
+            <div class="punch-holes"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <span>DATA-CARD // 05-OLD-01A</span>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title">欧齐亚诺-布列塔尼亚殖民地 <span class="card-title-num">OLD 01A</span></h2>
+            <p>布列塔尼亚，曾为卡罗琳帝国的建国七大王国之一，位于索尔大陆的西南部，邻近帝国最南部的【乌瑞亚山脉】，靠海且拥有大量港口，也管辖许多物产丰富的岛屿。因此对于远航者以及从塞勒涅大陆方向抵达的商旅和冒险家而言，布列塔尼亚领都是首选的中转站。作为沿海和远洋贸易的大平台，布列塔尼亚领比起大部分内陆领而言要富裕许多，华美的绸缎，精致的装饰品在该领随处可见。而公爵所在的布列塔尼亚城更是富丽繁华，到处都能听见商贩的吆喝声，织布机的织布声以及铁匠的打铁声。还有很多慕名而来的移民期待能在这里找到改变自己命运的机会，城市的许多下属村镇中的农民也会每隔一个星期就带来一些作物和牲畜试图卖个好价钱，再在第二天带着银币回乡。而为了保护自己的财富，历代公爵会专门雇佣佣兵团作为布列塔尼亚领的常备武装力量，在漫长的发展中，这些佣兵及其子孙也渐渐定居在该领，并于两百年前组成了卡罗琳最大的佣兵组织——自由佣兵，并正式承包了领内绝大多数安全防卫工作。</p>
+            <p>然而，八十年前卡罗琳国内由于主神的离开而陷入极大的动荡，从数年后布列塔尼亚对邻领不宣而战开始，卡罗琳帝国宣告正式崩溃，索尔大陆的动荡时代拉开帷幕。</p>
+            <p>在乱战的一年后，布列塔尼亚领在各领联军下被迫投降，时任公爵在乱军中战死，此后布列塔尼亚领被剥夺建国领的权力。其政治权利由邻近的鲁恩与瑞尔共同代管。</p>
+            <p>然而，代管仅在数月后便再次崩溃，以恢复卡罗琳法理传统为由，欧齐亚诺向四分五裂的卡罗琳掀起战争，已经内战蹂躏的布列塔尼亚领在自由佣兵几近被蒸汽与火药完全摧毁后迅速投降，混乱中的各领联军也难以继续驰援远征。</p>
+            <p>最终，以各领先后与欧齐亚诺签订条约，将布列塔尼亚在条约中作为欧齐亚诺法理殖民地为代价，换取了和平。同年下半年，时任欧齐亚诺国王重建了几乎被摧毁的自由佣兵并迅速恢复了布列塔尼亚的秩序，此后欧齐亚诺殖民总督代替原布列塔尼亚公爵成为自由佣兵最大雇主，在其尽可能保留了原貌同时，令之作为日不落帝国的外籍军团参与世界各地的南征北战。</p>
+            <p>原布列塔尼亚在欧齐亚诺的建设下，元气大伤的秩序与经济已经渐渐回归正轨，然而欧齐亚诺殖民者与当地的卡罗琳人的矛盾正愈发激化，让变革之火在此地熊熊燃烧。</p>
+            <div class="sub-block">
+              <div class="sub-heading">抉择</div>
+              <p>是作为卢德派摧毁那些让农民失去土地的工业机器。</p>
+              <p>还是作为殖民者的鹰犬镇压那些荒诞的反抗。</p>
+              <p>每一个布列塔尼亚人都面对着这场抉择。</p>
+              <p>但进行选择的时间已时日无多，因为在田野间，在工厂间，名为<strong>青衫党人</strong>的组织正在街巷的窃窃私语中日益壮大。当斜纹的蓝白红三色旗代替王旗飘扬在布列塔尼亚的城市上方。一场决定卡罗琳乃至世界未来的风暴将无分彼此向所有人扑面而来。</p>
             </div>
           </div>
         </article>
@@ -9221,6 +9504,8 @@
             </div>
           </div>
         </article>
+
+
       </div>
       </div>
 
@@ -9627,7 +9912,7 @@
         <div>
           <div class="eyebrow">CARD-06 // MARKET, GOODS, POTIONS &amp; TOBACCO</div>
           <h1>Ⅵ. 市场</h1>
-          <p>克朗与凭证，以及深角集市、魔药商店、启明港的香烟、舌尖上的启明港与蒸奇工坊五个分区入口。</p>
+          <p>克朗与凭证，以及深角集市、魔药商店、启明港的香烟、舌尖上的启明港、蒸奇工坊与异界武装六个分区入口。</p>
         </div>
         <div class="sector-banner-actions">
           <button class="top-btn" onclick="switchSector('home')">◂ 返回启明港主页</button>
@@ -9704,6 +9989,11 @@
             <span class="deck-plate-num">SECTOR-05D // 4 个卷宗 · 15 件奇械 · DLC</span>
             <h3>蒸奇工坊 <span class="dlc-badge">DLC</span></h3>
             <p>蒸汽动力背包、上身与下身外骨骼、外骨骼附件。</p>
+          </button>
+          <button class="deck-plate market-entry-dlc market-entry-otherworld" onclick="openMarketPage('otherworld-arms')">
+            <span class="deck-plate-num">SECTOR-05G // 5 件异界武装 · DLC</span>
+            <h3>异界武装 <span class="dlc-badge">DLC</span></h3>
+            <p>黑底白边蓝图目录：异界长铳、手铳、重型头盔、听力开关与剩物巨剑。</p>
           </button>
         </div>
 
@@ -11181,6 +11471,175 @@
               </div>
             </div>
           </article>
+        </div>
+      </div>
+
+    
+      <div class="market-page" id="market-page-otherworld-arms" hidden>
+        <div class="market-page-head">
+          <div>
+            <div class="eyebrow">SECTOR-05G // OTHERWORLD ARMAMENT · DLC</div>
+            <h2>异界武装 <span class="dlc-badge">DLC</span></h2>
+            <p class="no-wiki-link">构成它们的是大部分异界技术，并可能包含少量未劣化的异界材料。</p>
+          </div>
+          <div class="sector-banner-actions">
+            <button class="top-btn" onclick="openMarketPage('home')">◂ 返回市场</button>
+          </div>
+        </div>
+        <div class="rules-group-chassis" id="otherworld-arms-group">
+          <div class="rules-group-header">
+            <h2 class="rules-group-title">异界武装卷宗 <span class="dlc-badge">DLC</span></h2>
+            <span class="rules-group-code">SECTOR-05G // VOLUMES</span>
+          </div>
+          <div class="otherworld-arms-grid">
+
+            <article class="otherworld-arm no-wiki-link">
+              <div class="arm-head">
+                <h3>暗黑机巧海啸型飞镖步枪</h3>
+                <span class="arm-tag">异界寄染</span>
+              </div>
+              <div class="arm-rule"></div>
+              <p>一把由辎斯螺爵士亲手构建的异界长铳，使用机械瞄具。</p>
+              <p>有点反直觉，它没有长铳后托，握把像是手铳握把的改进类型，枪管下方挂载着持续运行的压缩气罐装置作为护木。</p>
+              <p>有效射程 25 米，弹容量为 2+1 发（膛内 1 发，弹仓 2 发），常态射击造成水属性「一定伤害」。该水属性攻击为法术伤害。</p>
+              <p>有目标近身的情况下无法使用该武器进行射击。无法为飞镖附加其他特殊消耗品效果。花费半轮行动进行装填。</p>
+              <div class="arm-stats">
+                <span><b>有效射程</b> 25 米</span>
+                <span><b>弹容量</b> 2+1 发</span>
+                <span><b>装填</b> 半轮行动</span>
+                <span><b>伤害</b> 水属性 · 一定伤害</span>
+              </div>
+              <div class="arm-skill">
+                <span class="arm-skill-name">「冲浪」</span>
+                <span class="arm-skill-cost">一轮行动 / 一次冒险 2 次</span>
+                <p>在弹容量全满的情况下施展，一次性消耗全部 3 发飞镖。切换为单膝跪姿稳住枪身，扣下扳机向前方召唤一道 3 米宽的海浪滚滚向前扑至 25 米。</p>
+                <p>对路径上的目标造成水属性「可观伤害」。该水属性攻击为法术伤害，同时对目标附上 3 轮行动的湿润效果。海浪可将目标击退、击倒。路径地面变湿滑，移动与闪避受限。</p>
+              </div>
+              <div class="arm-skill">
+                <span class="arm-skill-name">「浪花穿孔」</span>
+                <span class="arm-skill-cost">半轮行动</span>
+                <p>根据当前剩余弹药量，朝单个目标连续进行至多 3 次快速点射。命中后，同时对目标附加持续 1 轮行动的「湿润」状态。</p>
+              </div>
+              <p class="arm-warn">⚠ 携带此武器将承受 1 件【异界寄染】负面效果。</p>
+              <div class="arm-price">
+                <span class="price-main">💰 🎫 3 票据</span>
+                <span>或 🎫 2 票据 + 🪙 1700 克朗</span>
+              </div>
+            </article>
+
+            <article class="otherworld-arm no-wiki-link">
+              <div class="arm-head">
+                <h3>手枪</h3>
+              </div>
+              <div class="arm-rule"></div>
+              <p>一把由辎斯螺爵士亲手打造的异界手铳，使用机械瞄具。造型怪异至极，前卫无比。使用特制作价格昂贵的子弹，装填便捷。</p>
+              <p>有效射程 30 米，弹容量仅为 1 发，常态射击造成精神属性「可观伤害」，对目标的法术抗性防护下降一级再进行结算。</p>
+              <div class="arm-stats">
+                <span><b>有效射程</b> 30 米</span>
+                <span><b>弹容量</b> 1 发</span>
+                <span><b>伤害</b> 精神属性 · 可观伤害</span>
+                <span><b>判定</b> 法术抗性防护下降一级</span>
+              </div>
+              <div class="arm-skill">
+                <span class="arm-skill-name">武器特性</span>
+                <p>得益于结构的优秀，可以消耗半轮行动完成装填并射击。进行射击时，给予自身一层可叠加的[异界寄染]效果，下轮行动立即触发[异界寄染]的所有效果。[异界寄染]的效果触发后，层数归于平常。</p>
+              </div>
+              <p class="arm-warn">⚠ 射击将消耗 🪙 35 克朗。</p>
+              <p class="arm-warn">⚠ 无法对无智慧目标使用。</p>
+              <div class="arm-price">
+                <span class="price-main">💰 🪙 1000 克朗</span>
+              </div>
+            </article>
+
+            <article class="otherworld-arm no-wiki-link">
+              <div class="arm-head">
+                <h3>“暴怒野兽”重型头盔</h3>
+                <span class="arm-tag">异界寄染</span>
+              </div>
+              <div class="arm-rule"></div>
+              <p>一顶通体由厚重的超硬合金制成的重型头盔，正面覆有一块可翻下的加厚防弹面罩，镶嵌着一块极厚的玻璃观察窗。它纯粹靠着令人绝望的金属厚度，将头颅保护得固若金汤。</p>
+              <p>内部有极厚的内衬，几乎阻隔外界的一切声音。戴上它，闷热的呼吸声会在面罩内不断回荡，玻璃窗上很快蒙上一层白雾。宛如一头被关在铁笼里的野兽。</p>
+              <div class="arm-stats">
+                <span><b>头部常规抗性</b> 5</span>
+                <span><b>声音</b> 极大程度阻隔</span>
+                <span><b>视野</b> 小幅减小</span>
+                <span><b>头部行动</b> 中小幅影响</span>
+              </div>
+              <div class="arm-skill">
+                <span class="arm-skill-name">装备特性</span>
+                <p>极致的头部防护。全封闭的厚重盔体与厚内衬会极大程度阻隔声音，你很难听清外界的动静。狭窄的玻璃观察窗使视野范围小幅减小。沉重的盔体压迫着颈椎，使你的头部转动与观察行动受到中小幅影响。</p>
+              </div>
+              <p class="arm-warn">⚠ 极大程度阻隔声音，听觉感知大幅下降。</p>
+              <p class="arm-warn">⚠ 视野范围小幅减小，头部行动受到中小幅影响。</p>
+              <p class="arm-warn">⚠ 极大提升你的勇气！</p>
+              <div class="arm-price">
+                <span class="price-main">💰 🎫 4 票据</span>
+                <span>或 🎫 2 票据 + 🪙 2400 克朗</span>
+              </div>
+            </article>
+
+            <article class="otherworld-arm no-wiki-link">
+              <div class="arm-head">
+                <h3>暗黑机巧“听力开关”</h3>
+                <span class="arm-tag">异界寄染</span>
+              </div>
+              <div class="arm-rule"></div>
+              <p>一副明显不属于启明港的耳罩，看起来是名副其实的异界物品。它不需要任何其他的外置能源，耳罩下方延伸出两根半透明的软质导管，末端连接着冰冷的金属针头。</p>
+              <p>使用时需要将针头直接扎入颈侧血管的动脉、静脉，依靠自身的血液流动与脉搏跳动为其供能驱动。当血液在导管中开始循环，周围原本死寂的世界将在你耳中变得无比清晰。</p>
+              <p>需要自身花费半轮行动 或 旁人协助直接进行佩戴。佩戴耳罩将对你造成无视抗性的物理属性「一定伤害」，伤害会在 3 轮行动时完成愈合。完成愈合实际不造成伤害。</p>
+              <p>摘下耳罩将附加流血「一定伤害」的流血效果。每轮进行 1 次，持续至包扎伤口或死亡。</p>
+              <div class="arm-stats">
+                <span><b>头部抗性</b> 降为肉体强度</span>
+                <span><b>法术抗性</b> +1（最高 4）</span>
+                <span><b>听力</b> 中幅提升</span>
+                <span><b>灰雾环境</b> 听力较大幅提升</span>
+              </div>
+              <div class="arm-skill">
+                <span class="arm-skill-name">装备特性</span>
+                <p>无法佩戴头盔。你的听力中幅提升。接触异象灰雾、自然灰雾时，耳机能将异界雾气的流动转化为特殊的回声频段，你的听力较大幅提升。</p>
+              </div>
+              <p class="arm-warn">⚠ 携带此装备将承受 1 件【异界寄染】负面效果。</p>
+              <div class="arm-price">
+                <span class="price-main">💰 🎫 2 票据</span>
+                <span>或 🎫 1 票据 + 🪙 1000 克朗</span>
+              </div>
+            </article>
+
+            <article class="otherworld-arm no-wiki-link">
+              <div class="arm-head">
+                <h3>暗黑机巧剩物巨剑</h3>
+                <span class="arm-tag">悬浮飞控 | 异界寄染</span>
+              </div>
+              <div class="arm-rule"></div>
+              <p>一把由复生人手臂重新构造而成的巨剑。剑体线条锐利有棱角，通体呈现出洁白新颖的机巧质感。刀刃两侧装配有保护用剑鞘，剑身严密包裹在鞘中。</p>
+              <p>常态无效果，无法作为常规武器直接挥砍。</p>
+              <div class="arm-stats">
+                <span><b>形态</b> 剑鞘 / 悬浮飞控</span>
+                <span><b>启动</b> 3 点行动力</span>
+                <span><b>攻击</b> 物理属性</span>
+                <span><b>追踪距离</b> 10 米</span>
+              </div>
+              <div class="arm-skill">
+                <span class="arm-skill-name">「暗黑剑法」</span>
+                <span class="arm-skill-cost">半轮行动 / 共一轮半行动</span>
+                <p>使用一套固定的出招方式挥剑时，武器将解开剑鞘的限制，依次对前方进行劈砍、劈砍、刺击。三段招式分别造成物理属性的范围「一定伤害」、范围「一定伤害」、单体「可观伤害」。</p>
+                <p>出招动作连贯死板，过程如果终止、暂停，需要重新出招。</p>
+              </div>
+              <div class="arm-skill">
+                <span class="arm-skill-name">「追踪之刃」</span>
+                <span class="arm-skill-cost">半轮行动 / 3 点行动力 / 每轮限 1 次</span>
+                <p>向武器注入 3 点行动力，武器将解开剑鞘的限制并进入「悬浮飞控」状态，武器会在你身边漂浮悬停。当你操控巨剑进行任何行动时，才需要站在原地专心操控武器。</p>
+                <p>可指定 10 米内的一个目标，巨剑将自动追踪并进行一次斩击，造成物理属性「可观伤害」。在巨剑悬停期间，可额外消耗半轮行动提升下一次攻击至「较高伤害」。攻击结束后武器入鞘，需要重新启动。</p>
+              </div>
+              <p class="arm-warn">⚠ 常态下包裹于鞘中，无法进行常规攻击。</p>
+              <p class="arm-warn">⚠ 无法镶嵌其他词条。</p>
+              <div class="arm-price">
+                <span class="price-main">💰 🎫 3 票据</span>
+                <span>或 🎫 2 票据 + 🪙 2000 克朗</span>
+              </div>
+            </article>
+
+          </div>
         </div>
       </div>
 
@@ -12738,6 +13197,14 @@
       '塔乌尔': 'geo-taur',
       '奥尔汗苏丹国': 'geo-orhan',
       '奥尔汗': 'geo-orhan',
+      '布列塔尼亚': 'geo-brittania',
+      '布列塔尼亚领': 'geo-brittania',
+      '布列塔尼亚殖民地': 'geo-brittania',
+      '欧齐亚诺-布列塔尼亚殖民地': 'geo-brittania',
+      '自由佣兵': 'geo-brittania',
+      '青衫党': 'geo-brittania',
+      '青衫党人': 'geo-brittania',
+      '卢德派': 'geo-brittania',
       '穆拉尔贡': 'geo-orhan',
       '大苏丹': 'geo-orhan',
       '帕夏': 'geo-orhan',
@@ -13331,6 +13798,24 @@
       let fogPuffs = null;
       let otherworldMix = document.body.classList.contains('otherworld-active') ? 1 : 0;
       let skyEyeMix = (document.body.classList.contains('otherworld-active') && document.body.classList.contains('ocean-view-mode')) ? 1 : 0;
+      // BGM 联动海洋时辰权重：[day(xqgba), dusk(幽灵碑), night(NCRVeteranRanger)]
+      const MOOD_TARGETS = {
+        day: [1, 0, 0],
+        dusk: [0, 1, 0],
+        night: [0, 0, 1]
+      };
+      let currentMoodName = 'day';
+      let moodMix = [1, 0, 0];
+      let moodTarget = [1, 0, 0];
+      window.setOceanMood = function (mood) {
+        const key = MOOD_TARGETS[mood] ? mood : 'day';
+        currentMoodName = key;
+        moodTarget = MOOD_TARGETS[key].slice();
+        if (reduceMotion.matches && running === false && isActive()) {
+          moodMix = moodTarget.slice();
+          renderFrame(pausedElapsed || 12.0, otherworldMix, skyEyeMix, yaw, moodMix);
+        }
+      };
       let yaw = 0;
       let targetYaw = 0;
       let yawVel = 0;
@@ -13376,6 +13861,7 @@
         uniform float uOtherworld;
         uniform float uEye;
         uniform float uYaw;
+        uniform vec3 uMood; // x: day(xqgba), y: dusk(幽灵碑), z: night(NCRVeteranRanger)
 
         const float PI = 3.14159265;
         const mat2 OCT_ROT = mat2(0.80, -0.60, 0.60, 0.80);
@@ -13662,21 +14148,72 @@
           return skyCol;
         }
 
-        // 北极阴翳雾天穹色 / 异界浅紫迷雾天穹色（withClouds=false 用于海面反射与地平线，节省大量片元开销）
-        vec3 evalSky(vec3 rd, vec3 sunDir, float t, float ow, float eyeAmt, bool withClouds) {
+        // 三种主页时辰（晴昼/黄昏/静夜）+ 异界浅紫迷雾天穹色（withClouds=false 用于海面反射与地平线，节省算力）
+        vec3 evalSky(vec3 rd, vec3 sunDir, float t, float ow, float eyeAmt, vec3 mood, bool withClouds) {
           float h = clamp(rd.y, 0.0, 1.0);
-          vec3 zenith = mix(vec3(0.54, 0.59, 0.64), vec3(0.52, 0.40, 0.68), ow);
-          vec3 midSky = mix(vec3(0.67, 0.72, 0.76), vec3(0.71, 0.60, 0.86), ow);
-          vec3 horizonCol = mix(vec3(0.75, 0.79, 0.82), vec3(0.84, 0.75, 0.95), ow);
+          float mDay = mood.x;
+          float mDusk = mood.y;
+          float mNight = mood.z;
+
+          // 1) 主页天穹底色（白昼澄澈蔚蓝 / 黄昏琥珀绯红 / 深夜墨蓝星穹）
+          vec3 zenithNormal =
+            vec3(0.24, 0.56, 0.86) * mDay +
+            vec3(0.20, 0.14, 0.30) * mDusk +
+            vec3(0.024, 0.042, 0.105) * mNight;
+          vec3 midSkyNormal =
+            vec3(0.49, 0.76, 0.94) * mDay +
+            vec3(0.76, 0.38, 0.31) * mDusk +
+            vec3(0.052, 0.088, 0.175) * mNight;
+          vec3 horizonNormal =
+            vec3(0.84, 0.93, 0.98) * mDay +
+            vec3(0.98, 0.64, 0.36) * mDusk +
+            vec3(0.115, 0.175, 0.285) * mNight;
+
+          vec3 zenith = mix(zenithNormal, vec3(0.52, 0.40, 0.68), ow);
+          vec3 midSky = mix(midSkyNormal, vec3(0.71, 0.60, 0.86), ow);
+          vec3 horizonCol = mix(horizonNormal, vec3(0.84, 0.75, 0.95), ow);
 
           vec3 col = mix(horizonCol, midSky, smoothstep(0.0, 0.24, h));
           col = mix(col, zenith, smoothstep(0.20, 0.82, h));
 
-          // 破云微光（异界没有太阳，随 ow 平滑隐去）
-          float sunVis = 1.0 - ow;
+          // 2) 天体与大气散射（异界无太阳/星月，随 ow 平滑隐去）
+          float normalVis = 1.0 - ow;
           float sunAmt = max(dot(rd, sunDir), 0.0001);
-          col += vec3(0.96, 0.97, 0.95) * pow(sunAmt, 12.0) * 0.26 * sunVis;
-          col += vec3(1.00, 0.99, 0.96) * pow(sunAmt, 110.0) * 0.36 * sunVis;
+
+          // 晴昼灿烂日光 / 黄昏炽烈晚霞落日 / 静夜清冷银月
+          vec3 sunHaloCol =
+            vec3(1.00, 0.96, 0.84) * mDay +
+            vec3(1.00, 0.52, 0.22) * mDusk +
+            vec3(0.62, 0.76, 0.96) * mNight;
+          vec3 sunCoreCol =
+            vec3(1.00, 0.99, 0.93) * mDay +
+            vec3(1.00, 0.88, 0.62) * mDusk +
+            vec3(0.92, 0.96, 1.00) * mNight;
+          float haloStr = (0.44 * mDay + 0.62 * mDusk + 0.24 * mNight) * normalVis;
+          float coreStr = (0.78 * mDay + 0.92 * mDusk + 0.68 * mNight) * normalVis;
+          float corePow = 90.0 * mDay + 140.0 * mDusk + 460.0 * mNight;
+          col += sunHaloCol * pow(sunAmt, 7.0) * haloStr;
+          col += sunCoreCol * pow(sunAmt, corePow) * coreStr;
+          // 落日贴近海平线的横展晚霞金带
+          if (mDusk > 0.01 && normalVis > 0.01) {
+            float sunsetBand = exp(-pow(h / 0.16, 2.0)) * (0.45 + 0.55 * pow(sunAmt, 3.0));
+            col += vec3(0.98, 0.44, 0.18) * sunsetBand * 0.32 * mDusk * normalVis;
+          }
+
+          // 静夜繁星点缀（仅高空天空可见）
+          if (withClouds && mNight > 0.02 && normalVis > 0.01 && rd.y > 0.03) {
+            vec2 starUv = (rd.xz / (rd.y + 0.35)) * 28.0;
+            vec2 starCell = floor(starUv);
+            vec2 starF = fract(starUv) - 0.5;
+            float rnd = hash21(starCell);
+            if (rnd > 0.955) {
+              vec2 jitter = vec2(hash21(starCell + 11.3), hash21(starCell + 27.1)) - 0.5;
+              float d = length(starF - jitter * 0.55);
+              float twinkle = 0.65 + 0.35 * sin(t * (1.8 + rnd * 4.5) + rnd * 62.8);
+              float star = smoothstep(0.14, 0.015, d) * smoothstep(0.03, 0.22, rd.y) * twinkle;
+              col += vec3(0.84, 0.91, 1.00) * star * 0.95 * mNight * normalVis;
+            }
+          }
 
           // 异界观海模式下的天空之眼（置于高空流云之前/之间，让云雾部分漫过眼球）
           col = blendSkyEye(col, rd, t, eyeAmt);
@@ -13688,10 +14225,19 @@
             float c2 = fbm(cloudUv * 2.5 + vec2(t * 0.09, -t * 0.02));
             float cloudMask = smoothstep(0.30, 0.78, c1 * 0.70 + c2 * 0.30);
             float cloudFade = smoothstep(0.005, 0.14, rd.y) * smoothstep(0.92, 0.22, rd.y);
-            vec3 cloudDark = mix(vec3(0.41, 0.46, 0.51), vec3(0.42, 0.31, 0.58), ow);
-            vec3 cloudLit = mix(vec3(0.88, 0.91, 0.93), vec3(0.92, 0.82, 1.00), ow);
-            vec3 cloudCol = mix(cloudDark, cloudLit, smoothstep(0.26, 0.76, c2 + pow(sunAmt, 4.0) * 0.45 * sunVis + eyeAmt * 0.22));
-            col = mix(col, cloudCol, cloudMask * cloudFade * mix(0.58, 0.46, eyeAmt));
+            vec3 cloudDarkNormal =
+              vec3(0.60, 0.74, 0.86) * mDay +
+              vec3(0.32, 0.18, 0.27) * mDusk +
+              vec3(0.045, 0.068, 0.13) * mNight;
+            vec3 cloudLitNormal =
+              vec3(1.00, 0.99, 0.96) * mDay +
+              vec3(1.00, 0.66, 0.36) * mDusk +
+              vec3(0.34, 0.44, 0.62) * mNight;
+            vec3 cloudDark = mix(cloudDarkNormal, vec3(0.42, 0.31, 0.58), ow);
+            vec3 cloudLit = mix(cloudLitNormal, vec3(0.92, 0.82, 1.00), ow);
+            vec3 cloudCol = mix(cloudDark, cloudLit, smoothstep(0.26, 0.76, c2 + pow(sunAmt, 4.0) * 0.50 * normalVis + eyeAmt * 0.22));
+            float cloudStrength = mix(0.52 * mDay + 0.64 * mDusk + 0.46 * mNight, 0.46, max(ow * 0.3, eyeAmt));
+            col = mix(col, cloudCol, cloudMask * cloudFade * cloudStrength);
           }
 
           return col;
@@ -13703,6 +14249,10 @@
           float t = uTime;
           float ow = clamp(uOtherworld, 0.0, 1.0);
           float eyeAmt = clamp(uEye, 0.0, 1.0) * ow;
+          vec3 mood = uMood / max(uMood.x + uMood.y + uMood.z, 0.001);
+          float mDay = mood.x;
+          float mDusk = mood.y;
+          float mNight = mood.z;
 
           // 地平线位于屏幕上方约 61%（距离顶部约 39%）
           float horizonY = 0.61;
@@ -13716,14 +14266,17 @@
           float sy = sin(uYaw);
           rd.xz = mat2(cy, sy, -sy, cy) * rd.xz;
 
-          // 破云微光方向（偏右上方）
-          vec3 sunDir = normalize(vec3(0.46, 0.23, 1.0));
+          // 天体方向随 BGM 时辰自然变化：晴昼高阳 / 黄昏低落日 / 静夜清月
+          vec3 sunDirDay = normalize(vec3(0.36, 0.34, 1.0));
+          vec3 sunDirDusk = normalize(vec3(0.20, 0.095, 1.0));
+          vec3 sunDirNight = normalize(vec3(-0.28, 0.29, 1.0));
+          vec3 sunDir = normalize(sunDirDay * mDay + sunDirDusk * mDusk + sunDirNight * mNight);
 
           vec3 col;
           if (rd.y >= 0.0) {
-            col = evalSky(rd, sunDir, t, ow, eyeAmt, true);
+            col = evalSky(rd, sunDir, t, ow, eyeAmt, mood, true);
           } else {
-            vec3 horizonSkyCol = evalSky(normalize(vec3(rd.x, 0.0, rd.z)), sunDir, t, ow, eyeAmt * 0.4, false);
+            vec3 horizonSkyCol = evalSky(normalize(vec3(rd.x, 0.0, rd.z)), sunDir, t, ow, eyeAmt * 0.4, mood, false);
             float dist = traceSea(ro, rd, t);
             vec3 hitPos = ro + rd * dist;
             vec2 seaP = hitPos.xz * 0.48;
@@ -13748,20 +14301,33 @@
             // 反射天空（含天空之眼亮紫柔光倒影；海面反射免去高空流云采样大幅提速）
             vec3 reflDir = reflect(rd, nrm);
             reflDir.y = max(reflDir.y, 0.012);
-            vec3 reflCol = evalSky(reflDir, sunDir, t, ow, eyeAmt, false);
+            vec3 reflCol = evalSky(reflDir, sunDir, t, ow, eyeAmt, mood, false);
 
-            // 水体色：主页为冷灰蓝绿深海，异界为幽邃深紫海洋（异界无太阳透射高光）
+            // 水体色：白昼碧蓝通透 / 黄昏深靛琥珀 / 静夜玄青深海；异界保持幽邃深紫海洋
             float sunVisSea = 1.0 - ow;
-            vec3 deepWater = mix(vec3(0.048, 0.078, 0.102), vec3(0.095, 0.038, 0.175), ow);
-            vec3 shallowTint = mix(vec3(0.13, 0.22, 0.26), vec3(0.27, 0.12, 0.44), ow);
+            vec3 deepNormal =
+              vec3(0.015, 0.145, 0.255) * mDay +
+              vec3(0.075, 0.052, 0.118) * mDusk +
+              vec3(0.008, 0.022, 0.056) * mNight;
+            vec3 shallowNormal =
+              vec3(0.055, 0.42, 0.54) * mDay +
+              vec3(0.28, 0.14, 0.17) * mDusk +
+              vec3(0.035, 0.095, 0.165) * mNight;
+            vec3 deepWater = mix(deepNormal, vec3(0.095, 0.038, 0.175), ow);
+            vec3 shallowTint = mix(shallowNormal, vec3(0.27, 0.12, 0.44), ow);
             float crestFactor = smoothstep(0.38, 1.32, hC);
             float sssBase = clamp(dot(V, -sunDir + nrm * 0.45), 0.0001, 1.0);
-            float sss = pow(sssBase, 3.0) * crestFactor * 0.60 * sunVisSea;
-            vec3 waterBody = mix(deepWater, shallowTint, clamp(crestFactor * 0.60 + sss, 0.0, 1.0));
+            float sssScale = 0.85 * mDay + 0.58 * mDusk + 0.28 * mNight;
+            float sss = pow(sssBase, 3.0) * crestFactor * sssScale * sunVisSea;
+            vec3 waterBody = mix(deepWater, shallowTint, clamp(crestFactor * 0.62 + sss, 0.0, 1.0));
 
-            // 混合水体与天空反射（异界适当压低反射权重以突出深紫色海体）
-            float reflWeight = mix(0.92, 0.74, ow);
-            vec3 reflTint = mix(vec3(0.95), vec3(0.86, 0.72, 1.00), ow);
+            // 混合水体与天空反射
+            float reflWeight = mix(0.88 * mDay + 0.92 * mDusk + 0.84 * mNight, 0.74, ow);
+            vec3 reflTintNormal =
+              vec3(0.98, 1.00, 1.02) * mDay +
+              vec3(1.04, 0.90, 0.82) * mDusk +
+              vec3(0.86, 0.94, 1.08) * mNight;
+            vec3 reflTint = mix(reflTintNormal, vec3(0.86, 0.72, 1.00), ow);
             vec3 seaCol = mix(waterBody, reflCol * reflTint, clamp(fresnel * reflWeight, 0.0, 0.92));
 
             // 天空之眼在中轴波面上洒下的亮紫色柔光倒影带
@@ -13773,13 +14339,17 @@
               seaCol += vec3(0.84, 0.56, 1.00) * eyeGlint * eyeAmt;
             }
 
-            // 太阳碎波面高光（仅在正常世界生效，异界没有太阳故完全移除）
+            // 天体碎波面高光（晴昼耀金碎光 / 黄昏熔金波道 / 静夜冷银月影；异界完全移除）
             if (sunVisSea > 0.001) {
               vec3 H = normalize(sunDir + V);
               float NdotH = max(dot(nrm, H), 0.0001);
-              float specBroad = pow(NdotH, 32.0) * 0.26;
-              float specSharp = pow(NdotH, 260.0) * 1.45 * distFade;
-              seaCol += vec3(0.93, 0.96, 0.98) * (specBroad + specSharp) * sunVisSea;
+              float specBroad = pow(NdotH, 28.0) * (0.34 * mDay + 0.46 * mDusk + 0.22 * mNight);
+              float specSharp = pow(NdotH, 220.0) * (1.75 * mDay + 2.05 * mDusk + 1.25 * mNight) * distFade;
+              vec3 specTint =
+                vec3(1.00, 0.97, 0.88) * mDay +
+                vec3(1.00, 0.68, 0.36) * mDusk +
+                vec3(0.76, 0.88, 1.00) * mNight;
+              seaCol += specTint * (specBroad + specSharp) * sunVisSea;
             }
 
             // 浪峰白沫蕾丝与风吹泡沫条带（远景自动跳过采样）
@@ -13792,8 +14362,16 @@
               float streakNoise = fbm(vec2(seaP.x * 0.52 + foamNoise * 0.72, seaP.y * 2.2 - t * 0.20));
               float windStreaks = smoothstep(0.62, 0.85, streakNoise) * smoothstep(0.48, 1.08, hC) * 0.42;
               float foamMask = clamp((crestFoam * 0.68 + windStreaks) * foamFade, 0.0, 0.82);
-              vec3 foamDark = mix(vec3(0.66, 0.73, 0.77), vec3(0.66, 0.52, 0.84), ow);
-              vec3 foamBright = mix(vec3(0.90, 0.93, 0.95), vec3(0.89, 0.81, 0.98), ow);
+              vec3 foamDarkNormal =
+                vec3(0.68, 0.84, 0.90) * mDay +
+                vec3(0.64, 0.44, 0.42) * mDusk +
+                vec3(0.16, 0.24, 0.36) * mNight;
+              vec3 foamBrightNormal =
+                vec3(0.97, 0.99, 1.00) * mDay +
+                vec3(0.98, 0.78, 0.58) * mDusk +
+                vec3(0.46, 0.58, 0.76) * mNight;
+              vec3 foamDark = mix(foamDarkNormal, vec3(0.66, 0.52, 0.84), ow);
+              vec3 foamBright = mix(foamBrightNormal, vec3(0.89, 0.81, 0.98), ow);
               vec3 foamCol = mix(foamDark, foamBright, 0.5 + 0.5 * clamp(nrm.y, 0.0, 1.0));
               seaCol = mix(seaCol, foamCol, foamMask);
             }
@@ -13804,18 +14382,22 @@
             col = mix(seaCol, horizonSkyCol, clamp(max(aerialFog, horizonSoft), 0.0, 1.0));
           }
 
-          // ---------- 多层流动迷雾系统（按垂直覆盖带提前剪枝，避免无效像素重复采样） ----------
+          // ---------- 多层流动迷雾系统（白昼暖白轻雾 / 黄昏金橘霞雾 / 静夜幽蓝夜岚 / 异界浅紫流雾） ----------
           // 1) 高空厚重流雾层（自左向右持续漫流）
           float highBand = smoothstep(0.38, 0.70, uv.y) * smoothstep(1.06, 0.72, uv.y);
           if (highBand > 0.005) {
             vec2 fogUvHigh = vec2((uv.x * aspect + uYaw * 0.65) * 1.15, uv.y * 2.1);
             float fogHigh = flowingFog(fogUvHigh, t * 0.22, vec2(-0.22, 0.03));
-            float highAlpha = smoothstep(0.28, 0.78, fogHigh) * highBand * 0.46;
-            vec3 highFogCol = mix(vec3(0.86, 0.89, 0.91), vec3(0.88, 0.80, 0.97), ow);
+            float highAlpha = smoothstep(0.28, 0.78, fogHigh) * highBand * mix(0.34 * mDay + 0.44 * mDusk + 0.36 * mNight, 0.46, ow);
+            vec3 highFogNormal =
+              vec3(0.94, 0.97, 1.00) * mDay +
+              vec3(0.95, 0.64, 0.44) * mDusk +
+              vec3(0.14, 0.21, 0.34) * mNight;
+            vec3 highFogCol = mix(highFogNormal, vec3(0.88, 0.80, 0.97), ow);
             col = mix(col, highFogCol, highAlpha);
           }
 
-          // 2) 海平线主迷雾墙（双层交错翻涌；移动端单层卷曲即可达到自然流雾效果）
+          // 2) 海平线主迷雾墙（双层交错翻涌）
           float horizBand = exp(-pow((uv.y - (horizonY - 0.015)) / 0.165, 2.0));
           if (horizBand > 0.008) {
             vec2 fogUvHoriz = vec2((uv.x * aspect + uYaw * 0.95) * 1.60, (uv.y - horizonY) * 4.0);
@@ -13826,9 +14408,17 @@
             float fogHorizB = flowingFog(fogUvHoriz * 1.65 + vec2(3.4, -1.9), t * 0.40, vec2(0.18, 0.03));
             #endif
             float horizDensity = fogHorizA * 0.64 + fogHorizB * 0.36;
-            float horizAlpha = smoothstep(0.22, 0.74, horizDensity) * horizBand * 0.82;
-            vec3 horizFogA = mix(vec3(0.71, 0.76, 0.80), vec3(0.75, 0.64, 0.90), ow);
-            vec3 horizFogB = mix(vec3(0.92, 0.95, 0.97), vec3(0.93, 0.86, 0.99), ow);
+            float horizAlpha = smoothstep(0.22, 0.74, horizDensity) * horizBand * mix(0.62 * mDay + 0.76 * mDusk + 0.72 * mNight, 0.82, ow);
+            vec3 horizFogANormal =
+              vec3(0.80, 0.91, 0.97) * mDay +
+              vec3(0.88, 0.50, 0.34) * mDusk +
+              vec3(0.10, 0.16, 0.28) * mNight;
+            vec3 horizFogBNormal =
+              vec3(0.98, 0.99, 1.00) * mDay +
+              vec3(1.00, 0.76, 0.48) * mDusk +
+              vec3(0.24, 0.34, 0.50) * mNight;
+            vec3 horizFogA = mix(horizFogANormal, vec3(0.75, 0.64, 0.90), ow);
+            vec3 horizFogB = mix(horizFogBNormal, vec3(0.93, 0.86, 0.99), ow);
             vec3 horizFogCol = mix(horizFogA, horizFogB, smoothstep(0.32, 0.76, fogHorizB));
             col = mix(col, horizFogCol, horizAlpha);
           }
@@ -13839,9 +14429,17 @@
             vec2 fogUvLow = vec2((uv.x * aspect + uYaw * 1.25) * 2.05, uv.y * 3.0);
             float fogLow = flowingFog(fogUvLow + vec2(0.0, 2.5), t * 0.44, vec2(-0.42, 0.045));
             float fogWisp = fbm(fogUvLow * 2.7 + vec2(-t * 0.28, t * 0.06));
-            float lowAlpha = smoothstep(0.36, 0.78, fogLow * 0.68 + fogWisp * 0.32) * lowBand * 0.44;
-            vec3 lowFogA = mix(vec3(0.74, 0.80, 0.84), vec3(0.78, 0.67, 0.93), ow);
-            vec3 lowFogB = mix(vec3(0.88, 0.92, 0.94), vec3(0.92, 0.85, 0.99), ow);
+            float lowAlpha = smoothstep(0.36, 0.78, fogLow * 0.68 + fogWisp * 0.32) * lowBand * mix(0.32 * mDay + 0.42 * mDusk + 0.40 * mNight, 0.44, ow);
+            vec3 lowFogANormal =
+              vec3(0.78, 0.90, 0.96) * mDay +
+              vec3(0.76, 0.44, 0.38) * mDusk +
+              vec3(0.09, 0.15, 0.27) * mNight;
+            vec3 lowFogBNormal =
+              vec3(0.96, 0.98, 1.00) * mDay +
+              vec3(0.98, 0.72, 0.46) * mDusk +
+              vec3(0.22, 0.32, 0.48) * mNight;
+            vec3 lowFogA = mix(lowFogANormal, vec3(0.78, 0.67, 0.93), ow);
+            vec3 lowFogB = mix(lowFogBNormal, vec3(0.92, 0.85, 0.99), ow);
             vec3 lowFogCol = mix(lowFogA, lowFogB, smoothstep(0.35, 0.82, fogWisp));
             col = mix(col, lowFogCol, lowAlpha);
           }
@@ -13853,8 +14451,12 @@
           if (foreBand > 0.005) {
             vec2 fogUvFore = vec2((uv.x * aspect + uYaw * 1.55) * 1.50, uv.y * 2.35);
             float fogFore = flowingFog(fogUvFore + vec2(7.1, 4.3), t * 0.54, vec2(-0.52, -0.03));
-            float foreAlpha = smoothstep(0.42, 0.84, fogFore) * foreBand * 0.34;
-            vec3 foreFogCol = mix(vec3(0.68, 0.75, 0.80), vec3(0.76, 0.64, 0.92), ow);
+            float foreAlpha = smoothstep(0.42, 0.84, fogFore) * foreBand * mix(0.24 * mDay + 0.32 * mDusk + 0.32 * mNight, 0.34, ow);
+            vec3 foreFogNormal =
+              vec3(0.76, 0.88, 0.94) * mDay +
+              vec3(0.68, 0.38, 0.36) * mDusk +
+              vec3(0.08, 0.14, 0.24) * mNight;
+            vec3 foreFogCol = mix(foreFogNormal, vec3(0.76, 0.64, 0.92), ow);
             col = mix(col, foreFogCol, foreAlpha);
           }
           #endif
@@ -13935,7 +14537,8 @@
           uTime: context.getUniformLocation(program, 'uTime'),
           uOtherworld: context.getUniformLocation(program, 'uOtherworld'),
           uEye: context.getUniformLocation(program, 'uEye'),
-          uYaw: context.getUniformLocation(program, 'uYaw')
+          uYaw: context.getUniformLocation(program, 'uYaw'),
+          uMood: context.getUniformLocation(program, 'uMood')
         };
         mode = 'webgl';
         return true;
@@ -13962,29 +14565,56 @@
         return true;
       }
 
-      function render2D(elapsedSec, isOtherworld, eyeAmt, yawVal = 0) {
+      function render2D(elapsedSec, isOtherworld, eyeAmt, yawVal = 0, moodName = 'day') {
         const w = canvas.width;
         const h = canvas.height;
         const horizon = h * 0.39;
         const panPx = -yawVal * w * 0.55;
+        const isDusk = !isOtherworld && moodName === 'dusk';
+        const isNight = !isOtherworld && moodName === 'night';
 
         // 天空渐变
         const skyGrad = ctx2d.createLinearGradient(0, 0, 0, horizon + h * 0.08);
-        skyGrad.addColorStop(0, isOtherworld ? '#8b72b4' : '#96a0a8');
-        skyGrad.addColorStop(0.55, isOtherworld ? '#b59bd8' : '#aeb6bc');
-        skyGrad.addColorStop(1, isOtherworld ? '#d8c5ef' : '#c3cbd0');
+        if (isOtherworld) {
+          skyGrad.addColorStop(0, '#8b72b4');
+          skyGrad.addColorStop(0.55, '#b59bd8');
+          skyGrad.addColorStop(1, '#d8c5ef');
+        } else if (isDusk) {
+          skyGrad.addColorStop(0, '#36234d');
+          skyGrad.addColorStop(0.55, '#c2614f');
+          skyGrad.addColorStop(1, '#faa35c');
+        } else if (isNight) {
+          skyGrad.addColorStop(0, '#070c1b');
+          skyGrad.addColorStop(0.55, '#0e172d');
+          skyGrad.addColorStop(1, '#1d2d49');
+        } else {
+          skyGrad.addColorStop(0, '#3c8fdc');
+          skyGrad.addColorStop(0.55, '#7cc2f0');
+          skyGrad.addColorStop(1, '#d6eefc');
+        }
         ctx2d.fillStyle = skyGrad;
         ctx2d.fillRect(0, 0, w, horizon + h * 0.08);
 
-        // 破云微光（异界没有太阳，不绘制太阳光晕）
+        // 天体微光（晴昼灿烂太阳 / 黄昏低落日 / 静夜清月；异界无太阳）
         if (!isOtherworld) {
-          const sunX = w * 0.72 + panPx * 0.85;
-          const sunGrad = ctx2d.createRadialGradient(sunX, h * 0.16, 4, sunX, h * 0.16, w * 0.32);
-          sunGrad.addColorStop(0, 'rgba(246, 250, 252, 0.42)');
-          sunGrad.addColorStop(0.45, 'rgba(225, 232, 236, 0.14)');
-          sunGrad.addColorStop(1, 'rgba(225, 232, 236, 0)');
+          const sunX = (isNight ? w * 0.34 : (isDusk ? w * 0.58 : w * 0.68)) + panPx * 0.85;
+          const sunY = isDusk ? h * 0.32 : h * 0.16;
+          const sunGrad = ctx2d.createRadialGradient(sunX, sunY, 4, sunX, sunY, w * 0.34);
+          if (isDusk) {
+            sunGrad.addColorStop(0, 'rgba(255, 224, 152, 0.78)');
+            sunGrad.addColorStop(0.45, 'rgba(255, 132, 62, 0.32)');
+            sunGrad.addColorStop(1, 'rgba(255, 132, 62, 0)');
+          } else if (isNight) {
+            sunGrad.addColorStop(0, 'rgba(234, 244, 255, 0.65)');
+            sunGrad.addColorStop(0.42, 'rgba(142, 180, 238, 0.22)');
+            sunGrad.addColorStop(1, 'rgba(142, 180, 238, 0)');
+          } else {
+            sunGrad.addColorStop(0, 'rgba(255, 252, 232, 0.72)');
+            sunGrad.addColorStop(0.45, 'rgba(255, 240, 200, 0.24)');
+            sunGrad.addColorStop(1, 'rgba(255, 240, 200, 0)');
+          }
           ctx2d.fillStyle = sunGrad;
-          ctx2d.fillRect(0, 0, w, horizon + h * 0.1);
+          ctx2d.fillRect(0, 0, w, horizon + h * 0.12);
         }
 
         // 2D 回退：仅在异界观海模式下绘制柔焦亮紫天空之眼
@@ -14135,7 +14765,7 @@
         }
       }
 
-      function renderFrame(elapsedSec, owValue, eyeValue, yawValue) {
+      function renderFrame(elapsedSec, owValue, eyeValue, yawValue, moodValue) {
         const ow = typeof owValue === 'number'
           ? owValue
           : (document.body.classList.contains('otherworld-active') ? 1 : 0);
@@ -14143,6 +14773,7 @@
           ? eyeValue
           : (document.body.classList.contains('otherworld-active') && document.body.classList.contains('ocean-view-mode') ? 1 : 0);
         const curYaw = typeof yawValue === 'number' ? yawValue : yaw;
+        const curMood = Array.isArray(moodValue) ? moodValue : moodMix;
         if (mode === 'webgl' && gl && glState) {
           gl.useProgram(glState.program);
           gl.uniform2f(glState.uRes, canvas.width, canvas.height);
@@ -14150,9 +14781,10 @@
           if (glState.uOtherworld) gl.uniform1f(glState.uOtherworld, ow);
           if (glState.uEye) gl.uniform1f(glState.uEye, eye);
           if (glState.uYaw) gl.uniform1f(glState.uYaw, curYaw);
+          if (glState.uMood) gl.uniform3f(glState.uMood, curMood[0], curMood[1], curMood[2]);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         } else if (mode === '2d' && ctx2d) {
-          render2D(elapsedSec, ow >= 0.5, eye, curYaw);
+          render2D(elapsedSec, ow >= 0.5, eye, curYaw, currentMoodName);
         }
       }
 
@@ -14165,7 +14797,17 @@
         const isOceanView = cls.contains('ocean-view-mode');
         const targetOw = isOw ? 1 : 0;
         const targetEye = (isOw && isOceanView) ? 1 : 0;
+        let moodChanging = false;
+        for (let i = 0; i < 3; i++) {
+          if (Math.abs(moodTarget[i] - moodMix[i]) > 0.001) {
+            moodMix[i] += (moodTarget[i] - moodMix[i]) * Math.min(1, dt * 1.8);
+            moodChanging = true;
+          } else {
+            moodMix[i] = moodTarget[i];
+          }
+        }
         const transitioning =
+          moodChanging ||
           Math.abs(targetOw - otherworldMix) > 0.001 ||
           Math.abs(targetEye - skyEyeMix) > 0.001 ||
           isDraggingOcean ||
@@ -14211,7 +14853,7 @@
         }
         lastRenderNow = now;
         const elapsedSec = pausedElapsed + (now - startTime) * 0.001;
-        renderFrame(elapsedSec, otherworldMix, skyEyeMix, yaw);
+        renderFrame(elapsedSec, otherworldMix, skyEyeMix, yaw, moodMix);
         rafId = requestAnimationFrame(tick);
       }
 
@@ -14392,14 +15034,14 @@
 
       const TARGET_VOL = 0.5;
       const BGM_TRACKS = [
-        { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3', title: 'xqgba · Frozen Remains Pt 1' },
-        { src: 'assets/audio/moss-islands-pt1.mp3', title: 'xqgba · Moss Islands Pt 1' },
-        { src: 'assets/audio/ghostbei-dusk-a-05.mp3', title: '幽灵碑 · dusk a 05' },
-        { src: 'assets/audio/ghostbei-dusk-a-01.mp3', title: '幽灵碑 · dusk a 01' },
-        { src: 'assets/audio/ghostbei-dusk-a-02.mp3', title: '幽灵碑 · dusk a 02' },
-        { src: 'assets/audio/ncrveteranranger-stargrid.mp3', title: 'NCRVeteranRanger · Stargrid' },
-        { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3', title: 'NCRVeteranRanger · Would You Even Know' },
-        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3', title: 'NCRVeteranRanger · Bonelight Sonata' }
+        { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3', title: 'xqgba · Frozen Remains Pt 1', mood: 'day' },
+        { src: 'assets/audio/moss-islands-pt1.mp3', title: 'xqgba · Moss Islands Pt 1', mood: 'day' },
+        { src: 'assets/audio/ghostbei-dusk-a-05.mp3', title: '幽灵碑 · dusk a 05', mood: 'dusk' },
+        { src: 'assets/audio/ghostbei-dusk-a-01.mp3', title: '幽灵碑 · dusk a 01', mood: 'dusk' },
+        { src: 'assets/audio/ghostbei-dusk-a-02.mp3', title: '幽灵碑 · dusk a 02', mood: 'dusk' },
+        { src: 'assets/audio/ncrveteranranger-stargrid.mp3', title: 'NCRVeteranRanger · Stargrid', mood: 'night' },
+        { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3', title: 'NCRVeteranRanger · Would You Even Know', mood: 'night' },
+        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' }
       ];
       let currentTrack = -1;
       let playQueue = [];
@@ -14481,6 +15123,9 @@
         audio.appendChild(source);
         audio.load();
         btn.title = `播放 / 暂停背景音乐：${track.title}`;
+        if (typeof window.setOceanMood === 'function') {
+          window.setOceanMood(track.mood);
+        }
       }
 
       function startMusic(fadeMs = 1200) {
