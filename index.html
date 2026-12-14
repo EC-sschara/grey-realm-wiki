@@ -3695,7 +3695,7 @@
       margin: 0 0 10px;
     }
     .taint-prob { color: #8f3229; font-family: var(--font-mono); }
-    #lore-otherworld-taint .note-box p { margin: 4px 0; }
+    #lore-otherworld-taint:not(.is-collapsed) .note-box p { margin: 4px 0; }
   </style>
 <style>
     /* DLC 徽章紧贴标题，SEC 编号仍靠右 */
@@ -4274,7 +4274,7 @@
     }
 
     /* 异界寄染：静态紫雾纸底、呼吸标题、紫徽 */
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) {
       background:
         radial-gradient(circle at 8% 12%, rgba(120, 60, 200, 0.16), transparent 34%),
         radial-gradient(circle at 92% 88%, rgba(90, 40, 150, 0.14), transparent 38%),
@@ -4283,40 +4283,40 @@
       border-color: rgba(140, 80, 220, 0.45);
       box-shadow: 0 0 26px rgba(120, 60, 200, 0.16), 0 14px 36px rgba(0, 0, 0, 0.62);
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-content {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content {
       background:
         radial-gradient(circle at 20% 20%, rgba(120, 60, 200, 0.07), transparent 40%),
         radial-gradient(circle at 80% 80%, rgba(120, 60, 200, 0.07), transparent 45%);
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title {
       color: #9b6ad8;
       text-shadow: 0 0 10px rgba(120, 60, 200, 0.28);
       animation: taint-title-pulse 6s ease-in-out infinite alternate;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title-num,
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-chevron {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-num,
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-chevron {
       color: #6b30a8;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title-bar {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar {
       background: rgba(120, 60, 200, 0.08);
       border-bottom-color: rgba(140, 80, 220, 0.3);
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .punch-strip {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .punch-strip {
       background: linear-gradient(180deg, #e2d6ef 0%, #d3c2e6 100%);
       border-bottom-color: rgba(140, 80, 220, 0.3);
       color: #4a197c;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .fold-pill {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .fold-pill {
       color: #4a197c;
       background: rgba(255, 250, 242, 0.72);
       border-color: rgba(140, 80, 220, 0.35);
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .dlc-badge {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .dlc-badge {
       background: linear-gradient(90deg, #5a2a8f 0%, #7b3fc0 33%, #935bd6 66%, #5a2a8f 100%);
       background-size: 200% 100%;
       animation: dlc-purple-shimmer 4.6s linear infinite;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .taint-lore {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-lore {
       border-left-color: rgba(140, 80, 220, 0.45);
       background: rgba(120, 60, 200, 0.05);
     }
@@ -4350,10 +4350,10 @@
       .dlc-badge,
       .market-entry-dlc,
       #market-page-workshop .market-page-head,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-content,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .dlc-badge {
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed),
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .dlc-badge {
         animation: none;
       }
     }
@@ -4457,7 +4457,7 @@
     #workshop-group .punch-card:hover::after { opacity: 0.3; }
 
     /* 寄染：静态虚空外框 + 干净静态纸芯 */
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) {
       padding: 8px;
       background:
         radial-gradient(circle at 18% 16%, rgba(120, 60, 200, 0.36), transparent 40%),
@@ -4468,20 +4468,20 @@
       border-color: rgba(140, 80, 220, 0.6);
       box-shadow: 0 0 32px rgba(120, 60, 200, 0.3), inset 0 0 26px rgba(0, 0, 0, 0.7);
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint::after {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::after {
       content: none;
       animation: none;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-content {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content {
       background: linear-gradient(180deg, #efeff2 0%, #e1e1e6 100%);
       animation: none;
       position: relative;
       z-index: 1;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title-bar {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar {
       position: relative;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title-bar::before {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar::before {
       content: "";
       position: absolute;
       left: 8px;
@@ -4495,7 +4495,7 @@
       animation: taint-eye-blink 6.5s ease-in-out infinite;
       pointer-events: none;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title {
       color: #9b6ad8;
       animation: taint-title-pulse 6s ease-in-out infinite alternate, taint-title-glitch 9s steps(1) infinite;
     }
@@ -4531,11 +4531,11 @@
       #market-page-workshop .market-page-head::before,
       #market-page-workshop .market-page-head::after,
       #workshop-group .punch-card::after,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint::after,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-content,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title-bar::before,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title {
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed),
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::after,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar::before,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title {
         animation: none;
       }
     }
@@ -4611,7 +4611,7 @@
     }
 
     /* 寄染：纸纹 + 紫渍 + 符环 + 浮尘 */
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint::before {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::before {
       content: "";
       position: absolute;
       inset: 0;
@@ -4623,7 +4623,7 @@
       pointer-events: none;
       z-index: 0;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-content {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content {
       background:
         radial-gradient(circle at 78% 28%, transparent 0 54%, rgba(120, 60, 200, 0.12) 55% 56%, transparent 57%),
         radial-gradient(circle at 78% 28%, transparent 0 64%, rgba(120, 60, 200, 0.08) 65% 66%, transparent 67%),
@@ -4636,17 +4636,17 @@
       background-size: auto, auto, 140% 140%, 140% 140%, 18px 18px, 18px 18px, 36px 36px, auto;
       box-shadow: inset 0 0 60px rgba(80, 30, 140, 0.1);
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-title-bar {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar {
       background:
         linear-gradient(90deg, rgba(120, 60, 200, 0.14), rgba(120, 60, 200, 0.04)),
         repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 6px);
       border-bottom: 2px solid rgba(120, 60, 200, 0.28);
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .note-box {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .note-box {
       background: rgba(120, 60, 200, 0.06);
       border-color: rgba(120, 60, 200, 0.22);
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .prob-item {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .prob-item {
       background: rgba(120, 60, 200, 0.06);
       border-color: rgba(120, 60, 200, 0.3);
       box-shadow: inset 0 0 10px rgba(120, 60, 200, 0.05);
@@ -4681,7 +4681,7 @@
       background-size: 8px 8px, 14px 14px, auto;
     }
 
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint .card-content {
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content {
       background:
         radial-gradient(circle at 50% 50%, rgba(120, 60, 200, 0.1) 0 1px, transparent 1.5px) 0 0 / 18px 18px,
         radial-gradient(ellipse 32% 14% at 76% 32%, transparent 0 58%, rgba(120, 60, 200, 0.14) 59% 61%, transparent 62%),
@@ -5810,7 +5810,7 @@
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
     }
-    body.otherworld-active .punch-card:not(#lore-otherworld-taint) {
+    body.otherworld-active .punch-card:not(#lore-otherworld-taint:not(.is-collapsed)) {
       background: linear-gradient(180deg, rgba(242, 234, 216, 0.75), rgba(231, 220, 199, 0.66)) !important;
       backdrop-filter: blur(1.5px);
       -webkit-backdrop-filter: blur(1.5px);
@@ -7100,7 +7100,7 @@
       .hero-chassis.hero-chassis-wiki,
       body.otherworld-active .sector-banner,
       body.otherworld-active .rules-group-chassis,
-      body.otherworld-active .punch-card:not(#lore-otherworld-taint) {
+      body.otherworld-active .punch-card:not(#lore-otherworld-taint:not(.is-collapsed)) {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
@@ -7114,7 +7114,7 @@
       body.otherworld-active .rules-group-chassis {
         background: rgba(18, 14, 26, 0.72) !important;
       }
-      body.otherworld-active .punch-card:not(#lore-otherworld-taint) {
+      body.otherworld-active .punch-card:not(#lore-otherworld-taint:not(.is-collapsed)) {
         background: linear-gradient(180deg, rgba(242, 234, 216, 0.86), rgba(231, 220, 199, 0.8)) !important;
       }
       /* 3. 简化四角角标滤镜，避免每帧对 SVG 叠加 blur + drop-shadow */
@@ -8334,6 +8334,474 @@
     }
   </style>
 
+<style id="taint-style-v2">
+    /* 异界寄染 · 黑潮涡旋 / 旧铜青苔（重做版） */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) {
+      --taint-void: #0c0610;
+      --taint-ink: #1b1023;
+      --taint-jade: #714f8a;
+      --taint-jade-light: #b49dc4;
+      --taint-brass: #9c5cc9;
+      --taint-brass-light: #c99aea;
+      --taint-bone: #dfd2e9;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 9px;
+      border: 1px solid rgba(147, 118, 167, 0.42);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(92, 56, 118, 0.32), transparent 34%),
+        radial-gradient(circle at 92% 90%, rgba(32, 15, 45, 0.52), transparent 42%),
+        repeating-linear-gradient(135deg, rgba(151, 123, 171, 0.04) 0 1px, transparent 1px 11px),
+        linear-gradient(158deg, #1c1025 0%, #110817 46%, #060309 100%);
+      box-shadow:
+        0 0 30px rgba(92, 50, 122, 0.22),
+        0 16px 42px rgba(0, 0, 0, 0.68),
+        inset 0 0 34px rgba(0, 0, 0, 0.72);
+      animation: taint-v2-frame-breathe 10s ease-in-out infinite alternate;
+    }
+
+    /* 外框内的缓慢黑色涡旋 */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 150%;
+      height: 150%;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background:
+        repeating-conic-gradient(from 0deg, rgba(165, 128, 191, 0.17) 0deg 1.2deg, transparent 1.2deg 9deg),
+        repeating-radial-gradient(circle at 50% 50%, transparent 0 28px, rgba(156, 92, 201, 0.09) 29px 30px, transparent 31px 58px);
+      -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0 26%, #000000 34% 77%, transparent 84%);
+      mask: radial-gradient(circle at 50% 50%, transparent 0 26%, #000000 34% 77%, transparent 84%);
+      opacity: 0.46;
+      animation: taint-v2-vortex-spin 48s linear infinite;
+    }
+
+    /* 覆盖在纸面上的墨渍暗角与漂浮孢子 */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 0% 50%, rgba(9, 3, 14, 0.26), transparent 34%),
+        radial-gradient(ellipse at 100% 50%, rgba(9, 3, 14, 0.24), transparent 34%),
+        radial-gradient(ellipse at 50% 100%, rgba(7, 2, 11, 0.22), transparent 30%);
+      opacity: 0.6;
+      animation: none;
+    }
+
+    /* 顶部打孔纸条 */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .punch-strip {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, #1f1328 0%, #130a19 100%);
+      border-bottom-color: rgba(147, 121, 166, 0.3);
+      color: #a87bc8;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .punch-holes span {
+      background: #08040b;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(178, 160, 190, 0.18);
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .fold-pill {
+      color: #b78ad8;
+      background: rgba(16, 7, 23, 0.78);
+      border-color: rgba(138, 89, 173, 0.48);
+    }
+
+    /* 标题条：黑绿底 + 旧金标题 */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar {
+      position: relative;
+      z-index: 1;
+      background:
+        linear-gradient(90deg, rgba(88, 56, 111, 0.38), rgba(27, 15, 36, 0.76) 56%, rgba(14, 7, 19, 0.9)),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 8px);
+      border-bottom: 1px solid rgba(157, 95, 202, 0.46);
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title {
+      color: #c99aea !important;
+      text-shadow: 0 0 12px rgba(153, 119, 178, 0.30), 0 1px 0 rgba(0, 0, 0, 0.8);
+      animation: taint-v2-title-breathe 7s ease-in-out infinite alternate;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-num {
+      color: #bca9c9;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-chevron {
+      color: #9c5cc9;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      width: 17px;
+      height: 17px;
+      margin-top: -8.5px;
+      border-radius: 50%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 50%, #c99aea 0 8%, #0e0713 9% 27%, transparent 28%),
+        conic-gradient(from 0deg, transparent 0 18%, #8e6fa4 19% 27%, transparent 28% 45%, #8b52b3 46% 55%, transparent 56% 100%);
+      box-shadow: 0 0 12px rgba(155, 122, 179, 0.38), inset 0 0 6px rgba(0, 0, 0, 0.9);
+      animation: taint-v2-sigil-spin 16s linear infinite;
+    }
+
+    /* 纸芯：旧绿灰纸、墨渍、细环、孢子 */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content {
+      position: relative;
+      z-index: 1;
+      color: #302736;
+      background: linear-gradient(180deg, #e7deee 0%, #ddd5e3 58%, #d1c8d8 100%);
+      background-size: auto;
+      box-shadow: inset 0 0 72px rgba(38, 17, 53, 0.18);
+      animation: none;
+    }
+
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-lore {
+      border-left-color: rgba(130, 78, 168, 0.56);
+      background: rgba(73, 45, 93, 0.08);
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-tag {
+      color: #4b2e5f;
+      background: rgba(79, 50, 99, 0.10);
+      border-color: rgba(79, 50, 99, 0.38);
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-prob {
+      color: #4a2e5e;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .note-box {
+      background: rgba(85, 58, 104, 0.08);
+      border-color: rgba(118, 91, 137, 0.34);
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .prob-item {
+      background: rgba(85, 58, 104, 0.07);
+      border-color: rgba(121, 95, 139, 0.36);
+      box-shadow: inset 0 0 10px rgba(59, 30, 80, 0.06);
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .prob-name {
+      color: #4c2f61;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .prob-roll {
+      color: #30223a;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) a,
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .wiki-link {
+      color: #46285c !important;
+      background: rgba(84, 53, 107, 0.10) !important;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) a:hover,
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .wiki-link:hover {
+      color: #2d163d !important;
+      background: rgba(84, 53, 107, 0.20) !important;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .dlc-badge {
+      color: #e1c8f3;
+      background: linear-gradient(100deg, #2c163b 0%, #69358f 28%, #ba87de 50%, #705782 75%, #2c163b 100%);
+      background-size: 200% 100%;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+      animation: taint-v2-badge-shimmer 5.5s linear infinite;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed):hover {
+      border-color: rgba(174, 112, 218, 0.62);
+      box-shadow:
+        0 0 36px rgba(149, 123, 168, 0.22),
+        0 18px 46px rgba(0, 0, 0, 0.74),
+        inset 0 0 34px rgba(0, 0, 0, 0.72);
+    }
+
+    /* 直接覆盖其它异界全局紫色规则 */
+    #lore-otherworld-taint:not(.is-collapsed) .card-title {
+      color: #c99aea !important;
+      -webkit-text-fill-color: #c99aea !important;
+    }
+    #lore-otherworld-taint:not(.is-collapsed) .card-title-main {
+      color: inherit !important;
+    }
+    #lore-otherworld-taint:not(.is-collapsed) strong {
+      color: #4b2f5f !important;
+    }
+    #lore-otherworld-taint:not(.is-collapsed) .taint-prob {
+      color: #4b2f5f !important;
+    }
+    #lore-otherworld-taint:not(.is-collapsed) .wiki-link,
+    #lore-otherworld-taint:not(.is-collapsed) a {
+      color: #46285c !important;
+    }
+
+    @keyframes taint-v2-frame-breathe {
+      0% { box-shadow: 0 0 26px rgba(89, 48, 118, 0.18), 0 16px 42px rgba(0, 0, 0, 0.68), inset 0 0 34px rgba(0, 0, 0, 0.72); }
+      100% { box-shadow: 0 0 38px rgba(129, 78, 166, 0.20), 0 16px 42px rgba(0, 0, 0, 0.68), inset 0 0 34px rgba(0, 0, 0, 0.72); }
+    }
+    @keyframes taint-v2-vortex-spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes taint-v2-spore-drift {
+      to { background-position: 0 0, 0 0, 0 0, 170px 130px, -230px -160px; }
+    }
+    @keyframes taint-v2-title-breathe {
+      0% { text-shadow: 0 0 8px rgba(145, 110, 170, 0.20), 0 1px 0 rgba(0, 0, 0, 0.8); }
+      100% { text-shadow: 0 0 18px rgba(177, 119, 219, 0.34), 0 1px 0 rgba(0, 0, 0, 0.8); }
+    }
+    @keyframes taint-v2-sigil-spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes taint-v2-paper-drift {
+      0% { background-position: 0 0, 0 0, 0 0, 0% 0%, 100% 100%, 0 0, 0 0; }
+      100% { background-position: 0 0, 0 0, 0 0, 100% 40%, 0% 20%, 0 0, 0 0; }
+    }
+    @keyframes taint-v2-badge-shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed),
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::before,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::after,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar::before,
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .dlc-badge {
+        animation: none !important;
+      }
+    }
+  </style>
+<style id="geo-star-sea-style">
+    /* ===== DLC：星海 · 星幕之下 / 倒扣星河 ===== */
+    #geo-star-sea {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border: 1px solid rgba(126, 180, 255, 0.46);
+      background:
+        radial-gradient(circle at 14% 8%, rgba(73, 105, 255, 0.30), transparent 40%),
+        radial-gradient(circle at 88% 86%, rgba(152, 74, 255, 0.24), transparent 43%),
+        radial-gradient(ellipse at 50% 118%, rgba(55, 172, 255, 0.17), transparent 56%),
+        linear-gradient(160deg, #071127 0%, #040815 55%, #02050d 100%);
+      box-shadow:
+        0 0 30px rgba(77, 111, 255, 0.22),
+        0 14px 42px rgba(0, 0, 0, 0.66),
+        inset 0 0 34px rgba(0, 0, 0, 0.6);
+    }
+    #geo-star-sea .punch-strip {
+      position: relative;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 30% 42%, rgba(235, 247, 255, 0.58) 0 1px, transparent 1.5px) 0 0 / 89px 55px,
+        radial-gradient(circle at 72% 68%, rgba(174, 211, 255, 0.45) 0 1px, transparent 1.5px) 0 0 / 137px 79px,
+        linear-gradient(180deg, #11233e 0%, #081222 100%);
+      border-bottom-color: rgba(126, 180, 255, 0.32);
+      color: #b9d7f5;
+    }
+    #geo-star-sea .punch-strip span { color: #b9d7f5; }
+    #geo-star-sea .punch-holes span {
+      background: #02050b;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(145, 187, 255, 0.2);
+    }
+    #geo-star-sea .fold-pill {
+      color: #c6e2ff;
+      background: rgba(7, 19, 37, 0.8);
+      border-color: rgba(139, 187, 255, 0.44);
+    }
+    #geo-star-sea .card-title-bar {
+      position: relative;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 76% 58%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.5px) 0 0 / 173px 71px,
+        radial-gradient(circle at 24% 32%, rgba(174, 211, 255, 0.4) 0 1px, transparent 1.5px) 0 0 / 229px 103px,
+        radial-gradient(ellipse at 88% 8%, rgba(133, 105, 255, 0.26), transparent 54%),
+        linear-gradient(90deg, rgba(12, 29, 58, 0.94), rgba(5, 10, 21, 0.98));
+      border-bottom: 1px solid rgba(126, 180, 255, 0.38);
+    }
+    #geo-star-sea .card-title {
+      color: #f0ebff;
+      text-shadow: 0 0 14px rgba(113, 162, 255, 0.38), 0 1px 0 rgba(0, 0, 0, 0.7);
+    }
+    #geo-star-sea .card-title-main { color: inherit; }
+    #geo-star-sea .star-sea-title {
+      display: inline-block;
+      letter-spacing: 0.06em;
+      color: #f5f1ff;
+      -webkit-text-fill-color: #f5f1ff;
+      text-shadow: 0 0 12px rgba(109, 163, 255, 0.34), 0 1px 0 rgba(0, 0, 0, 0.65);
+    }
+    #geo-star-sea .card-title-num,
+    #geo-star-sea .card-chevron { color: #93d6ff; }
+    #geo-star-sea .dlc-badge {
+      color: #07101d;
+      background: linear-gradient(100deg, #eefaff 0%, #a4ddff 28%, #c7adff 52%, #edf8ff 76%, #eefaff 100%);
+      background-size: 200% 100%;
+      border-color: rgba(184, 229, 255, 0.85);
+      box-shadow: 0 0 12px rgba(105, 164, 255, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      text-shadow: none;
+      animation: geo-star-badge-shimmer 5.5s linear infinite;
+    }
+    #geo-star-sea .card-content {
+      position: relative;
+      z-index: 1;
+      color: #dce6f7;
+      background:
+        radial-gradient(ellipse at 84% 0%, rgba(79, 111, 255, 0.20), transparent 38%),
+        radial-gradient(ellipse at 8% 100%, rgba(126, 67, 211, 0.16), transparent 40%),
+        radial-gradient(ellipse at 50% 48%, rgba(39, 85, 157, 0.10), transparent 64%),
+        linear-gradient(180deg, #08101f 0%, #060b16 55%, #03060e 100%);
+      box-shadow: inset 0 0 78px rgba(45, 78, 170, 0.14);
+    }
+    #geo-star-sea .card-content p,
+    #geo-star-sea .card-content li { color: #dce6f7; }
+    #geo-star-sea .card-content strong { color: #f1eaff; }
+    #geo-star-sea .card-content a { color: #9fdfff; }
+    #geo-star-sea .card-content li::marker { color: #8bc9ff; }
+    #geo-star-sea .epigraph {
+      border-left-color: rgba(128, 185, 255, 0.7);
+      background: rgba(63, 104, 190, 0.16);
+      color: #e9efff;
+    }
+    #geo-star-sea .redacted {
+      color: #02040a;
+      background: #02040a;
+      box-shadow: inset 0 0 0 1px rgba(132, 177, 255, 0.24);
+    }
+    #geo-star-sea .redacted::selection { background: #02040a; color: #02040a; }
+
+    @keyframes geo-star-badge-shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #geo-star-sea .dlc-badge { animation: none !important; }
+    }
+  </style>
+<style id="geo-star-sea-refine">
+    /* ===== 星海 DLC：星图 / 星幕微光（精修） ===== */
+    #geo-star-sea {
+      border-color: rgba(132, 187, 255, 0.44);
+      border-top-color: rgba(184, 224, 255, 0.58);
+      border-bottom-color: rgba(143, 111, 236, 0.5);
+      box-shadow:
+        0 0 0 1px rgba(170, 216, 255, 0.07),
+        0 0 32px rgba(77, 111, 255, 0.22),
+        0 15px 44px rgba(0, 0, 0, 0.68),
+        inset 0 0 0 1px rgba(181, 151, 255, 0.06),
+        inset 0 0 38px rgba(0, 0, 0, 0.64);
+    }
+    #geo-star-sea .card-title-bar {
+      overflow: hidden;
+    }
+    #geo-star-sea .card-title-bar::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 18%, rgba(91, 151, 255, 0.17) 42%, rgba(177, 137, 255, 0.14) 54%, transparent 78%);
+      background-size: 220% 100%;
+      opacity: 0.95;
+      animation: geo-star-curtain 15s ease-in-out infinite alternate;
+    }
+    #geo-star-sea .card-title-bar::after {
+      content: "";
+      position: absolute;
+      right: 38px;
+      top: 50%;
+      width: 260px;
+      height: 104px;
+      transform: translateY(-50%);
+      pointer-events: none;
+      opacity: 0.34;
+      background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20260%20110%27%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%239ed8ff%27%20stroke-width%3D%271%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%0A%3Cpath%20d%3D%27M16%2079%20L57%2048%20L101%2066%20L147%2029%20L190%2053%20L242%2025%27%20stroke-opacity%3D%27.55%27%2F%3E%0A%3Cpath%20d%3D%27M101%2066%20L126%2094%20L190%2053%27%20stroke-opacity%3D%27.32%27%2F%3E%0A%3Cpath%20d%3D%27M57%2048%20L76%2018%27%20stroke-opacity%3D%27.25%27%2F%3E%0A%3Cpath%20d%3D%27M12%2017%20C74%204%20188%204%20248%2017%27%20stroke-opacity%3D%27.17%27%2F%3E%0A%3Cpath%20d%3D%27M12%2098%20C80%20109%20178%20109%20248%2098%27%20stroke-opacity%3D%27.14%27%2F%3E%0A%3Ccircle%20cx%3D%2716%27%20cy%3D%2779%27%20r%3D%272.1%27%20fill%3D%27%23e6f7ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%2757%27%20cy%3D%2748%27%20r%3D%271.8%27%20fill%3D%27%23d9f0ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27101%27%20cy%3D%2766%27%20r%3D%272.4%27%20fill%3D%27%23c9b5ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27147%27%20cy%3D%2729%27%20r%3D%271.8%27%20fill%3D%27%23e6f7ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27190%27%20cy%3D%2753%27%20r%3D%272.2%27%20fill%3D%27%23ffe7c4%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27242%27%20cy%3D%2725%27%20r%3D%271.7%27%20fill%3D%27%23d9f0ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27126%27%20cy%3D%2794%27%20r%3D%271.6%27%20fill%3D%27%23c9b5ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%2776%27%20cy%3D%2718%27%20r%3D%271.5%27%20fill%3D%27%23d9f0ff%27%20stroke%3D%27none%27%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E") right center / contain no-repeat;
+      filter: drop-shadow(0 0 4px rgba(125, 184, 255, 0.35));
+      animation: geo-star-map-twinkle 8s ease-in-out infinite alternate;
+    }
+    #geo-star-sea .card-title-bar > * {
+      position: relative;
+      z-index: 1;
+    }
+    #geo-star-sea .punch-strip {
+      position: relative;
+      overflow: hidden;
+    }
+    #geo-star-sea .punch-strip > * {
+      position: relative;
+      z-index: 1;
+    }
+    #geo-star-sea .punch-strip::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 35%, rgba(242, 251, 255, 0.55) 0 1px, transparent 1.4px) 0 0 / 73px 43px,
+        radial-gradient(circle at 68% 62%, rgba(174, 215, 255, 0.42) 0 1px, transparent 1.4px) 0 0 / 113px 61px;
+      opacity: 0.38;
+      animation: geo-star-twinkle 8.5s ease-in-out infinite alternate;
+    }
+    #geo-star-sea .card-content {
+      box-shadow: inset 0 0 0 1px rgba(143, 184, 255, 0.05), inset 0 0 78px rgba(45, 78, 170, 0.14);
+    }
+    #geo-star-sea .card-content::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, rgba(151, 201, 255, 0.6) 18%, rgba(190, 158, 255, 0.55) 54%, transparent 88%);
+      opacity: 0.75;
+    }
+    #geo-star-sea .card-content::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 110px;
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent, rgba(55, 105, 220, 0.10) 58%, rgba(130, 80, 212, 0.13));
+      opacity: 0.85;
+    }
+    #geo-star-sea .dlc-badge {
+      letter-spacing: 0.12em;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.35),
+        0 0 12px rgba(112, 173, 255, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    #geo-star-sea .redacted {
+      box-shadow: inset 0 0 0 1px rgba(146, 190, 255, 0.3), 0 0 8px rgba(72, 116, 220, 0.14);
+    }
+    @keyframes geo-star-curtain {
+      0% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes geo-star-twinkle {
+      0% { opacity: 0.28; }
+      100% { opacity: 0.55; }
+    }
+    @keyframes geo-star-map-twinkle {
+      0% { opacity: 0.24; }
+      100% { opacity: 0.46; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #geo-star-sea .card-title-bar::before,
+      #geo-star-sea .card-title-bar::after,
+      #geo-star-sea .punch-strip::after {
+        animation: none !important;
+      }
+    }
+  </style>
 </head>
 <body class="home-active is-booting">
   <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="档案加载中">
@@ -10119,7 +10587,7 @@
             <p>欧齐亚诺、卡罗琳诸国、云国、塔乌尔、奥尔汗苏丹国与布列塔尼亚殖民地。</p>
           </button>
           <button class="deck-plate" onclick="openGeoPage('new')">
-            <span class="deck-plate-num">CARD-05B // 3 组 · 8 个卷宗</span>
+            <span class="deck-plate-num">CARD-05B // 3 组 · 9 个卷宗</span>
             <h3>新世界</h3>
             <p>新世界住民、纯白教廷、前哨站与地方组织。</p>
           </button>
@@ -10769,6 +11237,23 @@
                 </div>
               </div>
             </div>
+          </div>
+        </article>
+        <article class="punch-card" id="geo-star-sea" data-search-title="9. 星海（DLC）">
+          <div class="punch-strip">
+            <div class="punch-holes"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+            <span>DATA-CARD // 04-STAR-SEA</span>
+          </div>
+          <div class="card-content">
+            <h2 class="card-title"><span class="card-title-main"><span class="star-sea-title">星海</span> <span class="dlc-badge">DLC</span></span> <span class="card-title-num">SEC 4.9</span></h2>
+            <blockquote class="epigraph">“无论有多么危险，总有些疯子会为了些克朗把自己的命悬在那璀璨的海面上。”</blockquote>
+            <p>这片名为星海的危险海域坐落于新世界第27号前哨站正北方位。剔除沿岸所有商用、军用港口的所辖范围后，单论整片星海本体，总面积约莫8.24万平方公里，是一片独立于常规海域之外的特殊海域。</p>
+            <p>整片星海连同周遭绵延千里的沿海空域，终年被一层厚重璀璨、质感近似细密黑纱的特殊星幕彻底笼罩。这层悬浮于高空的奇异天幕隔绝了外界一切日光，寻常白昼的烈日、穿透云层的暖光都无法穿过黑纱分毫，海域内部永远沉浸在恒久的昏暗之中。唯有群星自身流淌着细碎绵长、明暗交替的璀璨星点，代替日光，成为这片天地唯一的光源。那些星光是否来自外宇宙，无人知晓。细碎银辉层层叠叠洒落海面，万顷海水本身也泛着幽蓝、暗紫交织的朦胧光泽，远远望去，整片大海仿佛倒扣的星河，视觉上梦幻瑰丽至极。初见之人极易被这片极致浪漫的表象迷惑，忽略潜藏在海面之下无边无际的致命凶险。</p>
+            <p>璀璨而泛着星光的海水深处，没有任何柔和美丽的生灵，反而盘踞游弋的全是外形扭曲、气息腥臭的未知诡异海怪。每一种生物都违背正常海洋生物的生理构造，透着令人毛骨悚然的畸变与未知。</p>
+            <p>例如，体型庞大的荧腐鲸是远海常见的星海生物，它们的躯体大半早已溃烂剥落，灰白腐肉随着游动不断脱落，浑浊的脓水混着腥臭血水在海水里弥散。除此之外，海底还潜藏着更多从未被完整记录、形态千奇百怪的无名海兽，每一种都具备极强的攻击性。</p>
+            <p>可极高的危险系数从不会劝退逐利之人，这片星海从来都是高风险与天价收益共生之地。水下畸变海怪身上产出的各类特殊素材，比如从荧腐鲸体内提炼出的特殊鲸油，经过提纯后的成品拥有诸多无可替代的妙用：能够更好地驱散迷雾，或充当燃料、润滑剂，乃至作为炼金、炼药素材。在市场、奇械工坊、炼金工坊、药剂工坊之中，它们都有着难以估量的高昂价值，是无数商人、炼金师、机械师、学者趋之若鹜的稀缺资源。</p>
+            <p>除鲸油之外，<span class="redacted" aria-label="已涂黑">██</span>乌贼的触手肉瘤、毒素囊，<span class="redacted" aria-label="已涂黑">██</span>海豚的血液、背脊骨，以及其余深海怪物的鳞片、内脏、腺体、骨骼，每一样都对应着独特的炼金配方、药剂配方或是锻造辅料。单独一份完整的高阶怪物素材，便能抵得上普通商船数月航行的贸易利润，巨大的财富诱惑让无数人或组织甘愿冒着被深海怪物屠戮的风险。</p>
+            <p>也正因星海蕴藏着无可替代的巨额资源，在海上势力之中，实力最雄厚、掌控全部远洋航运体系的船舶行会，以各种手段将大部分星海牢牢攥在手中。</p>
           </div>
         </article>
       </div>
@@ -15444,10 +15929,10 @@
             float amtPurple = max(dot(rd, sunDirPurple), 0.0001);
 
             // 左：绯红太阳
-            vec3 redHaloCol = vec3(1.00, 0.07, 0.10);
-            vec3 redCoreCol = vec3(1.00, 0.30, 0.25);
-            col += redHaloCol * pow(amtRed, 7.5) * 0.52 * rainSunVis;
-            col += redCoreCol * pow(amtRed, 145.0) * 0.92 * rainSunVis;
+            vec3 redHaloCol = vec3(1.00, 0.05, 0.08);
+            vec3 redCoreCol = vec3(1.00, 0.22, 0.16);
+            col += redHaloCol * pow(amtRed, 7.5) * 0.68 * rainSunVis;
+            col += redCoreCol * pow(amtRed, 145.0) * 1.10 * rainSunVis;
 
             // 中：紫光太阳（位于红日与蓝日正中间，紫辉更盛）
             vec3 purpleHaloCol = vec3(0.76, 0.28, 1.00);
@@ -15458,15 +15943,15 @@
             col += purpleCoreCol * pow(amtPurple, 120.0) * 1.05 * rainSunVis;
 
             // 右：湛蓝太阳
-            vec3 blueHaloCol = vec3(0.04, 0.28, 1.00);
-            vec3 blueCoreCol = vec3(0.40, 0.68, 1.00);
+            vec3 blueHaloCol = vec3(0.02, 0.18, 1.00);
+            vec3 blueCoreCol = vec3(0.05, 0.30, 1.00);
             col += blueHaloCol * pow(amtBlue, 7.5) * 0.52 * rainSunVis;
             col += blueCoreCol * pow(amtBlue, 145.0) * 0.92 * rainSunVis;
 
             // 三阳交汇处的阴雨天际紫霞散射带
             float triBand = exp(-pow((h - 0.16) / 0.18, 2.0)) * (
-              pow(amtRed, 4.0) * 0.32 +
-              pow(amtPurple, 3.5) * 0.52 +
+              pow(amtRed, 4.0) * 0.38 +
+              pow(amtPurple, 3.5) * 0.50 +
               pow(amtBlue, 4.0) * 0.32
             );
             col += vec3(0.64, 0.34, 0.88) * triBand * 0.28 * rainSunVis;
@@ -16187,9 +16672,9 @@
         if (!isOtherworld) {
           if (isRain) {
             const suns = [
-              { x: w * 0.33 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(255, 76, 64, 0.94)', mid: 'rgba(255, 20, 28, 0.50)', out: 'rgba(255, 20, 28, 0)' },
-              { x: w * 0.50 + panPx * 0.85, y: h * 0.20, r: w * 0.32, core: 'rgba(248, 220, 255, 0.94)', mid: 'rgba(192, 72, 255, 0.48)', out: 'rgba(192, 72, 255, 0)' },
-              { x: w * 0.67 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(88, 160, 255, 0.94)', mid: 'rgba(18, 86, 255, 0.50)', out: 'rgba(18, 86, 255, 0)' }
+              { x: w * 0.33 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(255, 56, 44, 0.98)', mid: 'rgba(255, 12, 20, 0.58)', out: 'rgba(255, 12, 20, 0)' },
+              { x: w * 0.50 + panPx * 0.85, y: h * 0.20, r: w * 0.32, core: 'rgba(248, 220, 255, 0.94)', mid: 'rgba(190, 66, 255, 0.46)', out: 'rgba(190, 66, 255, 0)' },
+              { x: w * 0.67 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(44, 114, 255, 0.94)', mid: 'rgba(8, 64, 255, 0.50)', out: 'rgba(8, 64, 255, 0)' }
             ];
             for (let s = 0; s < suns.length; s++) {
               const sc = suns[s];
