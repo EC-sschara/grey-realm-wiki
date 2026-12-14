@@ -2,6 +2,7 @@ package com.ecsschara.greyrealmwiki;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -9,6 +10,7 @@ import android.os.Bundle;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -17,18 +19,27 @@ import android.widget.FrameLayout;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
 
-    private static final String LOCAL_URL = "file:///android_asset/index.html";
+    private static final String VIRTUAL_URL = "https://appassets.local/index.html";
+    private static final String VIRTUAL_HOST = "appassets.local";
     private static final String UPDATE_MANIFEST_URL =
             "https://EC-sschara.github.io/grey-realm-wiki/assets/app-version.json";
 
     private WebView webView;
+    private ContentUpdater contentUpdater;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +48,7 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(31, 27, 23));
         getWindow().setNavigationBarColor(Color.rgb(20, 17, 14));
 
+        contentUpdater = new ContentUpdater(this);
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(20, 17, 14));
 
@@ -51,8 +63,8 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -64,6 +76,16 @@ public class MainActivity extends Activity {
 
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if (!VIRTUAL_HOST.equalsIgnoreCase(uri.getHost())) {
+                    return null;
+                }
+                return serveLocal(uri.getPath());
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -73,7 +95,7 @@ public class MainActivity extends Activity {
                 if ("file".equalsIgnoreCase(scheme)) {
                     return false;
                 }
-                if ("EC-sschara.github.io".equalsIgnoreCase(host)) {
+                if (VIRTUAL_HOST.equalsIgnoreCase(host)) {
                     return false;
                 }
 
@@ -85,11 +107,152 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.loadUrl(LOCAL_URL);
-        checkForUpdates();
+        webView.loadUrl(VIRTUAL_URL);
+        checkForAppUpdate();
+        checkForContentUpdate();
     }
 
-    private void checkForUpdates() {
+    private WebResourceResponse serveLocal(String rawPath) {
+        String path = rawPath == null ? "/index.html" : rawPath;
+        if (path.isEmpty() || "/".equals(path)) {
+            path = "/index.html";
+        }
+        if (path.startsWith("/")) {
+            path = path.substring(1);
+        }
+        if (path.contains("..") || path.contains("\\")) {
+            return notFound();
+        }
+
+        InputStream stream = null;
+        try {
+            File updated = new File(contentUpdater.getSiteDir(), path);
+            if (updated.isFile()) {
+                stream = new FileInputStream(updated);
+            } else {
+                stream = getAssets().open("assets/" + path);
+            }
+        } catch (IOException e) {
+            return notFound();
+        }
+
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Cache-Control", "no-store");
+        headers.put("Pragma", "no-cache");
+        return new WebResourceResponse(mimeFor(path), "utf-8", 200, "OK", headers, stream);
+    }
+
+    private WebResourceResponse notFound() {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Cache-Control", "no-store");
+        return new WebResourceResponse(
+                "text/plain",
+                "utf-8",
+                404,
+                "Not Found",
+                headers,
+                new ByteArrayInputStream("Not found".getBytes(StandardCharsets.UTF_8))
+        );
+    }
+
+    private String mimeFor(String path) {
+        String lower = path.toLowerCase();
+        if (lower.endsWith(".html")) return "text/html";
+        if (lower.endsWith(".js")) return "application/javascript";
+        if (lower.endsWith(".css")) return "text/css";
+        if (lower.endsWith(".json")) return "application/json";
+        if (lower.endsWith(".mp3")) return "audio/mpeg";
+        if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+        if (lower.endsWith(".png")) return "image/png";
+        if (lower.endsWith(".svg")) return "image/svg+xml";
+        if (lower.endsWith(".woff2")) return "font/woff2";
+        return "application/octet-stream";
+    }
+
+    private void checkForContentUpdate() {
+        contentUpdater.check(new ContentUpdater.CheckCallback() {
+            @Override
+            public void onAvailable(ContentUpdater.Plan plan) {
+                runOnUiThread(() -> showContentUpdateDialog(plan));
+            }
+
+            @Override
+            public void onNoUpdate() {
+            }
+
+            @Override
+            public void onError(String message) {
+                // Offline startup should remain silent.
+            }
+        });
+    }
+
+    private void showContentUpdateDialog(ContentUpdater.Plan plan) {
+        String message = "发现内容更新：" + plan.changed.size() + " 个文件，约 "
+                + formatBytes(plan.totalBytes) + "。\n\n"
+                + "只下载变化的文件，不会重新安装 App。";
+        new AlertDialog.Builder(this)
+                .setTitle("内容更新 · " + plan.contentVersion)
+                .setMessage(message)
+                .setPositiveButton("更新", (dialog, which) -> startContentDownload(plan))
+                .setNegativeButton("稍后", null)
+                .show();
+    }
+
+    private void startContentDownload(ContentUpdater.Plan plan) {
+        ProgressDialog progress = new ProgressDialog(this);
+        progress.setTitle("正在更新内容");
+        progress.setMessage("准备下载…");
+        progress.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
+        progress.setMax(100);
+        progress.setCancelable(false);
+        progress.show();
+
+        contentUpdater.download(plan, new ContentUpdater.DownloadCallback() {
+            @Override
+            public void onProgress(long downloaded, long total) {
+                int percent = total > 0 ? (int) (downloaded * 100 / total) : 0;
+                runOnUiThread(() -> {
+                    if (!progress.isShowing()) return;
+                    progress.setProgress(Math.min(100, percent));
+                    progress.setMessage(formatBytes(downloaded) + " / " + formatBytes(total));
+                });
+            }
+
+            @Override
+            public void onComplete() {
+                runOnUiThread(() -> {
+                    if (progress.isShowing()) progress.dismiss();
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("内容已更新")
+                            .setMessage("变化文件已下载并校验完成。")
+                            .setCancelable(false)
+                            .setPositiveButton("重新载入", (dialog, which) -> webView.reload())
+                            .show();
+                });
+            }
+
+            @Override
+            public void onError(String message) {
+                runOnUiThread(() -> {
+                    if (progress.isShowing()) progress.dismiss();
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle("更新失败")
+                            .setMessage(message + "\n\n旧内容仍然保留。")
+                            .setPositiveButton("知道了", null)
+                            .show();
+                });
+            }
+        });
+    }
+
+    private String formatBytes(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return String.format("%.1f KB", bytes / 1024.0);
+        return String.format("%.1f MB", bytes / 1024.0 / 1024.0);
+    }
+
+    private void checkForAppUpdate() {
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
@@ -123,18 +286,18 @@ public class MainActivity extends Activity {
                 String notes = json.optString("notes", "");
                 String apkUrl = json.optString("apkUrl", "");
 
-                runOnUiThread(() -> showUpdateDialog(versionName, notes, apkUrl));
+                runOnUiThread(() -> showAppUpdateDialog(versionName, notes, apkUrl));
             } catch (Exception ignored) {
-                // Offline or GitHub Pages unavailable: keep the local app running.
+                // Offline or GitHub Pages unavailable.
             } finally {
                 if (connection != null) {
                     connection.disconnect();
                 }
             }
-        }).start();
+        }, "app-update-check").start();
     }
 
-    private void showUpdateDialog(String versionName, String notes, String apkUrl) {
+    private void showAppUpdateDialog(String versionName, String notes, String apkUrl) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this)
                 .setTitle("发现新版本 · " + versionName)
                 .setMessage(notes)
