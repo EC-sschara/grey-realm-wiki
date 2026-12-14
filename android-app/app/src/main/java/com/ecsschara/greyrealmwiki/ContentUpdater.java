@@ -388,7 +388,7 @@ public class ContentUpdater {
     private String toHex(byte[] bytes) {
         StringBuilder out = new StringBuilder(bytes.length * 2);
         for (byte b : bytes) {
-            out.append(String.format("%02x", b));
+            out.append(String.format("%02x", b & 0xff));
         }
         return out.toString();
     }
