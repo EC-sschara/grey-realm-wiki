@@ -4368,12 +4368,12 @@
       pointer-events: none;
     }
 
-    /* 工坊：入口/页头齿轮与蒸汽 */
+    /* 工坊：入口/页头齿轮与蒸汽；不需要齿轮的入口加 .market-entry-no-gear */
     .market-entry-dlc {
       position: relative;
       overflow: hidden;
     }
-    .market-entry-dlc::before {
+    .market-entry-dlc:not(.market-entry-no-gear)::before {
       content: "";
       position: absolute;
       right: -34px;
@@ -5803,8 +5803,8 @@
     }
     body.otherworld-active .punch-card:not(#lore-otherworld-taint) {
       background: linear-gradient(180deg, rgba(242, 234, 216, 0.75), rgba(231, 220, 199, 0.66)) !important;
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
     }
     @media (max-width: 700px) {
       .otherworld-eye {
@@ -7149,11 +7149,10 @@
       box-shadow: inset 0 0 24px rgba(150, 200, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
       animation: none !important;
     }
-    .market-entry-otherworld::before,
-    .market-entry-otherworld::after { content: none !important; }
-    .market-entry-otherworld .deck-plate-num { color: #e8cf9a; }
-    .market-entry-otherworld h3 { color: #f3dfae; }
-    .market-entry-otherworld p { color: #a9c0d0; }
+    .market-entry-otherworld .deck-plate-num { color: #ffffff; }
+    .market-entry-otherworld h3 { color: #ffffff; }
+    .market-entry-otherworld p { color: #ffffff; }
+    .market-entry-otherworld *:not(.dlc-badge) { color: #ffffff !important; }
 
     #market-page-otherworld-arms {
       background:
@@ -7164,6 +7163,13 @@
       border: 1px solid rgba(205, 230, 248, 0.55);
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 0 60px rgba(94, 156, 210, 0.06);
       padding: 1px;
+      color: #ffffff;
+    }
+    #market-page-otherworld-arms *:not(.dlc-badge) {
+      color: #ffffff !important;
+    }
+    #market-page-otherworld-arms .rules-group-title::before {
+      color: #ffffff !important;
     }
     #market-page-otherworld-arms .market-page-head {
       position: relative;
@@ -7189,9 +7195,9 @@
       from { transform: translateY(0); }
       to { transform: translateY(500%); }
     }
-    #market-page-otherworld-arms .eyebrow { color: #e3c88f; }
-    #market-page-otherworld-arms h2 { color: #f3dfae; letter-spacing: 0.06em; }
-    #market-page-otherworld-arms .market-page-head p { color: #a9c0d0; }
+    #market-page-otherworld-arms .eyebrow { color: #ffffff; }
+    #market-page-otherworld-arms h2 { color: #ffffff; letter-spacing: 0.06em; }
+    #market-page-otherworld-arms .market-page-head p { color: #ffffff; }
     #market-page-otherworld-arms .rules-group-chassis {
       border: 1px solid rgba(205, 230, 248, 0.5);
       background:
@@ -7203,8 +7209,8 @@
       background: linear-gradient(180deg, rgba(180, 220, 250, 0.1), rgba(8, 11, 15, 0.9));
       border-bottom: 1px solid rgba(205, 230, 248, 0.45);
     }
-    #market-page-otherworld-arms .rules-group-title { color: #f3dfae; }
-    #market-page-otherworld-arms .rules-group-code { color: #d8bd86; }
+    #market-page-otherworld-arms .rules-group-title { color: #ffffff; }
+    #market-page-otherworld-arms .rules-group-code { color: #ffffff; }
 
     .otherworld-arms-grid {
       display: grid;
@@ -7340,6 +7346,839 @@
     #market-page-bazaar #bazaar-submissions .shop-grid,
     #market-page-bazaar #bazaar-workshop .shop-grid {
       grid-template-columns: 1fr;
+    }
+  </style>
+
+<style id="unified-typography-system">
+    /* ==========================================================================
+       灰境 WIKI · 正文排版与分类格式统一化管理系统
+       原则：不改动任何正文文案；建立统一舒适的阅读字号阶梯，
+             并按 6 大档案类型赋予清晰、独立且和谐的排版格式。
+       ========================================================================== */
+    :root {
+      /* 统一阅读字号阶梯（桌面端） */
+      --read-title: 1.48rem;
+      --read-h3: 1.12rem;
+      --read-h4: 1.02rem;
+      --read-body: 1rem;
+      --read-body-lh: 1.86;
+      --read-sub: 0.94rem;
+      --read-sub-lh: 1.78;
+      --read-note: 0.93rem;
+      --read-meta: 0.82rem;
+      --read-price: 0.84rem;
+      --read-para-gap: 0.85em;
+    }
+
+    /* ---------- 0. 全局正文基准排版（所有卷宗卡片共用） ---------- */
+    .view-panel:not(#view-home) .card-content {
+      font-size: var(--read-body);
+      line-height: var(--read-body-lh);
+      letter-spacing: 0.015em;
+      text-rendering: optimizeLegibility;
+    }
+    .view-panel:not(#view-home) .card-title {
+      font-size: var(--read-title);
+      line-height: 1.38;
+      letter-spacing: 0.05em;
+    }
+    .view-panel:not(#view-home) .card-content p {
+      font-size: var(--read-body);
+      line-height: var(--read-body-lh);
+      margin: 0 0 var(--read-para-gap);
+    }
+    .view-panel:not(#view-home) .card-content p:last-child {
+      margin-bottom: 0;
+    }
+    .view-panel:not(#view-home) .card-content li {
+      font-size: var(--read-body);
+      line-height: 1.82;
+      margin-bottom: 0.42em;
+    }
+    .view-panel:not(#view-home) .card-content li:last-child {
+      margin-bottom: 0;
+    }
+    .view-panel:not(#view-home) .sub-heading {
+      font-size: var(--read-h3);
+      line-height: 1.45;
+      margin: 1.45em 0 0.72em;
+      padding: 4px 0 6px 12px;
+      border-left: 3px solid var(--brass);
+      border-bottom: 1px solid rgba(138, 103, 41, 0.28);
+      letter-spacing: 0.04em;
+    }
+    .view-panel:not(#view-home) .epigraph {
+      font-size: 0.97rem;
+      line-height: 1.78;
+      margin: 0.5em 0 1.2em;
+      padding: 12px 18px 12px 20px;
+      border-left: 3px solid var(--brass);
+      background: rgba(138, 103, 41, 0.075);
+      border-radius: 0 3px 3px 0;
+    }
+    .view-panel:not(#view-home) .note-box {
+      font-size: var(--read-note);
+      line-height: 1.78;
+      margin: 1.15em 0;
+      padding: 13px 16px;
+      border-left-width: 3.5px;
+      border-radius: 0 3px 3px 0;
+    }
+    .view-panel:not(#view-home) .note-box p {
+      font-size: var(--read-note);
+      line-height: 1.78;
+      margin-bottom: 0.45em;
+    }
+    .view-panel:not(#view-home) .note-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ---------- 1. 文献典籍类（基础设定·科技与魔法 / 人文地理） ---------- */
+    #lore-tech-magic-group .mini-plate,
+    #geo-old-world .mini-plate,
+    #geo-humanities-group .mini-plate,
+    #geo-geography-group .mini-plate,
+    #geo-organizations-group .mini-plate,
+    #view-geo .poi-item {
+      padding: 15px 17px;
+      border: 1px solid rgba(138, 103, 41, 0.3);
+      border-left: 3px solid var(--brass);
+      background: rgba(255, 250, 240, 0.62);
+      border-radius: 2px;
+    }
+    #lore-tech-magic-group .mini-plate h4,
+    #view-geo .mini-plate h4,
+    #view-geo .poi-item h4 {
+      font-size: var(--read-h4);
+      line-height: 1.45;
+      margin: 0 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed rgba(138, 103, 41, 0.28);
+      letter-spacing: 0.03em;
+    }
+    #lore-tech-magic-group .mini-plate p,
+    #view-geo .mini-plate p,
+    #view-geo .poi-item p {
+      font-size: var(--read-sub);
+      line-height: var(--read-sub-lh);
+      text-indent: 0;
+      margin: 0 0 0.55em;
+    }
+    #lore-tech-magic-group .mini-plate p:last-child,
+    #view-geo .mini-plate p:last-child,
+    #view-geo .poi-item p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* ---------- 2. 异界禁忌档案类（异界卷宗 / 异界军备） ---------- */
+    #lore-otherworld-group .sub-heading {
+      border-left-color: #8c52d4;
+      border-bottom-color: rgba(140, 82, 212, 0.28);
+    }
+    #lore-otherworld-group .epigraph {
+      border-left-color: #8c52d4;
+      background: rgba(124, 66, 198, 0.075);
+    }
+    #lore-otherworld-group .mini-plate {
+      padding: 15px 17px;
+      border: 1px solid rgba(136, 84, 206, 0.28);
+      border-left: 3px solid #8c52d4;
+      border-radius: 2px;
+    }
+    #lore-otherworld-group .mini-plate h4 {
+      font-size: var(--read-h4);
+      margin: 0 0 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed rgba(136, 84, 206, 0.28);
+    }
+    #lore-otherworld-group .mini-plate p,
+    #lore-otherworld-group .taint-lore p {
+      font-size: var(--read-sub);
+      line-height: var(--read-sub-lh);
+      text-indent: 0;
+    }
+    #otherworld-arms-group .arm-skill {
+      padding: 11px 14px;
+      margin: 8px 0;
+      border-left: 3px solid #a86cf0;
+      border-radius: 0 3px 3px 0;
+    }
+    #otherworld-arms-group .arm-skill-name {
+      font-size: 0.96rem;
+    }
+    #otherworld-arms-group .arm-warn {
+      font-size: var(--read-note);
+      line-height: 1.72;
+      padding: 10px 14px;
+      margin-top: 10px;
+    }
+
+    /* ---------- 3. 建卡与规则表类（创建角色 / DM 与玩家守则） ---------- */
+    #view-character .archive-table,
+    #dmpl-section .archive-table,
+    .archive-table {
+      font-size: var(--read-sub);
+      line-height: 1.72;
+    }
+    .archive-table th {
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      padding: 10px 13px;
+    }
+    .archive-table td {
+      font-size: var(--read-sub);
+      line-height: 1.72;
+      padding: 10px 13px;
+    }
+    #view-character .char-meta-item,
+    #view-character .threat-item {
+      padding: 13px 16px;
+      border-left: 3px solid var(--brass);
+    }
+    #view-character .char-meta-item p,
+    #view-character .threat-item p {
+      font-size: var(--read-sub);
+      line-height: var(--read-sub-lh);
+      text-indent: 0;
+    }
+    #dmpl-section .rule-item {
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(138, 103, 41, 0.26);
+      border-left: 3.5px solid var(--brass);
+      background: rgba(255, 251, 242, 0.56);
+      border-radius: 2px;
+    }
+    #dmpl-section .rule-num {
+      font-family: var(--font-mono);
+      font-size: var(--read-meta);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    #dmpl-section .rule-body {
+      font-size: var(--read-body);
+      line-height: var(--read-body-lh);
+    }
+    #dmpl-section .rule-body p {
+      text-indent: 0;
+      font-size: var(--read-body);
+      line-height: var(--read-body-lh);
+    }
+
+    /* ---------- 4. 问答与游玩指引类（Q&A / 游玩指引） ---------- */
+    #qa-group .qa-card {
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      border-left: 3.5px solid var(--brass);
+    }
+    #qa-group .qa-q {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(138, 103, 41, 0.28);
+    }
+    #qa-group .qa-badge {
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+    }
+    #qa-group .qa-a {
+      font-size: var(--read-body);
+      line-height: var(--read-body-lh);
+    }
+    #qa-group .qa-a p {
+      font-size: var(--read-body);
+      line-height: var(--read-body-lh);
+      text-indent: 0;
+      margin-bottom: 0.65em;
+    }
+    #qa-group .qa-a p:last-child {
+      margin-bottom: 0;
+    }
+    #guide-group .guide-scene,
+    #guide-group .guide-sub,
+    #guide-group .guide-reward {
+      padding: 14px 17px;
+      margin: 12px 0;
+      border-radius: 2px;
+      border-left: 3px solid var(--brass);
+    }
+    #guide-group .guide-scene p,
+    #guide-group .guide-sub p,
+    #guide-group .guide-reward p,
+    #guide-group .guide-list li {
+      font-size: var(--read-sub);
+      line-height: var(--read-sub-lh);
+      text-indent: 0;
+    }
+
+    /* ---------- 5. 市集名录与价目类（深角集市 / 魔药 / 香烟 / 餐食 / 货币） ---------- */
+    #market-bazaar-group .shop-item,
+    #market-potions-group .shop-item,
+    #cigarette-group .cigarette-item,
+    #food-group .food-item {
+      padding: 15px 18px;
+      border-radius: 2px;
+    }
+    #market-bazaar-group .shop-item-head,
+    #market-potions-group .shop-item-head,
+    #cigarette-group .cigarette-head,
+    #food-group .food-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed rgba(138, 103, 41, 0.3);
+    }
+    #market-bazaar-group .shop-item-head h4,
+    #market-potions-group .shop-item-head h4,
+    #cigarette-group .cigarette-head h4,
+    #food-group .food-head h4 {
+      font-size: var(--read-h4);
+      line-height: 1.4;
+      margin: 0;
+    }
+    #market-bazaar-group .shop-price,
+    #market-potions-group .shop-price,
+    #cigarette-group .cigarette-price,
+    #food-group .food-price {
+      font-family: var(--font-mono);
+      font-size: var(--read-price);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    #market-bazaar-group .shop-item p,
+    #market-potions-group .potion-field,
+    #market-potions-group .potion-persona,
+    #cigarette-group .cigarette-field,
+    #food-group .food-desc {
+      font-size: var(--read-sub);
+      line-height: var(--read-sub-lh);
+      text-indent: 0;
+      margin: 0 0 0.48em;
+    }
+    #market-bazaar-group .shop-item p:last-child,
+    #market-potions-group .potion-field:last-child,
+    #cigarette-group .cigarette-field:last-child,
+    #food-group .food-desc:last-child {
+      margin-bottom: 0;
+    }
+    #market-potions-group .potion-type {
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* ---------- 6. 工坊蓝图类（蒸奇工坊 DLC） ---------- */
+    #workshop-group .workshop-item {
+      padding: 16px 19px;
+      border-radius: 2px;
+    }
+    #workshop-group .workshop-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed rgba(228, 189, 103, 0.34);
+    }
+    #workshop-group .workshop-head h4 {
+      font-size: var(--read-h4);
+      line-height: 1.4;
+      margin: 0;
+    }
+    #workshop-group .workshop-price {
+      font-family: var(--font-mono);
+      font-size: var(--read-price);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #workshop-group .workshop-tag {
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+    }
+    #workshop-group .workshop-item p,
+    #workshop-group .workshop-sub,
+    #workshop-group .workshop-warn {
+      font-size: var(--read-sub);
+      line-height: var(--read-sub-lh);
+      text-indent: 0;
+      margin: 0 0 0.52em;
+    }
+    #workshop-group .workshop-warn {
+      padding: 9px 13px;
+      border-left: 3px solid #d9823b;
+      background: rgba(217, 130, 59, 0.12);
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ---------- 7. 全站商品价格统一规范：所有商品价格单开一行置于左下角 ---------- */
+    #market-bazaar-group .shop-item,
+    #market-potions-group .shop-item,
+    #cigarette-group .cigarette-item,
+    #food-group .food-item,
+    #workshop-group .workshop-item,
+    #otherworld-arms-group .arm-card {
+      display: flex;
+      flex-direction: column;
+    }
+    #market-bazaar-group .shop-price,
+    #market-potions-group .shop-price,
+    #cigarette-group .cigarette-price,
+    #food-group .food-price,
+    #workshop-group .workshop-price,
+    #otherworld-arms-group .arm-price {
+      display: block;
+      width: 100%;
+      margin-top: auto;
+      padding-top: 10px;
+      text-align: left;
+      align-self: flex-start;
+      border-top: 1px dashed rgba(138, 103, 41, 0.28);
+      white-space: normal;
+      line-height: 1.55;
+    }
+    #market-bazaar-group .shop-price,
+    #market-potions-group .shop-price,
+    #cigarette-group .cigarette-price,
+    #food-group .food-price {
+      margin-left: 0;
+      margin-right: 0;
+      margin-bottom: 0;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      background: transparent;
+      padding-left: 0;
+      padding-right: 0;
+      padding-bottom: 0;
+    }
+    #market-bazaar-group .shop-item > :nth-last-child(2),
+    #market-potions-group .shop-item > :nth-last-child(2),
+    #cigarette-group .cigarette-item > :nth-last-child(2),
+    #food-group .food-item > :nth-last-child(2),
+    #workshop-group .workshop-item > :nth-last-child(2),
+    #otherworld-arms-group .arm-card > :nth-last-child(2) {
+      margin-bottom: 12px;
+    }
+    #workshop-group .workshop-price {
+      border-top-color: rgba(228, 189, 103, 0.28);
+    }
+    #otherworld-arms-group .arm-price {
+      border-top-color: rgba(180, 128, 245, 0.3);
+      justify-content: flex-start;
+    }
+
+    /* ---------- 8. 叮铃咣当，大小消耗品（DLC · 化学玻璃/毛玻璃覆盖滤镜/量筒刻度风格） ---------- */
+    .market-entry-chem {
+      position: relative;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(0deg, rgba(210, 238, 248, 0.08) 0 1px, transparent 1px 14px),
+        radial-gradient(circle at 18% 16%, rgba(255, 255, 255, 0.18), transparent 50%),
+        linear-gradient(135deg, rgba(230, 247, 252, 0.22) 0%, rgba(188, 220, 232, 0.18) 100%) !important;
+      backdrop-filter: blur(5px) saturate(0.9) brightness(0.98) !important;
+      -webkit-backdrop-filter: blur(5px) saturate(0.9) brightness(0.98) !important;
+      border-color: rgba(196, 226, 238, 0.65) !important;
+      border-top-color: rgba(255, 255, 255, 0.6) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        inset 0 0 20px rgba(200, 232, 242, 0.12),
+        0 8px 24px rgba(0, 0, 0, 0.34) !important;
+      animation: none !important;
+    }
+
+    /* 玻璃边缘：只做镜面边框和一条很淡的反射，不盖字 */
+    .market-entry-chem::before {
+      content: "" !important;
+      position: absolute;
+      inset: 1px;
+      z-index: 2;
+      pointer-events: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.55);
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(118deg, rgba(255, 255, 255, 0.14) 0 16%, transparent 34% 100%);
+      opacity: 0.7;
+    }
+
+    /* 真正盖在文字上的毛玻璃：低亮度、低饱和，避免文字发亮 */
+    .market-entry-chem::after {
+      content: "" !important;
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.12) 0.5px, transparent 0.6px) 0 0 / 6px 6px,
+        linear-gradient(120deg, rgba(255, 255, 255, 0.1) 0%, rgba(220, 240, 248, 0.03) 40%, rgba(190, 220, 232, 0.08) 100%);
+      opacity: 1;
+      backdrop-filter: blur(4.5px) saturate(0.7) brightness(0.95);
+      -webkit-backdrop-filter: blur(4.5px) saturate(0.7) brightness(0.95);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 0 22px rgba(210, 238, 248, 0.14);
+    }
+
+    .market-entry-chem:hover {
+      border-color: rgba(220, 245, 255, 0.9) !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        inset 0 0 24px rgba(190, 230, 242, 0.16),
+        0 10px 26px rgba(0, 0, 0, 0.4) !important;
+    }
+    .market-entry-chem .deck-plate-num,
+    .market-entry-chem .chem-entry-title-text,
+    .market-entry-chem p {
+      filter: blur(1.5px);
+    }
+    .market-entry-chem .deck-plate-num {
+      color: #ffffff !important;
+      text-shadow: none;
+    }
+    .market-entry-chem h3 {
+      color: #ffffff !important;
+      text-shadow: none;
+    }
+    .market-entry-chem p {
+      color: rgba(255, 255, 255, 0.92) !important;
+      text-shadow: none;
+    }
+    .market-entry-chem .dlc-badge {
+      text-shadow: none;
+    }
+
+    /* 整个大小消耗品模块：整体被毛玻璃覆盖的半透明滤镜层 */
+    #market-page-chem-shop {
+      position: relative;
+      padding: 14px;
+      border-radius: 6px;
+      background:
+        radial-gradient(circle at 14% 8%, rgba(255, 255, 255, 0.38), transparent 46%),
+        radial-gradient(circle at 88% 92%, rgba(190, 232, 245, 0.24), transparent 50%),
+        linear-gradient(155deg, rgba(244, 251, 254, 0.52) 0%, rgba(222, 239, 246, 0.44) 100%);
+      backdrop-filter: blur(18px) saturate(1.22) brightness(1.05);
+      -webkit-backdrop-filter: blur(18px) saturate(1.22) brightness(1.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.62);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 0 40px rgba(255, 255, 255, 0.24),
+        0 18px 48px rgba(8, 24, 34, 0.32);
+      overflow: hidden;
+    }
+    /* 商店页头：高硼硅毛玻璃 + 右侧刻度标尺 */
+    #market-page-chem-shop .market-page-head {
+      position: relative;
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.72) 0%, rgba(238, 247, 250, 0.62) 58%, rgba(224, 240, 246, 0.58) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      border-top: 3px solid rgba(110, 184, 206, 0.85);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.92),
+        0 10px 28px rgba(10, 26, 36, 0.16);
+      overflow: hidden;
+    }
+    #market-page-chem-shop .market-page-head::after {
+      content: "100ml\A 75ml\A 50ml\A 25ml";
+      white-space: pre;
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      line-height: 1.7;
+      text-align: right;
+      color: rgba(54, 108, 126, 0.38);
+      padding-right: 12px;
+      border-right: 1.5px solid rgba(72, 134, 154, 0.35);
+      background-image:
+        repeating-linear-gradient(180deg, rgba(72, 134, 154, 0.45) 0 1px, transparent 1px 7px);
+      background-position: right top;
+      background-size: 8px 100%;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+    #market-page-chem-shop .eyebrow {
+      color: #36788e;
+    }
+    #market-page-chem-shop .market-page-head h2 {
+      color: #152b34;
+      text-shadow: none;
+    }
+    #market-page-chem-shop .market-page-head p {
+      color: #37515c;
+    }
+    #market-page-chem-shop .top-btn {
+      background: rgba(255, 255, 255, 0.82);
+      border-color: rgba(74, 132, 152, 0.55);
+      color: #1d3c48;
+      box-shadow: inset 0 1px 0 #fff;
+    }
+    #market-page-chem-shop .top-btn:hover {
+      background: #ffffff;
+      border-color: #2f7d96;
+      color: #0f2933;
+    }
+
+    /* 外层实验柜底板：通透白底毛玻璃 + 细方格坐标纸纹理 */
+    #chem-shop-group {
+      background:
+        repeating-linear-gradient(0deg, rgba(76, 138, 158, 0.055) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(90deg, rgba(76, 138, 158, 0.055) 0 1px, transparent 1px 22px),
+        linear-gradient(165deg, rgba(250, 253, 255, 0.88) 0%, rgba(235, 245, 249, 0.82) 100%) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(118, 170, 188, 0.52) !important;
+      border-top: 3px solid #6ab4ca !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 18px 42px rgba(8, 22, 30, 0.28) !important;
+    }
+    #chem-shop-group::before,
+    #chem-shop-group::after {
+      border-color: rgba(76, 142, 164, 0.55) !important;
+    }
+    #chem-shop-group .rules-group-header {
+      border-bottom-color: rgba(82, 142, 162, 0.3) !important;
+    }
+    #chem-shop-group .rules-group-title {
+      color: #16303a !important;
+      text-shadow: none !important;
+    }
+    #chem-shop-group .rules-group-title::before {
+      color: #3a8ca6 !important;
+    }
+    #chem-shop-group .rules-group-code {
+      color: #46788a !important;
+    }
+
+    /* 商品列表：一行一件，方便清晰阅读完整药剂说明 */
+    .chem-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    /* 单件试剂毛玻璃卡：左侧精密量筒刻度线 + 顶部玻璃反光边 + 右上角玻璃斜光 */
+    .chem-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 22px 16px 38px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 250, 252, 0.72) 55%, rgba(232, 244, 248, 0.78) 100%);
+      border: 1px solid rgba(116, 168, 186, 0.5);
+      border-radius: 4px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 1px 0 0 rgba(255, 255, 255, 0.7),
+        0 6px 20px rgba(14, 38, 48, 0.1);
+      color: #1c2f38;
+      overflow: hidden;
+    }
+    /* 左侧量筒/滴定管刻度尺 */
+    .chem-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 22px;
+      border-right: 1px solid rgba(72, 134, 154, 0.28);
+      background-image:
+        repeating-linear-gradient(180deg, rgba(52, 118, 140, 0.62) 0 1.5px, transparent 1.5px 28px),
+        repeating-linear-gradient(180deg, rgba(72, 134, 154, 0.34) 0 1px, transparent 1px 7px);
+      background-size: 13px 100%, 7px 100%;
+      background-position: right top, right top;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+    /* 玻璃斜向微反光 */
+    .chem-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(118deg, rgba(255, 255, 255, 0.42) 0%, transparent 32%, transparent 74%, rgba(164, 222, 240, 0.16) 100%);
+      pointer-events: none;
+    }
+    .chem-head,
+    .chem-body,
+    .chem-price {
+      position: relative;
+      z-index: 1;
+    }
+    .chem-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid rgba(78, 138, 158, 0.28);
+    }
+    .chem-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #102832;
+      letter-spacing: 0.04em;
+    }
+    .chem-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chem-tag {
+      display: inline-block;
+      padding: 2px 9px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #215b6e;
+      background: rgba(102, 178, 200, 0.16);
+      border: 1px solid rgba(76, 148, 170, 0.42);
+      border-radius: 2px;
+    }
+    .chem-tag.is-taint {
+      color: #5b2699;
+      background: rgba(146, 86, 228, 0.14);
+      border-color: rgba(146, 86, 228, 0.44);
+    }
+    .chem-body p {
+      font-size: var(--read-sub);
+      line-height: var(--read-sub-lh);
+      color: #213640;
+      text-indent: 0 !important;
+      margin: 0 0 0.55em;
+    }
+    .chem-body p:last-child {
+      margin-bottom: 0;
+    }
+    .chem-block {
+      margin: 12px 0;
+      padding: 11px 15px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(114, 168, 186, 0.34);
+      border-left: 3.5px solid #3f96b0;
+    }
+    .chem-block.chem-debuff {
+      background: rgba(252, 244, 245, 0.74);
+      border-color: rgba(186, 94, 108, 0.3);
+      border-left-color: #b84a58;
+    }
+    .chem-block-label {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #23677d;
+      margin-bottom: 6px;
+    }
+    .chem-block.chem-debuff .chem-block-label {
+      color: #9e3543;
+    }
+    .chem-warn {
+      padding: 8px 12px;
+      margin: 7px 0 0 !important;
+      font-size: var(--read-note) !important;
+      line-height: 1.68 !important;
+      color: #6b4316 !important;
+      background: rgba(242, 198, 118, 0.18);
+      border-left: 3px solid #c98b32;
+      border-radius: 0 2px 2px 0;
+    }
+    /* 左下角单行价格（与全站价格规范一致） */
+    .chem-price {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(74, 136, 156, 0.36);
+      font-family: var(--font-mono);
+      font-size: var(--read-price);
+      font-weight: 700;
+      color: #16495c;
+      text-align: left;
+    }
+    @media (max-width: 820px) {
+      #market-page-chem-shop .market-page-head::after {
+        display: none;
+      }
+      .chem-card {
+        padding: 14px 14px 14px 28px;
+      }
+      .chem-card::before {
+        width: 16px;
+      }
+    }
+
+    /* ---------- 移动端舒适阅读字号阶梯 ---------- */
+    @media (max-width: 820px) {
+      :root {
+        --read-title: 1.24rem;
+        --read-h3: 1.04rem;
+        --read-h4: 0.98rem;
+        --read-body: 0.96rem;
+        --read-body-lh: 1.82;
+        --read-sub: 0.92rem;
+        --read-sub-lh: 1.75;
+        --read-note: 0.9rem;
+        --read-meta: 0.78rem;
+        --read-price: 0.82rem;
+      }
+      #qa-group .qa-card,
+      #dmpl-section .rule-item,
+      #market-bazaar-group .shop-item,
+      #market-potions-group .shop-item,
+      #cigarette-group .cigarette-item,
+      #food-group .food-item,
+      #workshop-group .workshop-item {
+        padding: 13px 14px;
+      }
+    }
+  </style>
+<style>
+    /* 大小消耗品页头：和入口同款的半模糊磨砂玻璃 */
+    #market-page-chem-shop .market-page-head {
+      position: relative;
+      overflow: hidden;
+    }
+    #market-page-chem-shop .market-page-head::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        radial-gradient(rgba(255, 255, 255, 0.14) 0.5px, transparent 0.6px) 0 0 / 6px 6px,
+        linear-gradient(120deg, rgba(255, 255, 255, 0.14) 0%, rgba(220, 240, 248, 0.03) 42%, rgba(255, 255, 255, 0.12) 100%);
+      backdrop-filter: blur(3.2px) saturate(0.86) brightness(0.99);
+      -webkit-backdrop-filter: blur(3.2px) saturate(0.86) brightness(0.99);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    #market-page-chem-shop .market-page-head > div:first-child {
+      position: relative;
+      z-index: 1;
+    }
+    #market-page-chem-shop .market-page-head .eyebrow,
+    #market-page-chem-shop .market-page-head h2,
+    #market-page-chem-shop .market-page-head p {
+      filter: blur(1.1px);
+    }
+    #market-page-chem-shop .market-page-head .top-btn {
+      position: relative;
+      z-index: 6;
     }
   </style>
 </head>
@@ -9990,10 +10829,15 @@
             <h3>蒸奇工坊 <span class="dlc-badge">DLC</span></h3>
             <p>蒸汽动力背包、上身与下身外骨骼、外骨骼附件。</p>
           </button>
-          <button class="deck-plate market-entry-dlc market-entry-otherworld" onclick="openMarketPage('otherworld-arms')">
+          <button class="deck-plate market-entry-dlc market-entry-no-gear market-entry-otherworld" onclick="openMarketPage('otherworld-arms')">
             <span class="deck-plate-num">SECTOR-05G // 5 件异界武装 · DLC</span>
             <h3>异界武装 <span class="dlc-badge">DLC</span></h3>
             <p>黑底白边蓝图目录：异界长铳、手铳、重型头盔、听力开关与剩物巨剑。</p>
+          </button>
+          <button class="deck-plate market-entry-dlc market-entry-no-gear market-entry-chem" onclick="openMarketPage('chem-shop')">
+            <span class="deck-plate-num">SECTOR-05H // 4 件古怪消耗品 · DLC</span>
+            <h3><span class="chem-entry-title-text">叮铃咣当，大小消耗品</span> <span class="dlc-badge">DLC</span></h3>
+            <p>艾瑞克斯主理的化学实验小店：止痛药、“蓝阳”功能饮料、凝固粉与防“斧”剂。</p>
           </button>
         </div>
 
@@ -11643,6 +12487,140 @@
         </div>
       </div>
 
+      <!-- 叮铃咣当，大小消耗品（DLC · 化学玻璃刻度风格） -->
+      <div class="market-page" id="market-page-chem-shop" hidden>
+        <div class="market-page-head">
+          <div>
+            <div class="eyebrow">SECTOR-05H // ALCHEMIC GLASSWARE · DLC</div>
+            <h2>叮铃咣当，大小消耗品 <span class="dlc-badge">DLC</span></h2>
+            <p>这里是由艾瑞克斯作为主理人的小商店。里面包含着各种古怪的消耗品。</p>
+          </div>
+          <div class="sector-banner-actions">
+            <button class="top-btn" onclick="openMarketPage('home')">◂ 返回市场</button>
+          </div>
+        </div>
+
+        <div class="rules-group-chassis" id="chem-shop-group">
+          <div class="rules-group-header">
+            <h2 class="rules-group-title">艾瑞克斯的药剂柜</h2>
+            <span class="rules-group-code">LAB-05H // 4 ITEMS · BOROSILICATE GLASS</span>
+          </div>
+
+          <div class="chem-grid">
+            <article class="chem-card" id="chem-painkiller" data-search-title="止痛药（叮铃咣当，大小消耗品 DLC）">
+              <div class="chem-head">
+                <h3 class="chem-title">止痛药</h3>
+                <div class="chem-tags">
+                  <span class="chem-tag">消耗品</span>
+                  <span class="chem-tag">可使用: 4次</span>
+                </div>
+              </div>
+              <div class="chem-body">
+                <p>几粒装在树脂小瓶瓶里的白色药片。</p>
+                <p>味道一言难尽，但咽下去后只需等待效果生效，哪怕你的肋骨已经断了两根，也能像没事人一样继续作战。</p>
+                <p>可在战斗中占用例如移动等常规动作进行使用。不消耗行动轮。</p>
+
+                <div class="chem-block chem-effect">
+                  <div class="chem-block-label">使用效果</div>
+                  <p>下一轮开始生效，行动只受以下伤势、负面效果的一定影响。</p>
+                  <p>在第三轮完全生效，并持续三轮行动。</p>
+                  <p>高效地强行阻断痛觉神经，使你免疫疼痛和痛苦带来的一切负面效果。包括但不限于：骨裂、骨折、内脏损伤、流血、烫伤或断肢导致的行动受限、动作变形与命中下降。</p>
+                </div>
+
+                <div class="chem-block chem-debuff">
+                  <div class="chem-block-label">负面效果 · 「痛觉麻痹」</div>
+                  <p>药效持续期间，由于痛觉神经被彻底阻断，你在受到攻击后无法第一时间完整认知自己的新增伤势。</p>
+                  <p>无法知晓服药后将遭受的伤害程度 和 骨折、内脏损伤等负面效果。因此你也无法直接针对未知的新增伤口进行包扎或非法术治疗。</p>
+                  <p>必须由旁人协助，或自己额外耗费半轮行动进行检查确认后，才能认清自己的伤势情况。</p>
+                </div>
+
+                <p class="chem-warn">⚠ 仅能屏蔽痛觉带来的负面效果，并不会真正治愈你的伤口或停止流血。</p>
+                <p class="chem-warn">⚠ 也许功能超前，你无法知晓自己将受到的伤害和减益。</p>
+              </div>
+              <div class="chem-price">💰 价格： 🪙 300 克朗</div>
+            </article>
+
+            <article class="chem-card" id="chem-bluesun" data-search-title="“蓝阳”功能饮料（叮铃咣当，大小消耗品 DLC）">
+              <div class="chem-head">
+                <h3 class="chem-title">“蓝阳”功能饮料</h3>
+                <div class="chem-tags">
+                  <span class="chem-tag">消耗品</span>
+                  <span class="chem-tag is-taint">异界寄染</span>
+                </div>
+              </div>
+              <div class="chem-body">
+                <p>一罐压印着巨大太阳标志的铁罐饮料，即使是维持和谐的武士带来的技术也会带有负面效果。</p>
+                <p>拉开拉环，一口闷下能瞬间榨干你身体里潜藏的体能储备。</p>
+                <p>可在战斗中占用例如移动等常规动作进行使用。不消耗行动轮。</p>
+
+                <div class="chem-block chem-effect">
+                  <div class="chem-block-label">使用效果</div>
+                  <p>饮用后快速恢复你的体力，驱散疲惫感。</p>
+                  <p>该轮行动内，你的移动获得小幅增强。</p>
+                  <p>在一场冒险中首次使用时，立即为你恢复 1 点行动力。</p>
+                </div>
+
+                <p class="chem-warn">⚠ 携带此消耗品将承受 1 件【异界寄染】负面效果。携带多份不进行叠加。</p>
+                <p class="chem-warn">⚠ 身上不再携带该消耗品时消除此消耗品承受的【异界寄染】负面效果。</p>
+              </div>
+              <div class="chem-price">💰 价格： 🪙 120 克朗</div>
+            </article>
+
+            <article class="chem-card" id="chem-coagulant" data-search-title="凝固粉（叮铃咣当，大小消耗品 DLC）">
+              <div class="chem-head">
+                <h3 class="chem-title">凝固粉</h3>
+                <div class="chem-tags">
+                  <span class="chem-tag">消耗品</span>
+                  <span class="chem-tag">可使用: 3次</span>
+                </div>
+              </div>
+              <div class="chem-body">
+                <p>装满一罐金属筒的灰白色特制粉末。</p>
+                <p>具备极其强悍的吸水性，接触血液后也能迅速发生反应，凝固伤口。</p>
+                <p>可在战斗中占用例如移动等常规动作进行使用。不消耗行动轮。</p>
+                <p>可对自己或贴身的目标使用。</p>
+
+                <div class="chem-block chem-effect">
+                  <div class="chem-block-label">使用效果</div>
+                  <p>洒向全身或创口，立刻生效。</p>
+                  <p>立即去除你身上的「湿润」状态，以及的「流血」效果。</p>
+                </div>
+              </div>
+              <div class="chem-price">💰 价格： 🪙 150 克朗</div>
+            </article>
+
+            <article class="chem-card" id="chem-antichop" data-search-title="防“斧”剂（叮铃咣当，大小消耗品 DLC）">
+              <div class="chem-head">
+                <h3 class="chem-title">防“斧”剂</h3>
+                <div class="chem-tags">
+                  <span class="chem-tag">消耗品</span>
+                  <span class="chem-tag">可使用: 2次</span>
+                  <span class="chem-tag is-taint">异界寄染</span>
+                </div>
+              </div>
+              <div class="chem-body">
+                <p>一罐摇晃起来会发出清脆钢珠撞击声的金属喷漆罐。</p>
+                <p>按下喷头，喷出的是带有刺鼻化学气味的涂层。喷涂后会在你的体表与护甲表面凝结出一层亮晶晶的金属反光层，看着像锡兵。</p>
+
+                <div class="chem-block chem-effect">
+                  <div class="chem-block-label">使用效果</div>
+                  <p>耗费半轮行动进行喷涂，效果持续至本场战斗结束。</p>
+                  <p>下轮行动生效，你的体表会浮现一层明显的「亮晶晶」视觉效果。</p>
+                  <p>为你抵挡一次来自利器造成的物理属性「一定伤害」或「可观伤害」，将其伤害直接降低至零。</p>
+                  <p>共计可使用 2 次。</p>
+                </div>
+
+                <p class="chem-warn">⚠ 仅对物理利器攻击生效。</p>
+                <p class="chem-warn">⚠ 体表亮晶晶的反光效果十分显眼，无法隐匿，且所以目标都能看出你身上涂了一层不对劲的防护。</p>
+                <p class="chem-warn">⚠ 携带此消耗品将承受 1 件【异界寄染】负面效果。携带多份不进行叠加。</p>
+                <p class="chem-warn">⚠ 身上不再携带该消耗品时，消除此消耗品承受的【异界寄染】负面效果。</p>
+              </div>
+              <div class="chem-price">💰 价格： 🪙 300 克朗</div>
+            </article>
+          </div>
+        </div>
+      </div>
+
     </section>
 
   </main>
@@ -11873,6 +12851,7 @@
 
     // 切换主板块
     function switchSector(sector, keepDrawerOpen = false) {
+      if (sector === 'music') return;
       document.querySelectorAll('.view-panel').forEach(el => el.classList.remove('active'));
       const targetPanel = document.getElementById('view-' + sector);
       if (targetPanel) targetPanel.classList.add('active');
@@ -12084,6 +13063,13 @@
 
     // 跳转到具体子卡（若目标或其父容器为折叠状态则自动展开）
     function jumpTo(sector, elementId) {
+      if (sector === 'music') {
+        const trackIndex = Number(String(elementId).replace(/^bgm-/, ''));
+        if (Number.isInteger(trackIndex) && typeof window.greyRealmPlayTrack === 'function') {
+          window.greyRealmPlayTrack(trackIndex);
+        }
+        return;
+      }
       if (sector === 'geo') {
         const target = document.getElementById(elementId);
         if (target && target.closest('#geo-page-old')) {
@@ -12687,7 +13673,26 @@
           { id: 'market-potions-lore', label: '3. 魔药商店' },
           { id: 'cigarette-low', label: '4. 启明港的香烟' },
           { id: 'food-plants', label: '5. 舌尖上的启明港' },
-          { id: 'workshop-backpacks', label: '6. 蒸奇工坊 <span class="dlc-badge">DLC</span>' }
+          { id: 'workshop-backpacks', label: '6. 蒸奇工坊 <span class="dlc-badge">DLC</span>' },
+          { id: 'chem-painkiller', label: '7. 叮铃咣当，大小消耗品 <span class="dlc-badge">DLC</span>' }
+        ]
+      },
+      // 注意：这一项无论如何都必须放在 WHEEL_DATA 的最后，不能前移。
+      {
+        key: 'music',
+        code: 'BGM-08',
+        tag: '唱片机',
+        name: '💿 神父换碟',
+        desc: '啊？音乐播放器在这里？',
+        subs: [
+          { id: 'bgm-0', label: '1. xqgba · Frozen Remains Pt 1', track: 0 },
+          { id: 'bgm-1', label: '2. xqgba · Moss Islands Pt 1', track: 1 },
+          { id: 'bgm-2', label: '3. 幽灵碑 · dusk a 05', track: 2 },
+          { id: 'bgm-3', label: '4. 幽灵碑 · dusk a 01', track: 3 },
+          { id: 'bgm-4', label: '5. 幽灵碑 · dusk a 02', track: 4 },
+          { id: 'bgm-5', label: '6. NCRVeteranRanger · Stargrid', track: 5 },
+          { id: 'bgm-6', label: '7. NCRVeteranRanger · Would You Even Know', track: 6 },
+          { id: 'bgm-7', label: '8. NCRVeteranRanger · Bonelight Sonata', track: 7 }
         ]
       }
     ];
@@ -12709,6 +13714,14 @@
       return diff;
     }
 
+    function activateWheelEntry(key) {
+      if (key === 'music') {
+        // 唱片机只存在于数轮，不切换正文面板。
+        return;
+      }
+      switchSector(key);
+    }
+
     function renderMainWheel() {
       const stage = document.getElementById('mainDrumStage');
       const counter = document.getElementById('mainWheelCounter');
@@ -12728,7 +13741,7 @@
           `;
           btn.addEventListener('click', () => {
             if (idx === mainWheelIndex) {
-              switchSector(item.key);
+              activateWheelEntry(item.key);
             } else {
               const step = circularOffset(idx, mainWheelIndex, total);
               rotateMainWheel(step);
@@ -12821,6 +13834,12 @@
         btn.className = 'subdrum-item';
         btn.innerHTML = `<span>${sub.label}</span><span class="subdrum-go">▸</span>`;
         btn.addEventListener('click', () => {
+          if (sectorObj.key === 'music') {
+            subWheelIndex = idx;
+            updateSubWheelPositions();
+            jumpTo(sectorObj.key, sub.id);
+            return;
+          }
           if (idx === subWheelIndex) {
             jumpTo(sectorObj.key, sub.id);
           } else {
@@ -12971,7 +13990,7 @@
       bindDrumGestures(
         mainFrame,
         (step) => rotateMainWheel(step),
-        () => switchSector(WHEEL_DATA[mainWheelIndex].key)
+        () => activateWheelEntry(WHEEL_DATA[mainWheelIndex].key)
       );
       bindDrumGestures(
         subFrame,
@@ -12986,7 +14005,7 @@
       document.getElementById('mainWheelPrev')?.addEventListener('click', () => rotateMainWheel(-1));
       document.getElementById('mainWheelNext')?.addEventListener('click', () => rotateMainWheel(1));
       document.getElementById('mainWheelOpen')?.addEventListener('click', () => {
-        switchSector(WHEEL_DATA[mainWheelIndex].key);
+        activateWheelEntry(WHEEL_DATA[mainWheelIndex].key);
       });
 
       document.getElementById('subWheelPrev')?.addEventListener('click', () => rotateSubWheel(-1));
@@ -15147,6 +16166,15 @@
         }
       }
 
+      function playTrackAt(index) {
+        if (!Number.isInteger(index) || index < 0 || index >= BGM_TRACKS.length) return;
+        playQueue = [index];
+        userPaused = false;
+        selectNextTrack();
+        startMusic(600);
+      }
+      window.greyRealmPlayTrack = playTrackAt;
+
       function pauseMusic() {
         syncBtn(false);
         fadeVolume(0, 380, () => {
@@ -15203,6 +16231,22 @@
       });
     }
 
+    // ================= 统一商品价格位置：单开一行移至卡片左下角 =================
+    function initUnifiedItemPrices() {
+      const pairs = [
+        ['.shop-item', '.shop-item-head .shop-price'],
+        ['.cigarette-item', '.cigarette-head .cigarette-price'],
+        ['.food-item', '.food-head .food-price']
+      ];
+      pairs.forEach(([cardSel, priceSel]) => {
+        document.querySelectorAll(cardSel).forEach(card => {
+          const price = card.querySelector(priceSel);
+          if (price) card.appendChild(price);
+        });
+      });
+    }
+
+    initUnifiedItemPrices();
     initHomeOcean();
     initOceanViewMode();
     initBgMusic();
