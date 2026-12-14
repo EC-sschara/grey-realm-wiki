@@ -10,8 +10,8 @@ android {
         applicationId 'com.ecsschara.greyrealmwiki'
         minSdk 24
         targetSdk 34
-        versionCode 3
-        versionName 'GR-08'
+        versionCode 4
+        versionName 'GR-09'
     }
 
     signingConfigs {

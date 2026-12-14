@@ -48,15 +48,15 @@ Android Studio 打开本目录
 - `minSdk 24`
 - `compileSdk 34`
 - `targetSdk 34`
-- `versionCode 3`
-- `versionName GR-08`
+- `versionCode 4`
+- `versionName GR-09`
 
 ## 发布
 
 Actions 构建成功后会：
 
 - 上传 debug APK artifact
-- 创建/更新 GitHub Release：`app-v3`
+- 创建/更新 GitHub Release：`app-v4`
 
 ## 签名
 
