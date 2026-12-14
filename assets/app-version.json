@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "GR-08",
-  "apkUrl": "https://github.com/EC-sschara/grey-realm-wiki/releases/tag/app-v3",
-  "notes": "离线版：内置完整站点与 128kbps 音频；原生更新检查；固定签名，可从后续版本直接覆盖安装。",
+  "versionCode": 4,
+  "versionName": "GR-09",
+  "apkUrl": "https://github.com/EC-sschara/grey-realm-wiki/releases/tag/app-v4",
+  "notes": "GR-09：离线版更新；内置完整站点与 128kbps 音频；原生更新检查；固定签名。",
   "updatedAt": "2026-12-14"
 }
