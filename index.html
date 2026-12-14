@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+  <script>
+    window.__GREY_OPEN_SECOND = new Date().getSeconds();
+    setTimeout(function () {
+      if (document.body && document.body.classList.contains('is-booting')) {
+        document.body.classList.remove('is-booting');
+      }
+    }, 18000);
+  </script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#14100c" />
@@ -8236,8 +8245,101 @@
     }
   </style>
 <meta name="grey-realm-content-rev" content="2">
+  <style>
+    body.is-booting { overflow: hidden; }
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 4000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 32%, rgba(74, 52, 27, 0.42), transparent 48%),
+        radial-gradient(circle at 50% 72%, rgba(35, 51, 62, 0.18), transparent 55%),
+        linear-gradient(180deg, #1a1511 0%, #11100e 55%, #080706 100%);
+      color: #e7d6b8;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .page-loader::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(194, 149, 69, 0.28);
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 180, 0.035);
+      pointer-events: none;
+    }
+    .page-loader-shell {
+      width: min(520px, 86vw);
+      text-align: center;
+    }
+    .page-loader-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.18em;
+      color: #8d7b61;
+      margin-bottom: 18px;
+    }
+    .page-loader-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #e6bc68;
+      text-shadow: 0 0 22px rgba(226, 170, 72, 0.2);
+    }
+    .page-loader-sub {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      color: #aa9678;
+    }
+    .page-loader-track {
+      position: relative;
+      height: 7px;
+      margin: 34px 0 14px;
+      border: 1px solid rgba(197, 150, 66, 0.4);
+      background: rgba(9, 8, 7, 0.82);
+      box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+    .page-loader-fill {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #6f5122 0%, #c29545 55%, #ffe3a1 100%);
+      box-shadow: 0 0 14px rgba(226, 170, 72, 0.45);
+      transition: width 0.18s ease;
+    }
+    .page-loader-status {
+      min-height: 1.4em;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      color: #bda887;
+    }
+    body:not(.is-booting) .page-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
 </head>
-<body class="home-active">
+<body class="home-active is-booting">
+  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="档案加载中">
+    <div class="page-loader-shell">
+      <div class="page-loader-kicker">BABBAGE ENGINE NO.2 // PORT-27</div>
+      <div class="page-loader-title">灰境 WIKI</div>
+      <div class="page-loader-sub">GREY REALM EXPEDITION // ARCHIVE</div>
+      <div class="page-loader-track"><span class="page-loader-fill" id="pageLoaderFill"></span></div>
+      <div class="page-loader-status" id="pageLoaderStatus">正在启动差分机…</div>
+    </div>
+  </div>
+
   <div class="home-ocean" id="homeOcean" aria-hidden="true">
     <canvas class="home-ocean-canvas" id="homeOceanCanvas" aria-hidden="true"></canvas>
     <div class="ocean-sea"><div class="ocean-swell"></div></div>
@@ -17008,7 +17110,7 @@
       let currentTrack = -1;
       let playQueue = [];
       // 打开网页时按当前时钟秒数选首曲：1~11 对应 1~11 首，之后按 11 取模循环。
-      const initialSeconds = new Date().getSeconds();
+      const initialSeconds = Number.isInteger(window.__GREY_OPEN_SECOND) ? window.__GREY_OPEN_SECOND : new Date().getSeconds();
       let initialTrackPending = true;
       let fadeRaf = 0;
       let userPaused = false;
@@ -17366,23 +17468,57 @@
       sync();
     }
 
-    initUnifiedItemPrices();
-    initPageSnowfall();
-    initHomeOcean();
-    initOceanViewMode();
-    initBgMusic();
-    initMeshedHeroGears();
-    initOtherworldSigils();
-    initResponsiveTables();
-    initMobileDrawerSwipe();
-    initDrumNavigation();
-    initCollapsibles();
-    refreshArchiveStats();
-    updateCalc();
-    updateScrollDecor();
-    syncOtherworldEffect();
-    initWikiLinks();
-    initTicketCutscene();
+    const bootTasks = [
+      ['整理市场标价', initUnifiedItemPrices],
+      ['校正响应式表格', initResponsiveTables],
+      ['整理可折叠条目', initCollapsibles],
+      ['整理抽屉手势', initMobileDrawerSwipe],
+      ['校验数轮导航', initDrumNavigation],
+      ['啮合主页齿轮', initMeshedHeroGears],
+      ['铺开主页飘雪', initPageSnowfall],
+      ['校准异界符印', initOtherworldSigils],
+      ['刷新档案统计', refreshArchiveStats],
+      ['准备角色计算器', updateCalc],
+      ['更新滚动装饰', updateScrollDecor],
+      ['同步异界迷雾', syncOtherworldEffect],
+      ['织入站内链接', initWikiLinks],
+      ['启动冰海渲染', initHomeOcean],
+      ['准备观海模式', initOceanViewMode],
+      ['装载唱片机', initBgMusic],
+      ['展开海关船票', initTicketCutscene]
+    ];
+    const loaderFill = document.getElementById('pageLoaderFill');
+    const loaderStatus = document.getElementById('pageLoaderStatus');
+    let bootIndex = 0;
+    function setLoaderProgress(percent, text) {
+      if (loaderFill) loaderFill.style.width = Math.max(0, Math.min(100, percent)) + '%';
+      if (loaderStatus && text) loaderStatus.textContent = text;
+    }
+    function finishArchiveBoot() {
+      setLoaderProgress(100, '档案已就绪');
+      setTimeout(() => {
+        document.body.classList.remove('is-booting');
+      }, 120);
+    }
+    function runNextBootTask() {
+      if (bootIndex >= bootTasks.length) {
+        finishArchiveBoot();
+        return;
+      }
+      const [label, task] = bootTasks[bootIndex];
+      setLoaderProgress(Math.max(4, Math.round((bootIndex / bootTasks.length) * 100)), label + '…');
+      setTimeout(() => {
+        try {
+          task();
+        } catch (err) {
+          console.error('[boot]', label, err);
+        }
+        bootIndex++;
+        runNextBootTask();
+      }, 24);
+    }
+    setLoaderProgress(4, '正在启动差分机…');
+    setTimeout(runNextBootTask, 60);
   </script>
 </body>
 </html>
