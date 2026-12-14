@@ -79,8 +79,8 @@ jobs:
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-v2
-          name: 灰境 WIKI 离线测试版 GR-08
+          tag_name: app-v3
+          name: 灰境 WIKI 离线版 GR-08
           body: |
             离线 WebView 版 APK。
             内置完整 WIKI 与 128kbps 音频，启动不依赖网络。

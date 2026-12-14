@@ -10,12 +10,25 @@ android {
         applicationId 'com.ecsschara.greyrealmwiki'
         minSdk 24
         targetSdk 34
-        versionCode 2
+        versionCode 3
         versionName 'GR-08'
     }
 
-    buildTypes {
+    signingConfigs {
         release {
+            storeFile file("../keystore/greyrealm-debug.keystore")
+            storePassword "greyrealm"
+            keyAlias "greyrealm"
+            keyPassword "greyrealm"
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.release
+        }
+        release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

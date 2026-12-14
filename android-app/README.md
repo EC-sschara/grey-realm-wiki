@@ -48,7 +48,7 @@ Android Studio 打开本目录
 - `minSdk 24`
 - `compileSdk 34`
 - `targetSdk 34`
-- `versionCode 2`
+- `versionCode 3`
 - `versionName GR-08`
 
 ## 发布
@@ -56,9 +56,22 @@ Android Studio 打开本目录
 Actions 构建成功后会：
 
 - 上传 debug APK artifact
-- 创建/更新 GitHub Release：`app-v2`
+- 创建/更新 GitHub Release：`app-v3`
 
-## 注意
+## 签名
 
-目前是 **debug 签名**。  
-不同机器或不同 Actions 构建的 debug 签名可能不同，不能保证覆盖安装。正式长期更新需要固定 release keystore。
+仓库内置固定测试签名：
+
+```text
+keystore/greyrealm-debug.keystore
+alias: greyrealm
+```
+
+同一签名可保证后续 APK 覆盖安装。  
+这不是商店发布密钥，密码是公开的；正式上架前应换成独立 release keystore，并放进 GitHub Secrets。
+
+## 更新约定
+
+- 每次发版递增 `versionCode`
+- 同步更新 `wiki-site/assets/app-version.json`
+- 同步修改 Actions 的 release tag
