@@ -1,66 +1,36 @@
 {
-    "contentVersion":  "GR-09",
+    "contentVersion":  "GR-09.1",
     "baseUrl":  "https://EC-sschara.github.io/grey-realm-wiki/",
     "files":  [
                   {
                       "path":  "index.html",
-                      "size":  899126,
-                      "sha256":  "2fe9495e5aa6d2b99b8b10210ddc4bfdcd4ae318b03e2d9bd85cf8babb3316f5"
+                      "size":  955650,
+                      "sha256":  "07894151c927e64015b14b0e52596014b4d436f3485c784e8805852678027ad0"
                   },
                   {
                       "path":  "assets/audio/dyyl-rain-love-dj.mp3",
-                      "size":  1801039,
-                      "sha256":  "2067edddcfee9c04a11e6081da0bcbe67041c123eae9bbabd5d6653205835e9c"
-                  },
-                  {
-                      "path":  "assets/audio/ghostbei-dusk-a-01.mp3",
-                      "size":  3435719,
-                      "sha256":  "d6bac5253621813355ce27bcb9c7b0925f2725c3d28d11ef18e520c8be0607e6"
-                  },
-                  {
-                      "path":  "assets/audio/ghostbei-dusk-a-02.mp3",
-                      "size":  2341502,
-                      "sha256":  "a09545818562b42417d468539afcc7b894c6776ec487493942023079be2b374b"
+                      "size":  2282734,
+                      "sha256":  "efc5741ab0c25578d63afbf4f435a1926c20c4b6e40e5321464f0f01c8cedcbe"
                   },
                   {
                       "path":  "assets/audio/ghostbei-dusk-a-05.mp3",
-                      "size":  3710318,
-                      "sha256":  "da0ceeac5a663459ed02a2b18cca0c7faa4d49cd0e9640c1a40fddf120f79588"
+                      "size":  4845659,
+                      "sha256":  "7aa840758204ef5ad4123bfad3464ae09abab7b0e958f049fda9dd03bb207565"
                   },
                   {
                       "path":  "assets/audio/mitchie-m-suki-yuki-honki-magic.mp3",
-                      "size":  1626752,
-                      "sha256":  "5dc0df70423831b3f699b59a38a00495d8dda28f4caa76b08005680d9ae5e7a1"
+                      "size":  8474934,
+                      "sha256":  "49fc39245f3fdb6fda6d32d5f77d4c22993ec6ec8987a4dcf6872694e9dd6524"
                   },
                   {
                       "path":  "assets/audio/moss-islands-pt1.mp3",
-                      "size":  2745344,
-                      "sha256":  "7735a525e556e58c9d88de7c35ed78e77bcc9d310ec262e6fb60181820cc8c51"
-                  },
-                  {
-                      "path":  "assets/audio/nanyukimura-rain-love-shifeng.mp3",
-                      "size":  1129673,
-                      "sha256":  "aadc402fd56cc79f16d49148b9dbd92d808f7adfbfcc5685736b94cfbf653839"
+                      "size":  7308497,
+                      "sha256":  "7aa0f785ff4eb078f84fc5306a7a77fbf69eefc07662308b33a3b3a2e184864f"
                   },
                   {
                       "path":  "assets/audio/ncrveteranranger-bonelight-sonata.mp3",
-                      "size":  1139677,
-                      "sha256":  "9a60c6e7421c3f3e1d4abcf68112d2b0059faa8bbce7697188229caa33992266"
-                  },
-                  {
-                      "path":  "assets/audio/ncrveteranranger-stargrid.mp3",
-                      "size":  2452081,
-                      "sha256":  "b623ae0452c1488cb10ac49babbb74a11e57977b892ec8b69cf1f2e7c6746eb4"
-                  },
-                  {
-                      "path":  "assets/audio/ncrveteranranger-would-you-even-know.mp3",
-                      "size":  1462618,
-                      "sha256":  "963682359b3b13b01fb14b7af679624b926d186f32addf814b1d4c41597078a4"
-                  },
-                  {
-                      "path":  "assets/audio/xqgba-frozen-remains-pt1.mp3",
-                      "size":  4277105,
-                      "sha256":  "d30137dec39c2682de42f14c9be3930fa7fa68ea482f5e870e08392be16e6104"
+                      "size":  4108638,
+                      "sha256":  "591f2aba28930f30fc1caead8a22937570cc9f1224dc58f09298a895b8fe39e7"
                   },
                   {
                       "path":  "assets/characters/peirpont.jpg",
