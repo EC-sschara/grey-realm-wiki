@@ -17186,6 +17186,7 @@
         audio.appendChild(source);
         audio.load();
         btn.title = `播放 / 暂停背景音乐：${track.title}`;
+        window.greyRealmCurrentMood = track.mood;
         if (typeof window.setOceanMood === 'function') {
           window.setOceanMood(track.mood);
         }
@@ -17280,6 +17281,16 @@
         playPending = false;
         unlocked = true;
         syncBtn(true);
+        // 当前曲目开始后，后台预载下一首，减少自然切歌时的等待。
+        const nextTrack = BGM_TRACKS[(currentTrack + 1) % BGM_TRACKS.length];
+        if (nextTrack) {
+          try {
+            if (!preloadAudio) preloadAudio = new Audio();
+            preloadAudio.preload = 'auto';
+            preloadAudio.src = resolveTrackSrc(nextTrack);
+            preloadAudio.load();
+          } catch (e) {}
+        }
       });
       audio.addEventListener('pause', () => {
         playPending = false;
@@ -17482,9 +17493,15 @@
       ['更新滚动装饰', updateScrollDecor],
       ['同步异界迷雾', syncOtherworldEffect],
       ['织入站内链接', initWikiLinks],
-      ['启动冰海渲染', initHomeOcean],
-      ['准备观海模式', initOceanViewMode],
       ['装载唱片机', initBgMusic],
+      ['启动冰海渲染', initHomeOcean],
+      ['校准唱片机时辰', () => {
+        const mood = window.greyRealmCurrentMood;
+        if (mood && typeof window.setOceanMood === 'function') {
+          window.setOceanMood(mood);
+        }
+      }],
+      ['准备观海模式', initOceanViewMode],
       ['展开海关船票', initTicketCutscene]
     ];
     const loaderFill = document.getElementById('pageLoaderFill');
