@@ -15829,14 +15829,13 @@
           }
 
           // 晴空三维光照合成（太阳主光 + 冰天漫反射环境光 + 冰面反弹冷光 + 环境光遮蔽 AO + 镜面高光）
-          vec3 ambient = mix(vec3(0.34, 0.50, 0.70), vec3(0.76, 0.89, 0.99), skyUp) * ao * 0.72;
-          vec3 bounceCol = vec3(0.48, 0.74, 0.94) * iceBounce * 0.18 * ao;
-          // 圣诞树站在雪原阴影里：压低太阳直射，保留冷色环境光与暖灯
-          vec3 sunLight = vec3(1.00, 0.97, 0.90) * (diff * 0.94 + backLight * ao) * 0.28;
-          float spec = pow(max(dot(nrm, H), 0.0), specPow) * specStrength * 0.30;
-          vec3 shaded = baseCol * (ambient * 0.42 + bounceCol + sunLight) + vec3(1.00, 0.98, 0.92) * spec + emissive;
+          vec3 ambient = mix(vec3(0.34, 0.50, 0.70), vec3(0.76, 0.89, 0.99), skyUp) * ao;
+          vec3 bounceCol = vec3(0.48, 0.74, 0.94) * iceBounce * 0.26 * ao;
+          vec3 sunLight = vec3(1.00, 0.97, 0.90) * (diff * 0.94 + backLight * ao);
+          float spec = pow(max(dot(nrm, H), 0.0), specPow) * specStrength;
+          vec3 shaded = baseCol * (ambient * 0.58 + bounceCol + sunLight) + vec3(1.00, 0.98, 0.92) * spec + emissive;
           // 冰原边缘菲涅尔冷光轮廓 + 局部暖光溢散，增强 3D 体积感
-          shaded += vec3(0.78, 0.91, 1.00) * fresnel * 0.10 + vec3(1.00, 0.86, 0.46) * clamp(glowAcc * 0.45, 0.0, 0.28);
+          shaded += vec3(0.78, 0.91, 1.00) * fresnel * 0.18 + vec3(1.00, 0.86, 0.46) * clamp(glowAcc * 0.45, 0.0, 0.28);
 
           return vec4(shaded, 1.0);
         }
@@ -15970,7 +15969,7 @@
               seaCol = mix(seaCol, vec3(0.95, 0.99, 1.00), clamp(crackLine * 0.72 * iceVis, 0.0, 0.85));
 
               // 3D 圣诞树与礼物盒在冰面上的真实阳光斜长投影 + 冰面树影彩灯倒影
-              vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4) + 2.6, 0.15, 18.2);
+              vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4) + 1.6, 0.15, 17.2);
               vec2 relXZ = hitPos.xz - treeWorldPos.xz;
               // 太阳来自右前方 (0.36, 0.34, 1.0)，影子投向左后方 (-0.36, -1.0)
               vec2 sunProjDir = normalize(vec2(-sunDirDay.x, -sunDirDay.z));
@@ -16088,19 +16087,15 @@
           // ---------- 3D 场景中的立体圣诞树、树顶 3D 五角星、环绕装饰与树下 3D 礼物盒 ----------
           // 锚定在 3D 世界坐标的冰面之上（由已经旋转过 uYaw 的 3D 相机射线 rd 直接光线步进求交，真实透视与深度遮挡）
           float treeVis = mSnow * (1.0 - ow);
-          float treeCover = 0.0;
-          vec3 treeFinal = vec3(0.0);
           if (treeVis > 0.005 && rd.z > 0.05) {
-            vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4) + 2.6, 0.15, 18.2);
+            vec3 treeWorldPos = vec3(min(aspect * 3.1, 4.4) + 1.6, 0.15, 17.2);
             float treeHitDist = 220.0;
             vec4 tree3D = traceAndShadeTree3D(ro, rd, treeWorldPos, sunDir, seaDist, t, treeHitDist);
             if (tree3D.a > 0.001) {
               // 融入场景真实 3D 距离大气透视雾化
               float treeAerial = 1.0 - exp(-pow(max(treeHitDist * 0.012, 0.0001), 1.35));
-              vec3 treeInScene = mix(tree3D.rgb, vec3(0.89, 0.96, 1.00), clamp(treeAerial * 0.18, 0.0, 0.22));
-              treeFinal = treeInScene;
-              treeCover = tree3D.a * treeVis;
-              col = mix(col, treeInScene, treeCover);
+              vec3 treeInScene = mix(tree3D.rgb, vec3(0.89, 0.96, 1.00), clamp(treeAerial * 0.35, 0.0, 0.45));
+              col = mix(col, treeInScene, tree3D.a * treeVis);
             }
             // 树顶 3D 五角星在三维空间方向上的柔和金色星芒（基于相机射线与五角星 3D 坐标的夹角）
             vec3 starWorldPos = treeWorldPos + vec3(0.0, 5.98, 0.0);
@@ -16234,9 +16229,6 @@
             float snowFlakeMask = clamp(sFar * 0.45 + sMid * 0.75 + sNear * 0.95, 0.0, 1.0);
             col = mix(col, vec3(0.99, 0.995, 1.00), snowFlakeMask * 0.88 * snowFallVis);
           }
-
-          // 让圣诞树保持阴影里的深色剪影，不被远景雪雾与日光洗白
-          col = mix(col, treeFinal * 0.78, treeCover * 0.55);
 
           // 电影级柔和暗角
           vec2 vigUv = uv * 2.0 - 1.0;
