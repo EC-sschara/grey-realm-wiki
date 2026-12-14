@@ -8198,6 +8198,21 @@
       color: #070605;
     }
   </style>
+<style>
+    /* 手机 WebView：去掉点击蓝层、双击缩放延迟与触屏焦点框 */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, [onclick], .deck-plate, .drum-item, .subdrum-item, .top-btn {
+      touch-action: manipulation;
+    }
+    button:focus:not(:focus-visible),
+    a:focus:not(:focus-visible),
+    [onclick]:focus:not(:focus-visible),
+    .deck-plate:focus:not(:focus-visible) {
+      outline: none;
+    }
+  </style>
 </head>
 <body class="home-active">
   <div class="home-ocean" id="homeOcean" aria-hidden="true">
@@ -8333,7 +8348,7 @@
     </div>
   </header>
 
-  <audio id="bgMusicAudio" preload="metadata" playsinline></audio>
+  <audio id="bgMusicAudio" preload="auto" playsinline></audio>
 
   <!-- 遮罩 -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -13850,6 +13865,11 @@
         btn.type = 'button';
         btn.className = 'subdrum-item';
         btn.innerHTML = `<span>${sub.label}</span><span class="subdrum-go">▸</span>`;
+        btn.addEventListener('pointerdown', () => {
+          if (sectorObj.key === 'music' && typeof window.greyRealmPrepareTrack === 'function') {
+            window.greyRealmPrepareTrack(sub.track);
+          }
+        }, { passive: true });
         btn.addEventListener('click', () => {
           if (sectorObj.key === 'music') {
             subWheelIndex = idx;
@@ -16084,6 +16104,8 @@
       let fadeRaf = 0;
       let userPaused = false;
       let unlocked = false;
+      let playPending = false;
+      let preloadAudio = null;
 
       audio.volume = 0;
 
@@ -16113,10 +16135,12 @@
       }
 
       function syncBtn(playing) {
-        btn.classList.toggle('is-playing', playing);
-        btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        const loading = playing === 'loading';
+        btn.classList.toggle('is-loading', loading);
+        btn.classList.toggle('is-playing', playing === true);
+        btn.setAttribute('aria-pressed', playing === true ? 'true' : 'false');
         if (textEl) {
-          textEl.textContent = playing ? '乐声中' : (userPaused ? '已静音' : '背景音乐');
+          textEl.textContent = loading ? '载入中…' : (playing === true ? '乐声中' : (userPaused ? '已静音' : '背景音乐'));
         }
       }
 
@@ -16168,17 +16192,22 @@
         if (currentTrack < 0) selectNextTrack();
         // 直接给到目标音量，避免 requestAnimationFrame 被系统/WebView 暂停时音量卡在 0。
         audio.volume = TARGET_VOL;
+        playPending = true;
+        syncBtn('loading');
         const p = audio.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
             unlocked = true;
+            playPending = false;
             syncBtn(true);
             audio.volume = TARGET_VOL;
           }).catch(() => {
+            playPending = false;
             syncBtn(false);
           });
         } else {
           unlocked = true;
+          playPending = false;
           syncBtn(true);
         }
       }
@@ -16191,6 +16220,15 @@
         startMusic(600);
       }
       window.greyRealmPlayTrack = playTrackAt;
+      window.greyRealmPrepareTrack = function(index) {
+        if (!Number.isInteger(index) || index < 0 || index >= BGM_TRACKS.length) return;
+        try {
+          if (!preloadAudio) preloadAudio = new Audio();
+          preloadAudio.preload = 'auto';
+          preloadAudio.src = BGM_TRACKS[index].src;
+          preloadAudio.load();
+        } catch (e) {}
+      };
 
       function pauseMusic() {
         syncBtn(false);
@@ -16205,6 +16243,7 @@
 
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (playPending) return;
         if (audio.paused) {
           userPaused = false;
           startMusic(700);
@@ -16220,8 +16259,8 @@
       startMusic(1400);
 
       function unlockOnGesture(e) {
-        if (unlocked || userPaused || !audio.paused) return;
-        if (e.target && e.target.closest && e.target.closest('#bgmToggleBtn')) return;
+        if (unlocked || userPaused || playPending || !audio.paused) return;
+        if (e.target && e.target.closest && e.target.closest('#bgmToggleBtn, #subDrumFrame, .subdrum-item')) return;
         startMusic(1200);
       }
       window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
@@ -16230,8 +16269,16 @@
       window.addEventListener('click', unlockOnGesture, { passive: true });
       window.addEventListener('keydown', unlockOnGesture, { passive: true });
 
-      audio.addEventListener('play', () => syncBtn(true));
+      audio.addEventListener('play', () => {
+        if (!playPending) syncBtn(true);
+      });
+      audio.addEventListener('playing', () => {
+        playPending = false;
+        unlocked = true;
+        syncBtn(true);
+      });
       audio.addEventListener('pause', () => {
+        playPending = false;
         if (!fadeRaf) syncBtn(false);
       });
       audio.addEventListener('ended', () => {
@@ -16241,6 +16288,7 @@
         startMusic(700);
       });
       audio.addEventListener('error', () => {
+        playPending = false;
         if (userPaused) return;
         audio.volume = 0;
         selectNextTrack();
