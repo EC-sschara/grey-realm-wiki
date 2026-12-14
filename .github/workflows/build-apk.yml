@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -57,3 +57,15 @@ jobs:
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v2
+          name: 灰境 WIKI 离线测试版 GR-08
+          body: |
+            离线 WebView 版 APK。
+            内置完整 WIKI 与 128kbps 音频，启动不依赖网络。
+            应用内包含独立的原生更新检查。
+          files: android-app/app/build/outputs/apk/debug/app-debug.apk
+          prerelease: true

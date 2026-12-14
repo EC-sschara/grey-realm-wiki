@@ -1,41 +1,34 @@
 package com.ecsschara.greyrealmwiki;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
-import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
 public class MainActivity extends Activity {
 
-    private static final String REMOTE_URL = "https://EC-sschara.github.io/grey-realm-wiki/";
-    private static final String FALLBACK_URL = "file:///android_asset/index.html";
-    private static final long FALLBACK_DELAY_MS = 15000L;
+    private static final String LOCAL_URL = "file:///android_asset/index.html";
+    private static final String UPDATE_MANIFEST_URL =
+            "https://EC-sschara.github.io/grey-realm-wiki/assets/app-version.json";
 
     private WebView webView;
-    private boolean fallbackLoaded = false;
-    private boolean pageFinished = false;
-
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable fallbackRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (!pageFinished) {
-                showFallback();
-            }
-        }
-    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,7 +64,6 @@ public class MainActivity extends Activity {
 
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
-
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -91,40 +83,73 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
-
-            @Override
-            public void onPageFinished(WebView view, String url) {
-                pageFinished = true;
-                handler.removeCallbacks(fallbackRunnable);
-            }
-
-            @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame()) {
-                    showFallback();
-                }
-            }
-
-            @Override
-            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
-                if (request.isForMainFrame() && response.getStatusCode() >= 400) {
-                    showFallback();
-                }
-            }
         });
 
-        handler.postDelayed(fallbackRunnable, FALLBACK_DELAY_MS);
-        webView.loadUrl(REMOTE_URL);
+        webView.loadUrl(LOCAL_URL);
+        checkForUpdates();
     }
 
-    private void showFallback() {
-        if (fallbackLoaded || webView == null) {
-            return;
+    private void checkForUpdates() {
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(UPDATE_MANIFEST_URL);
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setConnectTimeout(5000);
+                connection.setReadTimeout(5000);
+                connection.setRequestProperty("User-Agent", "GreyRealmWikiApp");
+                connection.setRequestProperty("Cache-Control", "no-cache");
+
+                if (connection.getResponseCode() != 200) {
+                    return;
+                }
+
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        body.append(line);
+                    }
+                }
+
+                JSONObject json = new JSONObject(body.toString());
+                int latestCode = json.optInt("versionCode", 0);
+                if (latestCode <= BuildConfig.VERSION_CODE) {
+                    return;
+                }
+
+                String versionName = json.optString("versionName", "新版本");
+                String notes = json.optString("notes", "");
+                String apkUrl = json.optString("apkUrl", "");
+
+                runOnUiThread(() -> showUpdateDialog(versionName, notes, apkUrl));
+            } catch (Exception ignored) {
+                // Offline or GitHub Pages unavailable: keep the local app running.
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+        }).start();
+    }
+
+    private void showUpdateDialog(String versionName, String notes, String apkUrl) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle("发现新版本 · " + versionName)
+                .setMessage(notes)
+                .setNegativeButton("稍后", null);
+
+        if (!apkUrl.isEmpty()) {
+            builder.setPositiveButton("打开下载页", (dialog, which) -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)));
+                } catch (Exception ignored) {
+                }
+            });
         }
-        fallbackLoaded = true;
-        pageFinished = true;
-        handler.removeCallbacks(fallbackRunnable);
-        webView.loadUrl(FALLBACK_URL);
+
+        builder.show();
     }
 
     @Override
@@ -154,7 +179,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        handler.removeCallbacks(fallbackRunnable);
         if (webView != null) {
             webView.loadUrl("about:blank");
             webView.destroy();
