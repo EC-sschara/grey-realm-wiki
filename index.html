@@ -8181,6 +8181,23 @@
       z-index: 6;
     }
   </style>
+<style>
+    /* 科技水平里的整段黑色方块化 */
+    .censor-run {
+      color: #070605;
+      font-family: var(--font-mono);
+      letter-spacing: 0.04em;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      -webkit-text-stroke: 0.5px rgba(255, 255, 255, 0.12);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .censor-run::selection {
+      background: #070605;
+      color: #070605;
+    }
+  </style>
 </head>
 <body class="home-active">
   <div class="home-ocean" id="homeOcean" aria-hidden="true">
@@ -8589,8 +8606,8 @@
                   <p>奇械的顶点，在蒸汽动力上的造诣已接近魔法领域。流水线工厂、螺旋桨铁甲舰、与乘马骑士等高的蒸汽甲胄已经出现，许多精密钟表与发条义体也都来自于欧齐亚诺的工坊。</p>
                 </div>
                 <div class="mini-plate">
-                  <h4><span class="redacted" title="已涂黑" aria-label="已涂黑">圣堂</span></h4>
-                  <p>遥远苦寒之地的物资匮乏。但借助古代文明留下的遗迹，<span class="redacted" title="已涂黑" aria-label="已涂黑">圣堂</span>拥有了世上最完善的奥术体系并将之与奇械技术结合。奥术锅炉、魔导大炮还有现今被广泛使用的魔弹枪械，大部分均出自<span class="redacted" title="已涂黑" aria-label="已涂黑">圣堂</span>工匠之手。</p>
+                  <h4 aria-label="已涂黑"><span class="censor-run" aria-hidden="true">██</span></h4>
+                  <p aria-label="已涂黑"><span class="censor-run" aria-hidden="true">████████████████████████████████████████████████████████████████████████████████████████</span></p>
                 </div>
                 <div class="mini-plate">
                   <h4>远东</h4>
