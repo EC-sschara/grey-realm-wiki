@@ -47,6 +47,7 @@ jobs:
           mkdir -p android-app/app/src/main/assets
           cp index.html android-app/app/src/main/assets/index.html
           cp -R assets android-app/app/src/main/assets/assets
+          cp assets/content-manifest.json android-app/app/src/main/assets/content-base.json
 
       - name: Gradle version
         run: gradle --version
@@ -79,7 +80,7 @@ jobs:
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-v4
+          tag_name: app-v5
           name: 灰境 WIKI 离线版 GR-09
           body: |
             离线 WebView 版 APK。

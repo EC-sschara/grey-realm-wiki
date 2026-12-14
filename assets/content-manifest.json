@@ -1,0 +1,56 @@
+{
+  "contentVersion": "GR-09",
+  "baseUrl": "https://EC-sschara.github.io/grey-realm-wiki/",
+  "files": [
+    {
+      "path": "index.html",
+      "size": 836876,
+      "sha256": "5987a7dee14d6bde531bd3c8303d4c43a8463876b8882f2254d7889ad8fd1930"
+    },
+    {
+      "path": "assets/audio/ghostbei-dusk-a-01.mp3",
+      "size": 6861104,
+      "sha256": "2c77abd44660e6478edc8ac6eebb1644adba5c70ced931a7b456fccd14082423"
+    },
+    {
+      "path": "assets/audio/ghostbei-dusk-a-02.mp3",
+      "size": 4672669,
+      "sha256": "596b759e065f10efe0d166edc9abd27ec105fb4f77e78c8cba92d8a9d10a18ec"
+    },
+    {
+      "path": "assets/audio/ghostbei-dusk-a-05.mp3",
+      "size": 7410302,
+      "sha256": "74c7e538b88ebff5e5c43f21c8cde42702529437a7ffa069415eb00fa3750d95"
+    },
+    {
+      "path": "assets/audio/moss-islands-pt1.mp3",
+      "size": 5478379,
+      "sha256": "c0d6235a202e0eb5085cdf9d599c87e323b57152e10c3c34678ca5699d7a3297"
+    },
+    {
+      "path": "assets/audio/ncrveteranranger-bonelight-sonata.mp3",
+      "size": 2269003,
+      "sha256": "21088438e951587d73c82a57bcfdc25a3914027b37d859c359eba73ecc0726a0"
+    },
+    {
+      "path": "assets/audio/ncrveteranranger-stargrid.mp3",
+      "size": 4893799,
+      "sha256": "be4b9ccc381098d855720928e9945346052503faea8204c6e9e5376a6e1016bc"
+    },
+    {
+      "path": "assets/audio/ncrveteranranger-would-you-even-know.mp3",
+      "size": 2914817,
+      "sha256": "7abb5ac16a4e6d4128ecb735634fab32a908b120aee40266cf8afc4799842ccb"
+    },
+    {
+      "path": "assets/audio/xqgba-frozen-remains-pt1.mp3",
+      "size": 8541752,
+      "sha256": "954eab21d919e6689dca47559877a235ac30723ff74c7021f0d933e99c353c19"
+    },
+    {
+      "path": "assets/characters/peirpont.jpg",
+      "size": 164179,
+      "sha256": "eeb43bdb044ef5f18f3710f0ec7cd8379f27433570c0815b7040025177d68b46"
+    }
+  ]
+}
