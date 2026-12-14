@@ -84,7 +84,7 @@ Android Studio 打开本目录
 - `minSdk 24`
 - `compileSdk 34`
 - `targetSdk 34`
-- `versionCode 5`
+- `versionCode 6`
 - `versionName GR-09`
 
 ## 内容清单生成

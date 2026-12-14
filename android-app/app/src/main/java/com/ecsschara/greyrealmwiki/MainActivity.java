@@ -22,6 +22,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -83,7 +84,7 @@ public class MainActivity extends Activity {
                 if (!VIRTUAL_HOST.equalsIgnoreCase(uri.getHost())) {
                     return null;
                 }
-                return serveLocal(uri.getPath());
+                return serveLocal(uri.getPath(), request.getRequestHeaders());
             }
 
             @Override
@@ -112,7 +113,7 @@ public class MainActivity extends Activity {
         checkForContentUpdate();
     }
 
-    private WebResourceResponse serveLocal(String rawPath) {
+    private WebResourceResponse serveLocal(String rawPath, Map<String, String> requestHeaders) {
         String path = rawPath == null ? "/index.html" : rawPath;
         if (path.isEmpty() || "/".equals(path)) {
             path = "/index.html";
@@ -125,12 +126,15 @@ public class MainActivity extends Activity {
         }
 
         InputStream stream = null;
+        long total = -1;
         try {
             File updated = new File(contentUpdater.getSiteDir(), path);
             if (updated.isFile()) {
+                total = updated.length();
                 stream = new FileInputStream(updated);
             } else {
                 stream = getAssets().open("assets/" + path);
+                total = stream.available();
             }
         } catch (IOException e) {
             return notFound();
@@ -139,7 +143,118 @@ public class MainActivity extends Activity {
         Map<String, String> headers = new HashMap<>();
         headers.put("Cache-Control", "no-store");
         headers.put("Pragma", "no-cache");
+        headers.put("Accept-Ranges", "bytes");
+        if (total > 0) {
+            headers.put("Content-Length", String.valueOf(total));
+        }
+
+        String rangeHeader = null;
+        if (requestHeaders != null) {
+            rangeHeader = requestHeaders.get("range");
+            if (rangeHeader == null) rangeHeader = requestHeaders.get("Range");
+        }
+
+        if (rangeHeader != null && total > 0) {
+            long[] range = parseRange(rangeHeader, total);
+            if (range == null) {
+                headers.put("Content-Range", "bytes */" + total);
+                return new WebResourceResponse(
+                        "text/plain", "utf-8", 416, "Range Not Satisfiable", headers,
+                        new ByteArrayInputStream("Range not satisfiable".getBytes(StandardCharsets.UTF_8)));
+            }
+            try {
+                skipFully(stream, range[0]);
+            } catch (IOException e) {
+                try { stream.close(); } catch (IOException ignored) {}
+                return notFound();
+            }
+            long length = range[1] - range[0] + 1;
+            headers.put("Content-Length", String.valueOf(length));
+            headers.put("Content-Range", "bytes " + range[0] + "-" + range[1] + "/" + total);
+            return new WebResourceResponse(
+                    mimeFor(path), "utf-8", 206, "Partial Content", headers,
+                    new LimitedInputStream(stream, length));
+        }
+
         return new WebResourceResponse(mimeFor(path), "utf-8", 200, "OK", headers, stream);
+    }
+
+    private long[] parseRange(String header, long total) {
+        if (header == null || !header.startsWith("bytes=")) return null;
+        String spec = header.substring(6).split(",")[0].trim();
+        int dash = spec.indexOf('-');
+        if (dash < 0) return null;
+        try {
+            String first = spec.substring(0, dash).trim();
+            String second = spec.substring(dash + 1).trim();
+            long start;
+            long end;
+            if (first.isEmpty()) {
+                long suffix = Long.parseLong(second);
+                if (suffix <= 0) return null;
+                start = Math.max(0, total - suffix);
+                end = total - 1;
+            } else {
+                start = Long.parseLong(first);
+                end = second.isEmpty() ? total - 1 : Long.parseLong(second);
+            }
+            if (start < 0 || end < start || start >= total) return null;
+            end = Math.min(end, total - 1);
+            return new long[]{start, end};
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private void skipFully(InputStream input, long count) throws IOException {
+        long remaining = count;
+        while (remaining > 0) {
+            long skipped = input.skip(remaining);
+            if (skipped <= 0) {
+                if (input.read() == -1) break;
+                skipped = 1;
+            }
+            remaining -= skipped;
+        }
+    }
+
+    private static class LimitedInputStream extends FilterInputStream {
+        private long remaining;
+
+        LimitedInputStream(InputStream in, long limit) {
+            super(in);
+            this.remaining = limit;
+        }
+
+        @Override
+        public int read() throws IOException {
+            if (remaining <= 0) return -1;
+            int value = super.read();
+            if (value != -1) remaining--;
+            return value;
+        }
+
+        @Override
+        public int read(byte[] buffer, int offset, int length) throws IOException {
+            if (remaining <= 0) return -1;
+            int allowed = (int) Math.min(length, remaining);
+            int read = super.read(buffer, offset, allowed);
+            if (read > 0) remaining -= read;
+            return read;
+        }
+
+        @Override
+        public int available() throws IOException {
+            return (int) Math.min(super.available(), remaining);
+        }
+
+        @Override
+        public long skip(long count) throws IOException {
+            long allowed = Math.min(count, remaining);
+            long skipped = super.skip(allowed);
+            remaining -= skipped;
+            return skipped;
+        }
     }
 
     private WebResourceResponse notFound() {
