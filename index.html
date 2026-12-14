@@ -6890,10 +6890,32 @@
     body.ocean-view-mode .otherworld-sigils,
     body.ocean-view-mode .world-desaturate-veil,
     body.ocean-view-mode .mist-atmosphere,
-    body.ocean-view-mode .ticket-cutscene {
+    body.ocean-view-mode .ticket-cutscene,
+    body.ocean-view-mode .page-snowfall-overlay {
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
+    }
+
+    /* 主页冬雪奇境：播放《好き! 雪! 本気マジック》时主页板块上飘落的雪花覆盖层 */
+    .page-snowfall-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+    body.snow-mood-active:not(.otherworld-active):not(.ocean-view-mode) .page-snowfall-overlay {
+      opacity: 1;
+      visibility: visible;
+    }
+    .page-snowfall-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
     }
 
     /* 异界激活状态下，「看看海洋...？」与「回去」按钮染上幽邃紫光泽 */
@@ -8222,6 +8244,9 @@
     <div class="ocean-fog fog-high"></div>
     <div class="ocean-fog fog-mid"></div>
     <div class="ocean-fog fog-low"></div>
+  </div>
+  <div class="page-snowfall-overlay" id="pageSnowfallOverlay" aria-hidden="true">
+    <canvas class="page-snowfall-canvas" id="pageSnowfallCanvas" aria-hidden="true"></canvas>
   </div>
   <div class="mist-atmosphere" aria-hidden="true"></div>
   <div class="world-desaturate-veil" aria-hidden="true"></div>
@@ -14858,19 +14883,25 @@
       let fogPuffs = null;
       let otherworldMix = document.body.classList.contains('otherworld-active') ? 1 : 0;
       let skyEyeMix = (document.body.classList.contains('otherworld-active') && document.body.classList.contains('ocean-view-mode')) ? 1 : 0;
-      // BGM 联动海洋时辰权重：[day(xqgba), dusk(幽灵碑), night(NCRVeteranRanger)]
+      // BGM 联动海洋时辰权重：[day(xqgba), dusk(幽灵碑), night(NCRVeteranRanger), rain(DYYL./楠幸村1017), snow(Mitchie M · 好き! 雪! 本気マジック)]
       const MOOD_TARGETS = {
-        day: [1, 0, 0],
-        dusk: [0, 1, 0],
-        night: [0, 0, 1]
+        day: [1, 0, 0, 0, 0],
+        dusk: [0, 1, 0, 0, 0],
+        night: [0, 0, 1, 0, 0],
+        rain: [0, 0, 0, 1, 0],
+        snow: [0, 0, 0, 0, 1]
       };
       let currentMoodName = 'day';
-      let moodMix = [1, 0, 0];
-      let moodTarget = [1, 0, 0];
+      let moodMix = [1, 0, 0, 0, 0];
+      let moodTarget = [1, 0, 0, 0, 0];
       window.setOceanMood = function (mood) {
         const key = MOOD_TARGETS[mood] ? mood : 'day';
         currentMoodName = key;
         moodTarget = MOOD_TARGETS[key].slice();
+        document.body.classList.toggle('snow-mood-active', key === 'snow');
+        if (typeof window.syncPageSnowfall === 'function') {
+          window.syncPageSnowfall(key === 'snow');
+        }
         if (reduceMotion.matches && running === false && isActive()) {
           moodMix = moodTarget.slice();
           renderFrame(pausedElapsed || 12.0, otherworldMix, skyEyeMix, yaw, moodMix);
@@ -14921,7 +14952,8 @@
         uniform float uOtherworld;
         uniform float uEye;
         uniform float uYaw;
-        uniform vec3 uMood; // x: day(xqgba), y: dusk(幽灵碑), z: night(NCRVeteranRanger)
+        uniform vec4 uMood; // x: day(xqgba), y: dusk(幽灵碑), z: night(NCRVeteranRanger), w: rain(DYYL./楠幸村1017)
+        uniform float uSnow; // 1.0: snow(Mitchie M · 好き! 雪! 本気マジック — 晴空冰封海面 + 圣诞树 + 礼物 + 落雪)
 
         const float PI = 3.14159265;
         const mat2 OCT_ROT = mat2(0.80, -0.60, 0.60, 0.80);
@@ -15208,26 +15240,34 @@
           return skyCol;
         }
 
-        // 三种主页时辰（晴昼/黄昏/静夜）+ 异界浅紫迷雾天穹色（withClouds=false 用于海面反射与地平线，节省算力）
-        vec3 evalSky(vec3 rd, vec3 sunDir, float t, float ow, float eyeAmt, vec3 mood, bool withClouds) {
+        // 五种主页时辰（晴昼/黄昏/静夜/阴雨三阳/冬日晴空冰封）+ 异界浅紫迷雾天穹色（withClouds=false 用于海面反射与地平线，节省算力）
+        vec3 evalSky(vec3 rd, vec3 sunDir, vec3 sunDirRed, vec3 sunDirBlue, vec3 sunDirPurple, float t, float ow, float eyeAmt, vec4 mood, float mSnow, bool withClouds) {
           float h = clamp(rd.y, 0.0, 1.0);
           float mDay = mood.x;
           float mDusk = mood.y;
           float mNight = mood.z;
+          float mRain = mood.w;
+          float daySunny = mDay + mSnow;
 
-          // 1) 主页天穹底色（白昼澄澈蔚蓝 / 黄昏琥珀绯红 / 深夜墨蓝星穹）
+          // 1) 主页天穹底色（白昼澄澈蔚蓝 / 冬日晴空凛冽冰蓝 / 黄昏琥珀绯红 / 深夜墨蓝星穹 / 阴雨铅灰紫霭）
           vec3 zenithNormal =
             vec3(0.24, 0.56, 0.86) * mDay +
+            vec3(0.18, 0.54, 0.90) * mSnow +
             vec3(0.20, 0.14, 0.30) * mDusk +
-            vec3(0.024, 0.042, 0.105) * mNight;
+            vec3(0.024, 0.042, 0.105) * mNight +
+            vec3(0.11, 0.11, 0.19) * mRain;
           vec3 midSkyNormal =
             vec3(0.49, 0.76, 0.94) * mDay +
+            vec3(0.48, 0.79, 0.97) * mSnow +
             vec3(0.76, 0.38, 0.31) * mDusk +
-            vec3(0.052, 0.088, 0.175) * mNight;
+            vec3(0.052, 0.088, 0.175) * mNight +
+            vec3(0.22, 0.21, 0.33) * mRain;
           vec3 horizonNormal =
             vec3(0.84, 0.93, 0.98) * mDay +
+            vec3(0.89, 0.96, 1.00) * mSnow +
             vec3(0.98, 0.64, 0.36) * mDusk +
-            vec3(0.115, 0.175, 0.285) * mNight;
+            vec3(0.115, 0.175, 0.285) * mNight +
+            vec3(0.36, 0.33, 0.46) * mRain;
 
           vec3 zenith = mix(zenithNormal, vec3(0.52, 0.40, 0.68), ow);
           vec3 midSky = mix(midSkyNormal, vec3(0.71, 0.60, 0.86), ow);
@@ -15238,26 +15278,67 @@
 
           // 2) 天体与大气散射（异界无太阳/星月，随 ow 平滑隐去）
           float normalVis = 1.0 - ow;
+          float singleSunVis = (daySunny + mDusk + mNight) * normalVis;
           float sunAmt = max(dot(rd, sunDir), 0.0001);
 
-          // 晴昼灿烂日光 / 黄昏炽烈晚霞落日 / 静夜清冷银月
-          vec3 sunHaloCol =
-            vec3(1.00, 0.96, 0.84) * mDay +
-            vec3(1.00, 0.52, 0.22) * mDusk +
-            vec3(0.62, 0.76, 0.96) * mNight;
-          vec3 sunCoreCol =
-            vec3(1.00, 0.99, 0.93) * mDay +
-            vec3(1.00, 0.88, 0.62) * mDusk +
-            vec3(0.92, 0.96, 1.00) * mNight;
-          float haloStr = (0.44 * mDay + 0.62 * mDusk + 0.24 * mNight) * normalVis;
-          float coreStr = (0.78 * mDay + 0.92 * mDusk + 0.68 * mNight) * normalVis;
-          float corePow = 90.0 * mDay + 140.0 * mDusk + 460.0 * mNight;
-          col += sunHaloCol * pow(sunAmt, 7.0) * haloStr;
-          col += sunCoreCol * pow(sunAmt, corePow) * coreStr;
+          // 晴昼与冬晴灿烂日光 / 黄昏炽烈晚霞落日 / 静夜清冷银月
+          if (singleSunVis > 0.001) {
+            vec3 sunHaloCol =
+              vec3(1.00, 0.96, 0.84) * daySunny +
+              vec3(1.00, 0.52, 0.22) * mDusk +
+              vec3(0.62, 0.76, 0.96) * mNight;
+            vec3 sunCoreCol =
+              vec3(1.00, 0.99, 0.93) * daySunny +
+              vec3(1.00, 0.88, 0.62) * mDusk +
+              vec3(0.92, 0.96, 1.00) * mNight;
+            float haloStr = (0.44 * mDay + 0.52 * mSnow + 0.62 * mDusk + 0.24 * mNight) * normalVis;
+            float coreStr = (0.78 * mDay + 0.92 * mSnow + 0.92 * mDusk + 0.68 * mNight) * normalVis;
+            float corePow = (90.0 * daySunny + 140.0 * mDusk + 460.0 * mNight) / max(daySunny + mDusk + mNight, 0.001);
+            col += sunHaloCol * pow(sunAmt, 7.0) * haloStr;
+            col += sunCoreCol * pow(sunAmt, corePow) * coreStr;
+          }
           // 落日贴近海平线的横展晚霞金带
           if (mDusk > 0.01 && normalVis > 0.01) {
             float sunsetBand = exp(-pow(h / 0.16, 2.0)) * (0.45 + 0.55 * pow(sunAmt, 3.0));
             col += vec3(0.98, 0.44, 0.18) * sunsetBand * 0.32 * mDusk * normalVis;
+          }
+
+          // 阴雨三阳：天空中一红一蓝两颗太阳，两颗太阳中间是一颗紫光太阳（同款日晕 pow(7) + 炽亮日核 pow(135/115) 风格）
+          float rainSunVis = mRain * normalVis;
+          float rainSunScatter = 0.0;
+          if (rainSunVis > 0.001) {
+            float amtRed = max(dot(rd, sunDirRed), 0.0001);
+            float amtBlue = max(dot(rd, sunDirBlue), 0.0001);
+            float amtPurple = max(dot(rd, sunDirPurple), 0.0001);
+
+            // 左：绯红太阳
+            vec3 redHaloCol = vec3(1.00, 0.24, 0.34);
+            vec3 redCoreCol = vec3(1.00, 0.78, 0.82);
+            col += redHaloCol * pow(amtRed, 7.5) * 0.52 * rainSunVis;
+            col += redCoreCol * pow(amtRed, 145.0) * 0.92 * rainSunVis;
+
+            // 中：紫光太阳（位于红日与蓝日正中间，紫辉更盛）
+            vec3 purpleHaloCol = vec3(0.76, 0.28, 1.00);
+            vec3 purpleMidCol = vec3(0.90, 0.54, 1.00);
+            vec3 purpleCoreCol = vec3(0.97, 0.86, 1.00);
+            col += purpleHaloCol * pow(amtPurple, 6.5) * 0.64 * rainSunVis;
+            col += purpleMidCol * pow(amtPurple, 24.0) * 0.42 * rainSunVis;
+            col += purpleCoreCol * pow(amtPurple, 120.0) * 1.05 * rainSunVis;
+
+            // 右：湛蓝太阳
+            vec3 blueHaloCol = vec3(0.20, 0.56, 1.00);
+            vec3 blueCoreCol = vec3(0.80, 0.93, 1.00);
+            col += blueHaloCol * pow(amtBlue, 7.5) * 0.52 * rainSunVis;
+            col += blueCoreCol * pow(amtBlue, 145.0) * 0.92 * rainSunVis;
+
+            // 三阳交汇处的阴雨天际紫霞散射带
+            float triBand = exp(-pow((h - 0.16) / 0.18, 2.0)) * (
+              pow(amtRed, 4.0) * 0.32 +
+              pow(amtPurple, 3.5) * 0.52 +
+              pow(amtBlue, 4.0) * 0.32
+            );
+            col += vec3(0.64, 0.34, 0.88) * triBand * 0.28 * rainSunVis;
+            rainSunScatter = max(max(pow(amtRed, 4.0), pow(amtBlue, 4.0)), pow(amtPurple, 3.5));
           }
 
           // 静夜繁星点缀（仅高空天空可见）
@@ -15278,29 +15359,298 @@
           // 异界观海模式下的天空之眼（置于高空流云之前/之间，让云雾部分漫过眼球）
           col = blendSkyEye(col, rd, t, eyeAmt);
 
-          // 高空流云纹理（平滑过渡至地平线）
+          // 高空流云纹理（平滑过渡至地平线；阴雨时云层更厚重且被红/紫/蓝三阳透射染亮；冬日大晴天云朵轻盈洁白）
           if (withClouds && rd.y > 0.005) {
             vec2 cloudUv = rd.xz / (rd.y + 0.18) * 0.62;
             float c1 = flowingFog(cloudUv * 1.15, t * 0.28, vec2(0.24, 0.04));
             float c2 = fbm(cloudUv * 2.5 + vec2(t * 0.09, -t * 0.02));
-            float cloudMask = smoothstep(0.30, 0.78, c1 * 0.70 + c2 * 0.30);
+            float cloudLowThresh = mix(0.30, 0.20, mRain) + 0.08 * mSnow;
+            float cloudHighThresh = mix(0.78, 0.68, mRain) + 0.04 * mSnow;
+            float cloudMask = smoothstep(cloudLowThresh, cloudHighThresh, c1 * 0.70 + c2 * 0.30);
             float cloudFade = smoothstep(0.005, 0.14, rd.y) * smoothstep(0.92, 0.22, rd.y);
             vec3 cloudDarkNormal =
               vec3(0.60, 0.74, 0.86) * mDay +
+              vec3(0.72, 0.85, 0.95) * mSnow +
               vec3(0.32, 0.18, 0.27) * mDusk +
-              vec3(0.045, 0.068, 0.13) * mNight;
+              vec3(0.045, 0.068, 0.13) * mNight +
+              vec3(0.13, 0.13, 0.22) * mRain;
             vec3 cloudLitNormal =
-              vec3(1.00, 0.99, 0.96) * mDay +
+              vec3(1.00, 0.99, 0.96) * daySunny +
               vec3(1.00, 0.66, 0.36) * mDusk +
-              vec3(0.34, 0.44, 0.62) * mNight;
+              vec3(0.34, 0.44, 0.62) * mNight +
+              vec3(0.66, 0.48, 0.86) * mRain;
             vec3 cloudDark = mix(cloudDarkNormal, vec3(0.42, 0.31, 0.58), ow);
             vec3 cloudLit = mix(cloudLitNormal, vec3(0.92, 0.82, 1.00), ow);
-            vec3 cloudCol = mix(cloudDark, cloudLit, smoothstep(0.26, 0.76, c2 + pow(sunAmt, 4.0) * 0.50 * normalVis + eyeAmt * 0.22));
-            float cloudStrength = mix(0.52 * mDay + 0.64 * mDusk + 0.46 * mNight, 0.46, max(ow * 0.3, eyeAmt));
+            float sunCloudLit = pow(sunAmt, 4.0) * 0.50 * singleSunVis + rainSunScatter * 0.58 * rainSunVis;
+            vec3 cloudCol = mix(cloudDark, cloudLit, smoothstep(0.26, 0.76, c2 + sunCloudLit + eyeAmt * 0.22));
+            float cloudStrength = mix(0.52 * mDay + 0.36 * mSnow + 0.64 * mDusk + 0.46 * mNight + 0.72 * mRain, 0.46, max(ow * 0.3, eyeAmt));
             col = mix(col, cloudCol, cloudMask * cloudFade * cloudStrength);
           }
 
           return col;
+        }
+
+        // 阴雨海面雨幕计算（每列独立随机下落速度 + 每次落入海面的落点高度随机截断，杜绝齐刷刷落底）
+        float rainStreakLayer(vec2 uv, float aspect, float yaw, float t, float scaleX, float scaleY, float speed, float slant, float seed, float horizonY) {
+          vec2 p = vec2((uv.x - 0.5) * aspect + yaw * 0.82, uv.y);
+          p.x += (1.0 - p.y) * slant;
+          float gx = p.x * scaleX + seed * 7.13;
+          float colId = floor(gx);
+          float fx = fract(gx);
+          // 每一列拥有独立随机速度，错开下落节奏
+          float colHash = hash21(vec2(colId, seed * 19.3));
+          float colSpeed = speed * (0.76 + 0.48 * colHash);
+          float gy = p.y * scaleY + t * colSpeed + colHash * 13.7;
+          float rowId = floor(gy);
+          float fy = fract(gy);
+          vec2 id = vec2(colId, rowId);
+          float rnd = hash21(id + vec2(seed * 13.7, seed * 29.3));
+          if (rnd < 0.67) return 0.0;
+          // 每一滴雨在海面区域（0.03 ~ horizonY-0.02）拥有独立的随机落水终点高度，落到此高度即入水消失
+          float hitSeaY = 0.03 + hash21(id + vec2(31.7, 53.9)) * (horizonY - 0.05);
+          if (uv.y < hitSeaY) return 0.0;
+          float xOff = 0.16 + 0.68 * hash21(id + vec2(4.7, 9.2));
+          float dx = abs(fx - xOff);
+          float width = 0.030 + 0.022 * (1.0 - uv.y);
+          float lineX = smoothstep(width, 0.0, dx);
+          float lenVar = 0.24 + 0.28 * fract(rnd * 17.3);
+          float dropY = smoothstep(0.03, 0.16, fy) * smoothstep(0.32 + lenVar, 0.16, fy);
+          // 接近各自随机海面落点时的入水微亮水花感与自然消隐
+          float splashBoost = 1.0 + exp(-pow((uv.y - hitSeaY) / 0.014, 2.0)) * 0.65;
+          return lineX * dropY * (0.45 + 0.55 * fract(rnd * 9.7)) * splashBoost;
+        }
+
+        // 海面随机雨滴落点水花与扩散涟漪（每一轮周期在网格内重新随机位置，且多尺度叠加打破网格规律感）
+        float rainSeaSplashLayer(vec2 seaP, float t, float scale, float speed, float seed) {
+          vec2 uv = seaP * scale + vec2(seed * 5.7, seed * 9.3);
+          vec2 cell = floor(uv);
+          vec2 f = fract(uv) - 0.5;
+          float cellRnd = hash21(cell + seed * 11.1);
+          float totalTime = t * speed * (0.78 + 0.44 * cellRnd) + cellRnd * 23.7;
+          float cycle = floor(totalTime);
+          float phase = fract(totalTime);
+          // 每个周期（cycle）重新生成随机开关与随机落点偏移，让每次雨滴落点位置完全随机变化
+          float dropActive = step(0.42, hash21(cell + vec2(cycle * 3.17, cycle * 7.43 + seed)));
+          vec2 randOffset = (vec2(
+            hash21(cell + vec2(cycle * 1.73 + 5.1, seed * 3.7)),
+            hash21(cell + vec2(seed * 6.3, cycle * 2.39 + 8.9))
+          ) - 0.5) * 0.58;
+          float d = length(f - randOffset);
+          float radius = phase * 0.42;
+          float ring = exp(-pow((d - radius) / 0.036, 2.0)) * (1.0 - phase);
+          // 雨滴刚击中海面瞬间（phase < 0.16）的中心白亮水花点
+          float impact = smoothstep(0.075, 0.0, d) * smoothstep(0.16, 0.0, phase) * 1.45;
+          return (ring + impact) * dropActive;
+        }
+
+        // 冰面飘落雪花层（柔焦圆润雪粒 + 随风轻摇慢舞）
+        float snowFlakeLayer(vec2 uv, float aspect, float yaw, float t, float gridScale, float fallSpeed, float swayAmp, float seed) {
+          vec2 p = vec2((uv.x - 0.5) * aspect + yaw * 0.78, uv.y);
+          p.y += t * fallSpeed;
+          p.x += sin(p.y * 2.4 + t * 0.85 + seed * 4.1) * swayAmp;
+          vec2 st = p * gridScale + vec2(seed * 11.7, seed * 23.3);
+          vec2 id = floor(st);
+          vec2 f = fract(st) - 0.5;
+          float rnd = hash21(id + vec2(seed * 5.3, seed * 17.9));
+          if (rnd < 0.42) return 0.0;
+          vec2 jitter = (vec2(hash21(id + 3.1), hash21(id + 8.7)) - 0.5) * 0.52;
+          jitter.x += sin(t * (1.2 + rnd * 1.6) + rnd * 31.4) * 0.11;
+          float d = length(f - jitter);
+          float r = 0.075 + 0.085 * fract(rnd * 7.3);
+          float core = smoothstep(r, r * 0.15, d);
+          float halo = smoothstep(r * 2.1, r * 0.3, d) * 0.35;
+          return (core + halo) * (0.55 + 0.45 * fract(rnd * 13.1));
+        }
+
+        // 五角星 SDF（用于圣诞树树顶伯利恒金星）
+        float sdFiveStar(vec2 p, float r, float rf) {
+          const vec2 k1 = vec2(0.809016994375, -0.587785252292);
+          const vec2 k2 = vec2(-k1.x, k1.y);
+          p.x = abs(p.x);
+          p -= 2.0 * max(dot(k1, p), 0.0) * k1;
+          p -= 2.0 * max(dot(k2, p), 0.0) * k2;
+          p.x = abs(p.x);
+          p.y -= r;
+          vec2 ba = rf * vec2(-k1.y, k1.x) - vec2(0.0, 1.0);
+          float h = clamp(dot(p, ba) / dot(ba, ba), 0.0, r);
+          return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y);
+        }
+
+        // 冰面旁的圣诞树、树顶五角星、彩球彩灯与树下礼物盒（立于右侧冰面之上，随视角环视自然移动）
+        vec4 evalIceChristmasTree(vec2 q, float t) {
+          if (q.x < -0.52 || q.x > 0.52 || q.y < -0.10 || q.y > 0.72) return vec4(0.0);
+
+          vec3 col = vec3(0.0);
+          float alpha = 0.0;
+
+          // 1) 冰面上的柔和环境投影与积雪雪堆底座
+          vec2 shadowP = (q - vec2(0.02, -0.015)) / vec2(0.28, 0.042);
+          float baseShadow = exp(-dot(shadowP, shadowP) * 1.45) * 0.48;
+          col = mix(col, vec3(0.32, 0.50, 0.68), baseShadow);
+          alpha = max(alpha, baseShadow);
+
+          vec2 moundP = (q - vec2(0.0, 0.004)) / vec2(0.24, 0.030);
+          float snowMound = smoothstep(1.0, 0.45, length(moundP));
+          if (snowMound > 0.001) {
+            vec3 moundCol = mix(vec3(0.76, 0.88, 0.97), vec3(0.97, 0.99, 1.00), clamp((q.y + 0.02) * 28.0 + q.x * 1.6, 0.0, 1.0));
+            col = mix(col, moundCol, snowMound);
+            alpha = max(alpha, snowMound);
+          }
+
+          // 2) 树干（深暖胡桃木色 + 右侧日光受光面）
+          vec2 trunkP = abs(q - vec2(0.0, 0.052)) - vec2(0.024, 0.048);
+          float trunkD = max(trunkP.x, trunkP.y);
+          float trunkMask = smoothstep(0.004, -0.002, trunkD);
+          if (trunkMask > 0.001) {
+            vec3 trunkCol = mix(vec3(0.28, 0.16, 0.09), vec3(0.50, 0.31, 0.17), smoothstep(-0.02, 0.022, q.x));
+            col = mix(col, trunkCol, trunkMask);
+            alpha = max(alpha, trunkMask);
+          }
+
+          // 3) 四层苍翠松冠 + 枝头积雪边 + 金色流苏彩带
+          float foliageMaskTotal = 0.0;
+          for (int i = 0; i < 4; i++) {
+            float fi = float(i);
+            float yBot = 0.072 + fi * 0.094;
+            float yTop = yBot + 0.156 - fi * 0.011;
+            float baseW = 0.195 - fi * 0.036;
+            float hFrac = clamp((q.y - yBot) / max(yTop - yBot, 0.001), 0.0, 1.0);
+            float halfW = mix(baseW, 0.008, pow(hFrac, 0.90));
+            // 下摆自然松针波浪弧度
+            float scallop = sin(q.x * 58.0 + fi * 2.1) * 0.007 * (1.0 - hFrac);
+            float edgeNoise = (vnoise(q * 72.0 + fi * 7.3) - 0.5) * 0.011;
+            float inY = smoothstep(yBot + scallop - 0.005, yBot + scallop + 0.004, q.y) * smoothstep(yTop + 0.005, yTop - 0.004, q.y);
+            float inX = smoothstep(halfW + edgeNoise + 0.005, halfW + edgeNoise - 0.004, abs(q.x));
+            float tierMask = inX * inY;
+            if (tierMask > 0.001) {
+              // 右上方晴日受光，左侧冷蓝背阴，针叶纹理
+              float needle = fbm(q * 48.0 + vec2(fi * 3.1, fi * 5.7));
+              float sunLit = smoothstep(-halfW * 0.7, halfW * 0.85, q.x) * 0.65 + hFrac * 0.35;
+              vec3 pineDark = vec3(0.06, 0.24, 0.17);
+              vec3 pineBright = vec3(0.18, 0.52, 0.30);
+              vec3 tierCol = mix(pineDark, pineBright, clamp(sunLit + (needle - 0.5) * 0.35, 0.0, 1.0));
+              // 下层投影
+              tierCol *= mix(0.76, 1.05, hFrac);
+
+              // 枝头与下缘积雪覆霜
+              float snowCap = smoothstep(0.24, 0.02, hFrac) * smoothstep(0.18, 0.68, needle + (1.0 - hFrac) * 0.35);
+              float snowRim = smoothstep(halfW - 0.024, halfW, abs(q.x)) * smoothstep(0.15, 0.85, hFrac) * 0.75;
+              float snowAmt = clamp(max(snowCap, snowRim), 0.0, 0.92);
+              vec3 snowCol = mix(vec3(0.80, 0.91, 0.99), vec3(0.98, 0.99, 1.00), clamp(sunLit + 0.25, 0.0, 1.0));
+              tierCol = mix(tierCol, snowCol, snowAmt);
+
+              // 环绕树冠的暖金彩带（Garland）
+              float garlandY = yBot + 0.048 + 0.018 * cos((q.x / max(halfW, 0.02)) * 2.6 + fi * 1.2);
+              float garlandD = abs(q.y - garlandY);
+              float garlandMask = smoothstep(0.0075, 0.002, garlandD) * smoothstep(halfW, halfW - 0.015, abs(q.x));
+              float tinselSpark = 0.75 + 0.25 * sin(q.x * 160.0 + t * 3.0 + fi);
+              tierCol = mix(tierCol, vec3(1.00, 0.84, 0.36) * tinselSpark, garlandMask * 0.88);
+
+              col = mix(col, tierCol, tierMask);
+              alpha = max(alpha, tierMask);
+              foliageMaskTotal = max(foliageMaskTotal, tierMask);
+            }
+          }
+
+          // 4) 树上的装饰彩球与呼吸闪烁彩灯（红、金、冰蓝、初音青绿、暖白）
+          if (q.y > 0.08 && q.y < 0.52 && abs(q.x) < 0.20) {
+            for (int k = 0; k < 11; k++) {
+              float fk = float(k);
+              float row = floor(fk / 3.0);
+              float oy = 0.105 + fk * 0.034;
+              float maxW = mix(0.145, 0.028, (oy - 0.09) / 0.41);
+              float ox = sin(fk * 2.39996 + 0.7) * maxW * 0.82;
+              vec2 op = q - vec2(ox, oy);
+              float od = length(op);
+              float orad = 0.0135 - row * 0.001;
+              float ballMask = smoothstep(orad + 0.002, orad - 0.002, od);
+              // 彩球高光与色彩
+              vec3 bCol = (k == 0 || k == 4 || k == 8) ? vec3(0.96, 0.18, 0.26) :
+                          (k == 1 || k == 5 || k == 9) ? vec3(1.00, 0.78, 0.20) :
+                          (k == 2 || k == 6 || k == 10) ? vec3(0.18, 0.86, 0.84) :
+                                                          vec3(0.36, 0.68, 1.00);
+              float spec = smoothstep(orad * 0.55, 0.0, length(op - vec2(orad * 0.32, orad * 0.32)));
+              vec3 ballFinal = bCol * (0.65 + 0.45 * clamp((op.x + op.y) / orad, -0.5, 1.0)) + vec3(1.0) * spec * 0.75;
+              col = mix(col, ballFinal, ballMask);
+              alpha = max(alpha, ballMask);
+
+              // 柔和暖光彩灯辉光
+              float twinkle = 0.65 + 0.35 * sin(t * 2.6 + fk * 1.9);
+              float glow = exp(-pow(od / (orad * 2.4), 2.0)) * 0.34 * twinkle;
+              col += mix(bCol, vec3(1.0, 0.95, 0.80), 0.45) * glow;
+            }
+          }
+
+          // 5) 树顶闪耀五角星（正五角星 + 金色芒晖）
+          vec2 starP = q - vec2(0.0, 0.525);
+          float starDist = sdFiveStar(starP, 0.044, 0.44);
+          float starMask = smoothstep(0.003, -0.002, starDist);
+          float starHalo = exp(-dot(starP, starP) / (0.068 * 0.068));
+          float starRays = exp(-abs(starP.x) * 42.0) * exp(-abs(starP.y) * 12.0) + exp(-abs(starP.y) * 42.0) * exp(-abs(starP.x) * 12.0);
+          if (starMask > 0.001) {
+            float bevel = clamp(1.0 - starDist * -35.0, 0.2, 1.0);
+            vec3 starCol = mix(vec3(1.00, 0.78, 0.22), vec3(1.00, 0.98, 0.86), bevel);
+            col = mix(col, starCol, starMask);
+            alpha = max(alpha, starMask);
+          }
+          if (starHalo > 0.002) {
+            float pulse = 0.88 + 0.12 * sin(t * 3.2);
+            col += vec3(1.00, 0.88, 0.44) * (starHalo * 0.55 + starRays * 0.28) * pulse;
+            alpha = max(alpha, clamp(starHalo * 0.55, 0.0, 1.0));
+          }
+
+          // 6) 树下礼物盒（4 个带十字丝带与蝴蝶结的圣诞礼盒）
+          for (int g = 0; g < 4; g++) {
+            vec2 gCenter = (g == 0) ? vec2(-0.125, 0.024) :
+                           (g == 1) ? vec2(-0.048, 0.016) :
+                           (g == 2) ? vec2( 0.068, 0.022) :
+                                      vec2( 0.142, 0.015);
+            vec2 gHalf   = (g == 0) ? vec2(0.034, 0.028) :
+                           (g == 1) ? vec2(0.028, 0.022) :
+                           (g == 2) ? vec2(0.036, 0.030) :
+                                      vec2(0.027, 0.021);
+            vec3 boxBase = (g == 0) ? vec3(0.86, 0.16, 0.22) :
+                           (g == 1) ? vec3(0.16, 0.62, 0.74) :
+                           (g == 2) ? vec3(0.20, 0.52, 0.30) :
+                                      vec3(0.58, 0.28, 0.76);
+            vec3 ribCol  = (g == 0 || g == 2) ? vec3(1.00, 0.84, 0.32) :
+                           (g == 1)           ? vec3(0.98, 0.96, 0.92) :
+                                                vec3(1.00, 0.76, 0.84);
+
+            vec2 gp = q - gCenter;
+            vec2 bd = abs(gp) - gHalf;
+            float boxD = max(bd.x, bd.y);
+            float boxMask = smoothstep(0.003, -0.002, boxD);
+            if (boxMask > 0.001) {
+              // 侧面明暗立体感 + 盒盖微阴影
+              float sideLit = smoothstep(-gHalf.x * 0.4, gHalf.x * 0.5, gp.x);
+              vec3 gCol = boxBase * mix(0.72, 1.12, sideLit);
+              // 盒盖边沿与积雪薄顶
+              float lidLine = smoothstep(0.004, 0.0, abs(gp.y - gHalf.y * 0.52));
+              gCol *= (1.0 - lidLine * 0.22);
+              // 十字包装丝带
+              float ribV = smoothstep(gHalf.x * 0.22, gHalf.x * 0.14, abs(gp.x));
+              float ribH = smoothstep(gHalf.y * 0.22, gHalf.y * 0.14, abs(gp.y));
+              float ribMask = max(ribV, ribH);
+              gCol = mix(gCol, ribCol, ribMask);
+              // 盒顶薄雪高光
+              float topSnow = smoothstep(gHalf.y * 0.72, gHalf.y * 0.96, gp.y);
+              gCol = mix(gCol, vec3(0.96, 0.99, 1.00), topSnow * 0.45);
+              col = mix(col, gCol, boxMask);
+              alpha = max(alpha, boxMask);
+            }
+            // 礼盒顶部蝴蝶结
+            vec2 bowP = gp - vec2(0.0, gHalf.y + 0.005);
+            float bowL = length((bowP - vec2(-0.009, 0.002)) * vec2(1.0, 1.6)) - 0.0085;
+            float bowR = length((bowP - vec2( 0.009, 0.002)) * vec2(1.0, 1.6)) - 0.0085;
+            float bowMask = smoothstep(0.0025, -0.0015, min(bowL, bowR));
+            if (bowMask > 0.001) {
+              col = mix(col, ribCol, bowMask);
+              alpha = max(alpha, bowMask);
+            }
+          }
+
+          return vec4(col, clamp(alpha, 0.0, 1.0));
         }
 
         void main() {
@@ -15309,46 +15659,64 @@
           float t = uTime;
           float ow = clamp(uOtherworld, 0.0, 1.0);
           float eyeAmt = clamp(uEye, 0.0, 1.0) * ow;
-          vec3 mood = uMood / max(uMood.x + uMood.y + uMood.z, 0.001);
+          float rawSnow = max(uSnow, 0.0);
+          float totalMood = max(uMood.x + uMood.y + uMood.z + uMood.w + rawSnow, 0.001);
+          vec4 mood = uMood / totalMood;
+          float mSnow = rawSnow / totalMood;
           float mDay = mood.x;
           float mDusk = mood.y;
           float mNight = mood.z;
+          float mRain = mood.w;
+          float daySunny = mDay + mSnow;
 
           // 地平线位于屏幕上方约 61%（距离顶部约 39%）
           float horizonY = 0.61;
           vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - horizonY);
 
-          // 轻微相机呼吸感（如同站在港堤/甲板远眺）+ 左右环视偏航旋转
-          float camBob = sin(t * 0.45) * 0.07;
-          vec3 ro = vec3(0.0, 3.65 + camBob, t * 0.38);
+          // 轻微相机呼吸感（冰封海面时呼吸平稳清澈）+ 左右环视偏航旋转
+          float camBob = sin(t * 0.45) * 0.07 * (1.0 - 0.65 * mSnow);
+          vec3 ro = vec3(0.0, 3.65 + camBob, t * 0.38 * (1.0 - mSnow));
           vec3 rd = normalize(vec3(p.x, p.y - 0.035, 1.48));
           float cy = cos(uYaw);
           float sy = sin(uYaw);
           rd.xz = mat2(cy, sy, -sy, cy) * rd.xz;
 
-          // 天体方向随 BGM 时辰自然变化：晴昼高阳 / 黄昏低落日 / 静夜清月
+          // 天体方向随 BGM 时辰自然变化：晴昼/冬晴高阳 / 黄昏低落日 / 静夜清月 / 阴雨红·紫·蓝三阳并列
           vec3 sunDirDay = normalize(vec3(0.36, 0.34, 1.0));
           vec3 sunDirDusk = normalize(vec3(0.20, 0.095, 1.0));
           vec3 sunDirNight = normalize(vec3(-0.28, 0.29, 1.0));
-          vec3 sunDir = normalize(sunDirDay * mDay + sunDirDusk * mDusk + sunDirNight * mNight);
+          vec3 sunDirRed = normalize(vec3(-0.34, 0.22, 1.0));
+          vec3 sunDirPurple = normalize(vec3(0.0, 0.24, 1.0));
+          vec3 sunDirBlue = normalize(vec3(0.34, 0.22, 1.0));
+          vec3 sunDir = normalize(
+            sunDirDay * daySunny +
+            sunDirDusk * mDusk +
+            sunDirNight * mNight +
+            sunDirPurple * mRain
+          );
 
           vec3 col;
+          float seaDist = 220.0;
           if (rd.y >= 0.0) {
-            col = evalSky(rd, sunDir, t, ow, eyeAmt, mood, true);
+            col = evalSky(rd, sunDir, sunDirRed, sunDirBlue, sunDirPurple, t, ow, eyeAmt, mood, mSnow, true);
           } else {
-            vec3 horizonSkyCol = evalSky(normalize(vec3(rd.x, 0.0, rd.z)), sunDir, t, ow, eyeAmt * 0.4, mood, false);
-            float dist = traceSea(ro, rd, t);
+            vec3 horizonSkyCol = evalSky(normalize(vec3(rd.x, 0.0, rd.z)), sunDir, sunDirRed, sunDirBlue, sunDirPurple, t, ow, eyeAmt * 0.4, mood, mSnow, false);
+            // 冰封模式下海面凝固为平坦冰原（与动态海面平滑插值）
+            float waveDist = traceSea(ro, rd, t);
+            float flatIceDist = min(220.0, -ro.y / min(rd.y, -0.0006));
+            float dist = mix(waveDist, flatIceDist, mSnow);
+            seaDist = dist;
             vec3 hitPos = ro + rd * dist;
             vec2 seaP = hitPos.xz * 0.48;
-            float seaT = t * 0.88;
+            float seaT = t * 0.88 * (1.0 - mSnow);
 
             // 按距离自适应采样步长与高频衰减，消除远景摩尔纹
             float distFade = exp(-dist * 0.017);
             float eps = max(0.032, dist * 0.0038);
 
-            float hC = seaHeightDetailed(seaP, seaT, distFade);
-            float hX = seaHeightDetailed(seaP + vec2(eps, 0.0), seaT, distFade);
-            float hZ = seaHeightDetailed(seaP + vec2(0.0, eps), seaT, distFade);
+            float hC = seaHeightDetailed(seaP, seaT, distFade) * (1.0 - 0.86 * mSnow);
+            float hX = seaHeightDetailed(seaP + vec2(eps, 0.0), seaT, distFade) * (1.0 - 0.86 * mSnow);
+            float hZ = seaHeightDetailed(seaP + vec2(0.0, eps), seaT, distFade) * (1.0 - 0.86 * mSnow);
 
             vec3 nrm = normalize(vec3((hC - hX) * 0.90, eps * 1.38, (hC - hZ) * 0.90));
             nrm = normalize(mix(vec3(0.0, 1.0, 0.0), nrm, smoothstep(190.0, 14.0, dist)));
@@ -15358,37 +15726,69 @@
             // Schlick 菲涅尔反射
             float fresnel = 0.025 + 0.975 * pow(max(1.0 - NdotV, 0.0001), 4.4);
 
-            // 反射天空（含天空之眼亮紫柔光倒影；海面反射免去高空流云采样大幅提速）
+            // 反射天空（含天空之眼亮紫柔光倒影与三阳倒影；海面反射免去高空流云采样大幅提速）
             vec3 reflDir = reflect(rd, nrm);
             reflDir.y = max(reflDir.y, 0.012);
-            vec3 reflCol = evalSky(reflDir, sunDir, t, ow, eyeAmt, mood, false);
+            vec3 reflCol = evalSky(reflDir, sunDir, sunDirRed, sunDirBlue, sunDirPurple, t, ow, eyeAmt, mood, mSnow, false);
 
-            // 水体色：白昼碧蓝通透 / 黄昏深靛琥珀 / 静夜玄青深海；异界保持幽邃深紫海洋
+            // 水体色：白昼碧蓝通透 / 冬晴晶莹冰封冰原 / 黄昏深靛琥珀 / 静夜玄青深海 / 阴雨幽靛暗紫海；异界保持幽邃深紫海洋
             float sunVisSea = 1.0 - ow;
             vec3 deepNormal =
               vec3(0.015, 0.145, 0.255) * mDay +
+              vec3(0.42, 0.69, 0.88) * mSnow +
               vec3(0.075, 0.052, 0.118) * mDusk +
-              vec3(0.008, 0.022, 0.056) * mNight;
+              vec3(0.008, 0.022, 0.056) * mNight +
+              vec3(0.032, 0.042, 0.095) * mRain;
             vec3 shallowNormal =
               vec3(0.055, 0.42, 0.54) * mDay +
+              vec3(0.76, 0.91, 0.99) * mSnow +
               vec3(0.28, 0.14, 0.17) * mDusk +
-              vec3(0.035, 0.095, 0.165) * mNight;
+              vec3(0.035, 0.095, 0.165) * mNight +
+              vec3(0.14, 0.12, 0.26) * mRain;
             vec3 deepWater = mix(deepNormal, vec3(0.095, 0.038, 0.175), ow);
             vec3 shallowTint = mix(shallowNormal, vec3(0.27, 0.12, 0.44), ow);
             float crestFactor = smoothstep(0.38, 1.32, hC);
             float sssBase = clamp(dot(V, -sunDir + nrm * 0.45), 0.0001, 1.0);
-            float sssScale = 0.85 * mDay + 0.58 * mDusk + 0.28 * mNight;
+            float sssScale = 0.85 * mDay + 0.72 * mSnow + 0.58 * mDusk + 0.28 * mNight + 0.52 * mRain;
             float sss = pow(sssBase, 3.0) * crestFactor * sssScale * sunVisSea;
-            vec3 waterBody = mix(deepWater, shallowTint, clamp(crestFactor * 0.62 + sss, 0.0, 1.0));
+            vec3 waterBody = mix(deepWater, shallowTint, clamp(crestFactor * 0.62 + sss + mSnow * 0.36, 0.0, 1.0));
 
             // 混合水体与天空反射
-            float reflWeight = mix(0.88 * mDay + 0.92 * mDusk + 0.84 * mNight, 0.74, ow);
+            float reflWeight = mix(0.88 * mDay + 0.68 * mSnow + 0.92 * mDusk + 0.84 * mNight + 0.90 * mRain, 0.74, ow);
             vec3 reflTintNormal =
               vec3(0.98, 1.00, 1.02) * mDay +
+              vec3(0.92, 0.98, 1.04) * mSnow +
               vec3(1.04, 0.90, 0.82) * mDusk +
-              vec3(0.86, 0.94, 1.08) * mNight;
+              vec3(0.86, 0.94, 1.08) * mNight +
+              vec3(0.94, 0.88, 1.04) * mRain;
             vec3 reflTint = mix(reflTintNormal, vec3(0.86, 0.72, 1.00), ow);
             vec3 seaCol = mix(waterBody, reflCol * reflTint, clamp(fresnel * reflWeight, 0.0, 0.92));
+
+            // 冰封海面专属：冰层纹理、细长冰裂纹、覆雪斑块与阳光下的钻石冰晶闪点
+            float iceVis = mSnow * sunVisSea;
+            if (iceVis > 0.005) {
+              vec2 iceUv = hitPos.xz * 0.34;
+              float frostPatch = fbm(iceUv * 1.45 + vec2(2.1, -1.7));
+              float frostFine = vnoise(iceUv * 6.8 + vec2(-3.4, 5.1));
+              // 冰面积雪覆霜斑块
+              float snowPatchMask = smoothstep(0.42, 0.74, frostPatch * 0.72 + frostFine * 0.28) * smoothstep(130.0, 8.0, dist);
+              vec3 snowSurfaceCol = mix(vec3(0.82, 0.92, 0.99), vec3(0.98, 0.995, 1.00), frostFine);
+              seaCol = mix(seaCol, snowSurfaceCol, snowPatchMask * 0.64 * iceVis);
+
+              // 冰层裂隙纹理（双频绝对值脊线，模拟清透冰面交错冰纹）
+              float cN1 = abs(fbm(iceUv * 2.6 + vec2(1.3, 4.7)) - 0.50);
+              float cN2 = abs(fbm(iceUv * 5.4 + vec2(-6.2, 2.9)) - 0.48);
+              float crackLine = (smoothstep(0.032, 0.003, cN1) * 0.75 + smoothstep(0.024, 0.002, cN2) * 0.55) * smoothstep(85.0, 5.0, dist);
+              seaCol = mix(seaCol, vec3(0.95, 0.99, 1.00), clamp(crackLine * 0.72 * iceVis, 0.0, 0.85));
+
+              // 冰晶在晴朗阳光下的细碎闪烁
+              vec2 glintCell = floor(iceUv * 26.0);
+              float glintRnd = hash21(glintCell);
+              if (glintRnd > 0.91 && dist < 65.0) {
+                float glintPulse = pow(max(0.0, sin(t * (2.2 + glintRnd * 3.0) + glintRnd * 40.0)), 6.0);
+                seaCol += vec3(1.00, 0.99, 0.94) * glintPulse * smoothstep(65.0, 6.0, dist) * 0.65 * iceVis;
+              }
+            }
 
             // 天空之眼在中轴波面上洒下的亮紫色柔光倒影带
             if (eyeAmt > 0.002) {
@@ -15399,37 +15799,63 @@
               seaCol += vec3(0.84, 0.56, 1.00) * eyeGlint * eyeAmt;
             }
 
-            // 天体碎波面高光（晴昼耀金碎光 / 黄昏熔金波道 / 静夜冷银月影；异界完全移除）
-            if (sunVisSea > 0.001) {
+            // 天体碎波面高光（晴昼/冰面耀金碎光 / 黄昏熔金波道 / 静夜冷银月影 / 阴雨红·紫·蓝三道波光；异界完全移除）
+            float singleSeaSpecVis = (daySunny + mDusk + mNight) * sunVisSea;
+            if (singleSeaSpecVis > 0.001) {
               vec3 H = normalize(sunDir + V);
               float NdotH = max(dot(nrm, H), 0.0001);
-              float specBroad = pow(NdotH, 28.0) * (0.34 * mDay + 0.46 * mDusk + 0.22 * mNight);
-              float specSharp = pow(NdotH, 220.0) * (1.75 * mDay + 2.05 * mDusk + 1.25 * mNight) * distFade;
+              float specBroad = pow(NdotH, 28.0) * (0.34 * mDay + 0.42 * mSnow + 0.46 * mDusk + 0.22 * mNight);
+              float specSharp = pow(NdotH, 220.0) * (1.75 * mDay + 1.55 * mSnow + 2.05 * mDusk + 1.25 * mNight) * distFade;
               vec3 specTint =
-                vec3(1.00, 0.97, 0.88) * mDay +
+                vec3(1.00, 0.97, 0.88) * daySunny +
                 vec3(1.00, 0.68, 0.36) * mDusk +
                 vec3(0.76, 0.88, 1.00) * mNight;
               seaCol += specTint * (specBroad + specSharp) * sunVisSea;
             }
+            float rainSeaVis = mRain * sunVisSea;
+            if (rainSeaVis > 0.001) {
+              vec3 HRed = normalize(sunDirRed + V);
+              vec3 HPurple = normalize(sunDirPurple + V);
+              vec3 HBlue = normalize(sunDirBlue + V);
+              float nhRed = max(dot(nrm, HRed), 0.0001);
+              float nhPurple = max(dot(nrm, HPurple), 0.0001);
+              float nhBlue = max(dot(nrm, HBlue), 0.0001);
+              vec3 specRed = vec3(1.00, 0.36, 0.46) * (pow(nhRed, 28.0) * 0.36 + pow(nhRed, 190.0) * 1.45 * distFade);
+              vec3 specPurple = vec3(0.86, 0.48, 1.00) * (pow(nhPurple, 24.0) * 0.46 + pow(nhPurple, 175.0) * 1.75 * distFade);
+              vec3 specBlue = vec3(0.34, 0.68, 1.00) * (pow(nhBlue, 28.0) * 0.36 + pow(nhBlue, 190.0) * 1.45 * distFade);
+              seaCol += (specRed + specPurple + specBlue) * rainSeaVis;
 
-            // 浪峰白沫蕾丝与风吹泡沫条带（远景自动跳过采样）
+              // 雨点随机落入海面的细密水花与双层错位涟漪闪光（每轮周期随机变换落点坐标）
+              float rippleFade = smoothstep(64.0, 4.5, dist);
+              if (rippleFade > 0.01) {
+                float splashA = rainSeaSplashLayer(seaP, t, 5.8, 1.55, 1.3);
+                float splashB = rainSeaSplashLayer(SEA_ROT * seaP, t, 8.4, 1.95, 4.7);
+                float splashTotal = (splashA * 0.65 + splashB * 0.55) * rippleFade;
+                seaCol += vec3(0.84, 0.78, 0.99) * splashTotal * 0.44 * rainSeaVis;
+              }
+            }
+
+            // 浪峰白沫蕾丝与风吹泡沫条带 / 冰面霜脊（远景自动跳过采样）
             float foamFade = smoothstep(95.0, 6.5, dist);
             if (foamFade > 0.01) {
-              float foamNoise = fbm(seaP * 2.9 + vec2(t * 0.18, -t * 0.10));
-              float foamFine = vnoise(seaP * 11.0 + vec2(-t * 0.28, t * 0.16));
+              float foamNoise = fbm(seaP * 2.9 + vec2(t * 0.18 * (1.0 - mSnow), -t * 0.10 * (1.0 - mSnow)));
+              float foamFine = vnoise(seaP * 11.0 + vec2(-t * 0.28 * (1.0 - mSnow), t * 0.16 * (1.0 - mSnow)));
               float slope = 1.0 - clamp(nrm.y, 0.0, 1.0);
-              float crestFoam = smoothstep(0.84, 1.38, hC + foamNoise * 0.46 + slope * 0.45) * (0.42 + 0.58 * foamFine);
-              float streakNoise = fbm(vec2(seaP.x * 0.52 + foamNoise * 0.72, seaP.y * 2.2 - t * 0.20));
-              float windStreaks = smoothstep(0.62, 0.85, streakNoise) * smoothstep(0.48, 1.08, hC) * 0.42;
+              float crestFoam = smoothstep(0.84 - 0.45 * mSnow, 1.38 - 0.45 * mSnow, hC + foamNoise * 0.46 + slope * 0.45) * (0.42 + 0.58 * foamFine);
+              float streakNoise = fbm(vec2(seaP.x * 0.52 + foamNoise * 0.72, seaP.y * 2.2 - t * 0.20 * (1.0 - mSnow)));
+              float windStreaks = smoothstep(0.62, 0.85, streakNoise) * smoothstep(0.48 - 0.35 * mSnow, 1.08 - 0.35 * mSnow, hC) * 0.42;
               float foamMask = clamp((crestFoam * 0.68 + windStreaks) * foamFade, 0.0, 0.82);
               vec3 foamDarkNormal =
                 vec3(0.68, 0.84, 0.90) * mDay +
+                vec3(0.82, 0.92, 0.98) * mSnow +
                 vec3(0.64, 0.44, 0.42) * mDusk +
-                vec3(0.16, 0.24, 0.36) * mNight;
+                vec3(0.16, 0.24, 0.36) * mNight +
+                vec3(0.36, 0.34, 0.52) * mRain;
               vec3 foamBrightNormal =
-                vec3(0.97, 0.99, 1.00) * mDay +
+                vec3(0.97, 0.99, 1.00) * daySunny +
                 vec3(0.98, 0.78, 0.58) * mDusk +
-                vec3(0.46, 0.58, 0.76) * mNight;
+                vec3(0.46, 0.58, 0.76) * mNight +
+                vec3(0.76, 0.72, 0.92) * mRain;
               vec3 foamDark = mix(foamDarkNormal, vec3(0.66, 0.52, 0.84), ow);
               vec3 foamBright = mix(foamBrightNormal, vec3(0.89, 0.81, 0.98), ow);
               vec3 foamCol = mix(foamDark, foamBright, 0.5 + 0.5 * clamp(nrm.y, 0.0, 1.0));
@@ -15442,17 +15868,27 @@
             col = mix(seaCol, horizonSkyCol, clamp(max(aerialFog, horizonSoft), 0.0, 1.0));
           }
 
-          // ---------- 多层流动迷雾系统（白昼暖白轻雾 / 黄昏金橘霞雾 / 静夜幽蓝夜岚 / 异界浅紫流雾） ----------
-          // 1) 高空厚重流雾层（自左向右持续漫流）
+          // ---------- 冰封海面旁的圣诞树与树下礼物（立于右侧冰原上，树冠跨越地平线映入晴空） ----------
+          float treeVis = mSnow * (1.0 - ow);
+          if (treeVis > 0.005) {
+            float treeAnchorX = min(aspect * 0.33, 0.52);
+            vec2 treeQ = (vec2(p.x + uYaw * 1.48 - treeAnchorX, uv.y - (horizonY - 0.22))) / 0.76;
+            vec4 treeSample = evalIceChristmasTree(treeQ, t);
+            col = mix(col, treeSample.rgb, treeSample.a * treeVis);
+          }
+
+          // ---------- 多层流动迷雾系统（白昼/冬晴暖白轻雾 / 黄昏金橘霞雾 / 静夜幽蓝夜岚 / 阴雨灰紫雨雾 / 异界浅紫流雾） ----------
+          // 1) 高空厚重流雾层（自左向右持续漫流；冬日大晴天雾气更清透）
           float highBand = smoothstep(0.38, 0.70, uv.y) * smoothstep(1.06, 0.72, uv.y);
           if (highBand > 0.005) {
             vec2 fogUvHigh = vec2((uv.x * aspect + uYaw * 0.65) * 1.15, uv.y * 2.1);
             float fogHigh = flowingFog(fogUvHigh, t * 0.22, vec2(-0.22, 0.03));
-            float highAlpha = smoothstep(0.28, 0.78, fogHigh) * highBand * mix(0.34 * mDay + 0.44 * mDusk + 0.36 * mNight, 0.46, ow);
+            float highAlpha = smoothstep(0.28, 0.78, fogHigh) * highBand * mix(0.34 * mDay + 0.18 * mSnow + 0.44 * mDusk + 0.36 * mNight + 0.48 * mRain, 0.46, ow);
             vec3 highFogNormal =
-              vec3(0.94, 0.97, 1.00) * mDay +
+              vec3(0.94, 0.97, 1.00) * daySunny +
               vec3(0.95, 0.64, 0.44) * mDusk +
-              vec3(0.14, 0.21, 0.34) * mNight;
+              vec3(0.14, 0.21, 0.34) * mNight +
+              vec3(0.38, 0.35, 0.52) * mRain;
             vec3 highFogCol = mix(highFogNormal, vec3(0.88, 0.80, 0.97), ow);
             col = mix(col, highFogCol, highAlpha);
           }
@@ -15468,15 +15904,17 @@
             float fogHorizB = flowingFog(fogUvHoriz * 1.65 + vec2(3.4, -1.9), t * 0.40, vec2(0.18, 0.03));
             #endif
             float horizDensity = fogHorizA * 0.64 + fogHorizB * 0.36;
-            float horizAlpha = smoothstep(0.22, 0.74, horizDensity) * horizBand * mix(0.62 * mDay + 0.76 * mDusk + 0.72 * mNight, 0.82, ow);
+            float horizAlpha = smoothstep(0.22, 0.74, horizDensity) * horizBand * mix(0.62 * mDay + 0.34 * mSnow + 0.76 * mDusk + 0.72 * mNight + 0.76 * mRain, 0.82, ow);
             vec3 horizFogANormal =
-              vec3(0.80, 0.91, 0.97) * mDay +
+              vec3(0.80, 0.91, 0.97) * daySunny +
               vec3(0.88, 0.50, 0.34) * mDusk +
-              vec3(0.10, 0.16, 0.28) * mNight;
+              vec3(0.10, 0.16, 0.28) * mNight +
+              vec3(0.28, 0.26, 0.40) * mRain;
             vec3 horizFogBNormal =
-              vec3(0.98, 0.99, 1.00) * mDay +
+              vec3(0.98, 0.99, 1.00) * daySunny +
               vec3(1.00, 0.76, 0.48) * mDusk +
-              vec3(0.24, 0.34, 0.50) * mNight;
+              vec3(0.24, 0.34, 0.50) * mNight +
+              vec3(0.56, 0.48, 0.72) * mRain;
             vec3 horizFogA = mix(horizFogANormal, vec3(0.75, 0.64, 0.90), ow);
             vec3 horizFogB = mix(horizFogBNormal, vec3(0.93, 0.86, 0.99), ow);
             vec3 horizFogCol = mix(horizFogA, horizFogB, smoothstep(0.32, 0.76, fogHorizB));
@@ -15489,15 +15927,17 @@
             vec2 fogUvLow = vec2((uv.x * aspect + uYaw * 1.25) * 2.05, uv.y * 3.0);
             float fogLow = flowingFog(fogUvLow + vec2(0.0, 2.5), t * 0.44, vec2(-0.42, 0.045));
             float fogWisp = fbm(fogUvLow * 2.7 + vec2(-t * 0.28, t * 0.06));
-            float lowAlpha = smoothstep(0.36, 0.78, fogLow * 0.68 + fogWisp * 0.32) * lowBand * mix(0.32 * mDay + 0.42 * mDusk + 0.40 * mNight, 0.44, ow);
+            float lowAlpha = smoothstep(0.36, 0.78, fogLow * 0.68 + fogWisp * 0.32) * lowBand * mix(0.32 * mDay + 0.18 * mSnow + 0.42 * mDusk + 0.40 * mNight + 0.44 * mRain, 0.44, ow);
             vec3 lowFogANormal =
-              vec3(0.78, 0.90, 0.96) * mDay +
+              vec3(0.78, 0.90, 0.96) * daySunny +
               vec3(0.76, 0.44, 0.38) * mDusk +
-              vec3(0.09, 0.15, 0.27) * mNight;
+              vec3(0.09, 0.15, 0.27) * mNight +
+              vec3(0.24, 0.23, 0.36) * mRain;
             vec3 lowFogBNormal =
-              vec3(0.96, 0.98, 1.00) * mDay +
+              vec3(0.96, 0.98, 1.00) * daySunny +
               vec3(0.98, 0.72, 0.46) * mDusk +
-              vec3(0.22, 0.32, 0.48) * mNight;
+              vec3(0.22, 0.32, 0.48) * mNight +
+              vec3(0.50, 0.44, 0.68) * mRain;
             vec3 lowFogA = mix(lowFogANormal, vec3(0.78, 0.67, 0.93), ow);
             vec3 lowFogB = mix(lowFogBNormal, vec3(0.92, 0.85, 0.99), ow);
             vec3 lowFogCol = mix(lowFogA, lowFogB, smoothstep(0.35, 0.82, fogWisp));
@@ -15511,15 +15951,54 @@
           if (foreBand > 0.005) {
             vec2 fogUvFore = vec2((uv.x * aspect + uYaw * 1.55) * 1.50, uv.y * 2.35);
             float fogFore = flowingFog(fogUvFore + vec2(7.1, 4.3), t * 0.54, vec2(-0.52, -0.03));
-            float foreAlpha = smoothstep(0.42, 0.84, fogFore) * foreBand * mix(0.24 * mDay + 0.32 * mDusk + 0.32 * mNight, 0.34, ow);
+            float foreAlpha = smoothstep(0.42, 0.84, fogFore) * foreBand * mix(0.24 * mDay + 0.14 * mSnow + 0.32 * mDusk + 0.32 * mNight + 0.36 * mRain, 0.34, ow);
             vec3 foreFogNormal =
-              vec3(0.76, 0.88, 0.94) * mDay +
+              vec3(0.76, 0.88, 0.94) * daySunny +
               vec3(0.68, 0.38, 0.36) * mDusk +
-              vec3(0.08, 0.14, 0.24) * mNight;
+              vec3(0.08, 0.14, 0.24) * mNight +
+              vec3(0.22, 0.20, 0.34) * mRain;
             vec3 foreFogCol = mix(foreFogNormal, vec3(0.76, 0.64, 0.92), ow);
             col = mix(col, foreFogCol, foreAlpha);
           }
           #endif
+
+          // ---------- 5) 阴雨天气：海洋区域斜雨雨幕（在海洋空间内随机高度落水，映带红·紫·蓝三阳微光） ----------
+          float rainVis = mRain * (1.0 - ow);
+          if (rainVis > 0.005) {
+            float rFar = rainStreakLayer(uv, aspect, uYaw, t, 88.0, 5.2, 6.2, 0.13, 1.1, horizonY);
+            float rMid = rainStreakLayer(uv, aspect, uYaw, t, 54.0, 3.8, 8.0, 0.15, 2.7, horizonY);
+            #if MOBILE_GPU
+            float rNear = 0.0;
+            #else
+            float rNear = rainStreakLayer(uv, aspect, uYaw, t, 30.0, 2.5, 10.2, 0.17, 4.3, horizonY);
+            #endif
+            // 越往海面（地平线及以下）雨势与溅落雨雾越清晰，高空云端渐隐
+            float oceanFocus = smoothstep(0.95, 0.50, uv.y);
+            float rainMask = (rFar * 0.38 + rMid * 0.58 + rNear * 0.75) * oceanFocus;
+            // 雨丝被左红、中紫、右蓝三颗太阳微微染色
+            float screenX = clamp((p.x / max(aspect * 0.5, 0.01)) * 0.5 + 0.5, 0.0, 1.0);
+            vec3 rainTint = mix(
+              vec3(0.96, 0.68, 0.78),
+              vec3(0.68, 0.84, 1.00),
+              screenX
+            );
+            rainTint = mix(rainTint, vec3(0.88, 0.76, 1.00), exp(-pow((screenX - 0.5) / 0.28, 2.0)));
+            col += rainTint * rainMask * 0.46 * rainVis;
+          }
+
+          // ---------- 6) 冬晴冰封模式：冰面上空纷飞飘落的晶莹雪花 ----------
+          float snowFallVis = mSnow * (1.0 - ow);
+          if (snowFallVis > 0.005) {
+            float sFar = snowFlakeLayer(uv, aspect, uYaw, t, 26.0, 0.11, 0.025, 1.3);
+            float sMid = snowFlakeLayer(uv, aspect, uYaw, t, 16.0, 0.16, 0.042, 3.7);
+            #if MOBILE_GPU
+            float sNear = 0.0;
+            #else
+            float sNear = snowFlakeLayer(uv, aspect, uYaw, t, 9.5, 0.22, 0.060, 6.1);
+            #endif
+            float snowFlakeMask = clamp(sFar * 0.45 + sMid * 0.75 + sNear * 0.95, 0.0, 1.0);
+            col = mix(col, vec3(0.99, 0.995, 1.00), snowFlakeMask * 0.88 * snowFallVis);
+          }
 
           // 电影级柔和暗角
           vec2 vigUv = uv * 2.0 - 1.0;
@@ -15598,7 +16077,8 @@
           uOtherworld: context.getUniformLocation(program, 'uOtherworld'),
           uEye: context.getUniformLocation(program, 'uEye'),
           uYaw: context.getUniformLocation(program, 'uYaw'),
-          uMood: context.getUniformLocation(program, 'uMood')
+          uMood: context.getUniformLocation(program, 'uMood'),
+          uSnow: context.getUniformLocation(program, 'uSnow')
         };
         mode = 'webgl';
         return true;
@@ -15632,6 +16112,8 @@
         const panPx = -yawVal * w * 0.55;
         const isDusk = !isOtherworld && moodName === 'dusk';
         const isNight = !isOtherworld && moodName === 'night';
+        const isRain = !isOtherworld && moodName === 'rain';
+        const isSnow = !isOtherworld && moodName === 'snow';
 
         // 天空渐变
         const skyGrad = ctx2d.createLinearGradient(0, 0, 0, horizon + h * 0.08);
@@ -15639,6 +16121,10 @@
           skyGrad.addColorStop(0, '#8b72b4');
           skyGrad.addColorStop(0.55, '#b59bd8');
           skyGrad.addColorStop(1, '#d8c5ef');
+        } else if (isRain) {
+          skyGrad.addColorStop(0, '#1c1b30');
+          skyGrad.addColorStop(0.55, '#373554');
+          skyGrad.addColorStop(1, '#5d5575');
         } else if (isDusk) {
           skyGrad.addColorStop(0, '#36234d');
           skyGrad.addColorStop(0.55, '#c2614f');
@@ -15655,26 +16141,44 @@
         ctx2d.fillStyle = skyGrad;
         ctx2d.fillRect(0, 0, w, horizon + h * 0.08);
 
-        // 天体微光（晴昼灿烂太阳 / 黄昏低落日 / 静夜清月；异界无太阳）
+        // 天体微光（晴昼灿烂太阳 / 黄昏低落日 / 静夜清月 / 阴雨红·紫·蓝三阳；异界无太阳）
         if (!isOtherworld) {
-          const sunX = (isNight ? w * 0.34 : (isDusk ? w * 0.58 : w * 0.68)) + panPx * 0.85;
-          const sunY = isDusk ? h * 0.32 : h * 0.16;
-          const sunGrad = ctx2d.createRadialGradient(sunX, sunY, 4, sunX, sunY, w * 0.34);
-          if (isDusk) {
-            sunGrad.addColorStop(0, 'rgba(255, 224, 152, 0.78)');
-            sunGrad.addColorStop(0.45, 'rgba(255, 132, 62, 0.32)');
-            sunGrad.addColorStop(1, 'rgba(255, 132, 62, 0)');
-          } else if (isNight) {
-            sunGrad.addColorStop(0, 'rgba(234, 244, 255, 0.65)');
-            sunGrad.addColorStop(0.42, 'rgba(142, 180, 238, 0.22)');
-            sunGrad.addColorStop(1, 'rgba(142, 180, 238, 0)');
+          if (isRain) {
+            const suns = [
+              { x: w * 0.33 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(255, 204, 214, 0.88)', mid: 'rgba(255, 62, 88, 0.40)', out: 'rgba(255, 62, 88, 0)' },
+              { x: w * 0.50 + panPx * 0.85, y: h * 0.20, r: w * 0.32, core: 'rgba(248, 220, 255, 0.94)', mid: 'rgba(192, 72, 255, 0.48)', out: 'rgba(192, 72, 255, 0)' },
+              { x: w * 0.67 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(206, 238, 255, 0.88)', mid: 'rgba(52, 142, 255, 0.40)', out: 'rgba(52, 142, 255, 0)' }
+            ];
+            for (let s = 0; s < suns.length; s++) {
+              const sc = suns[s];
+              const sg = ctx2d.createRadialGradient(sc.x, sc.y, 3, sc.x, sc.y, sc.r);
+              sg.addColorStop(0, sc.core);
+              sg.addColorStop(0.12, sc.core);
+              sg.addColorStop(0.45, sc.mid);
+              sg.addColorStop(1, sc.out);
+              ctx2d.fillStyle = sg;
+              ctx2d.fillRect(0, 0, w, horizon + h * 0.12);
+            }
           } else {
-            sunGrad.addColorStop(0, 'rgba(255, 252, 232, 0.72)');
-            sunGrad.addColorStop(0.45, 'rgba(255, 240, 200, 0.24)');
-            sunGrad.addColorStop(1, 'rgba(255, 240, 200, 0)');
+            const sunX = (isNight ? w * 0.34 : (isDusk ? w * 0.58 : w * 0.68)) + panPx * 0.85;
+            const sunY = isDusk ? h * 0.32 : h * 0.16;
+            const sunGrad = ctx2d.createRadialGradient(sunX, sunY, 4, sunX, sunY, w * 0.34);
+            if (isDusk) {
+              sunGrad.addColorStop(0, 'rgba(255, 224, 152, 0.78)');
+              sunGrad.addColorStop(0.45, 'rgba(255, 132, 62, 0.32)');
+              sunGrad.addColorStop(1, 'rgba(255, 132, 62, 0)');
+            } else if (isNight) {
+              sunGrad.addColorStop(0, 'rgba(234, 244, 255, 0.65)');
+              sunGrad.addColorStop(0.42, 'rgba(142, 180, 238, 0.22)');
+              sunGrad.addColorStop(1, 'rgba(142, 180, 238, 0)');
+            } else {
+              sunGrad.addColorStop(0, 'rgba(255, 252, 232, 0.72)');
+              sunGrad.addColorStop(0.45, 'rgba(255, 240, 200, 0.24)');
+              sunGrad.addColorStop(1, 'rgba(255, 240, 200, 0)');
+            }
+            ctx2d.fillStyle = sunGrad;
+            ctx2d.fillRect(0, 0, w, horizon + h * 0.12);
           }
-          ctx2d.fillStyle = sunGrad;
-          ctx2d.fillRect(0, 0, w, horizon + h * 0.12);
         }
 
         // 2D 回退：仅在异界观海模式下绘制柔焦亮紫天空之眼
@@ -15717,50 +16221,155 @@
           ctx2d.restore();
         }
 
-        // 海洋底色
+        // 海洋底色（冬日冰封模式下为冻结冰面）
         const seaGrad = ctx2d.createLinearGradient(0, horizon, 0, h);
-        seaGrad.addColorStop(0, isOtherworld ? '#8d6eb4' : '#8e9aa3');
-        seaGrad.addColorStop(0.14, isOtherworld ? '#4f2a7c' : '#50606b');
-        seaGrad.addColorStop(0.48, isOtherworld ? '#2c144e' : '#26343e');
-        seaGrad.addColorStop(1, isOtherworld ? '#160829' : '#10181e');
+        if (isSnow) {
+          seaGrad.addColorStop(0, '#e3f4ff');
+          seaGrad.addColorStop(0.18, '#b8dff8');
+          seaGrad.addColorStop(0.55, '#7dbbe6');
+          seaGrad.addColorStop(1, '#4c88b8');
+        } else {
+          seaGrad.addColorStop(0, isOtherworld ? '#8d6eb4' : '#8e9aa3');
+          seaGrad.addColorStop(0.14, isOtherworld ? '#4f2a7c' : '#50606b');
+          seaGrad.addColorStop(0.48, isOtherworld ? '#2c144e' : '#26343e');
+          seaGrad.addColorStop(1, isOtherworld ? '#160829' : '#10181e');
+        }
         ctx2d.fillStyle = seaGrad;
         ctx2d.fillRect(0, horizon, w, h - horizon);
 
-        // 透视分层波浪与碎光
-        const rows = 30;
-        for (let r = 0; r < rows; r++) {
-          const depth = r / (rows - 1);
-          const persp = depth * depth;
-          const baseY = horizon + persp * (h - horizon);
-          const amp = (1.2 + persp * 11.5);
-          const freq = 0.008 / (0.28 + persp * 1.4);
-          const speed = elapsedSec * (0.45 + persp * 1.35);
-
-          ctx2d.beginPath();
-          ctx2d.moveTo(0, h);
-          const steps = 36;
-          for (let s = 0; s <= steps; s++) {
-            const x = (s / steps) * w;
-            const y = baseY
-              + Math.sin(x * freq + speed + r * 1.3) * amp
-              + Math.sin(x * freq * 2.1 - speed * 0.7 + r * 2.1) * amp * 0.45;
-            ctx2d.lineTo(x, y);
+        if (isSnow) {
+          // 2D 回退：冻结冰面的冰裂纹与覆雪光泽
+          ctx2d.save();
+          ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          for (let r = 0; r < 18; r++) {
+            const depth = r / 17;
+            const persp = depth * depth;
+            const y = horizon + persp * (h - horizon);
+            ctx2d.lineWidth = 0.6 + persp * 1.4;
+            ctx2d.beginPath();
+            ctx2d.moveTo(0, y);
+            for (let s = 1; s <= 16; s++) {
+              const x = (s / 16) * w;
+              const offset = Math.sin(s * 1.9 + r * 2.3) * (2 + persp * 9);
+              ctx2d.lineTo(x, y + offset);
+            }
+            ctx2d.stroke();
           }
-          ctx2d.lineTo(w, h);
-          ctx2d.closePath();
-
-          const shadeR = isOtherworld ? Math.round(112 - persp * 82) : Math.round(118 - persp * 94);
-          const shadeG = isOtherworld ? Math.round(76 - persp * 64) : Math.round(130 - persp * 96);
-          const shadeB = isOtherworld ? Math.round(158 - persp * 108) : Math.round(138 - persp * 95);
-          ctx2d.fillStyle = `rgba(${shadeR}, ${shadeG}, ${shadeB}, ${0.38 + persp * 0.48})`;
+          // 右侧冰面上的圣诞树、五角星、装饰与礼物盒
+          const tx = w * 0.72 + panPx;
+          const ty = horizon + (h - horizon) * 0.36;
+          const th = Math.min(w, h) * 0.34;
+          // 树底座积雪
+          ctx2d.fillStyle = 'rgba(244, 251, 255, 0.92)';
+          ctx2d.beginPath();
+          ctx2d.ellipse(tx, ty + th * 0.03, th * 0.36, th * 0.06, 0, 0, Math.PI * 2);
           ctx2d.fill();
+          // 树干
+          ctx2d.fillStyle = '#5a351d';
+          ctx2d.fillRect(tx - th * 0.04, ty - th * 0.10, th * 0.08, th * 0.12);
+          // 四层松冠
+          for (let tier = 0; tier < 4; tier++) {
+            const yBot = ty - th * (0.08 + tier * 0.19);
+            const yTop = yBot - th * (0.28 - tier * 0.025);
+            const halfW = th * (0.31 - tier * 0.055);
+            ctx2d.fillStyle = tier % 2 === 0 ? '#1c633b' : '#247548';
+            ctx2d.beginPath();
+            ctx2d.moveTo(tx, yTop);
+            ctx2d.lineTo(tx + halfW, yBot);
+            ctx2d.lineTo(tx - halfW, yBot);
+            ctx2d.closePath();
+            ctx2d.fill();
+            // 枝缘白雪
+            ctx2d.strokeStyle = 'rgba(245, 252, 255, 0.86)';
+            ctx2d.lineWidth = 2.2;
+            ctx2d.beginPath();
+            ctx2d.moveTo(tx - halfW * 0.92, yBot - 2);
+            ctx2d.lineTo(tx + halfW * 0.92, yBot - 2);
+            ctx2d.stroke();
+          }
+          // 树上彩球装饰
+          const ornColors = ['#f52e42', '#ffd13b', '#2ee0dc', '#5caeff'];
+          for (let k = 0; k < 10; k++) {
+            const oy = ty - th * (0.14 + k * 0.065);
+            const maxW = th * (0.24 - k * 0.018);
+            const ox = tx + Math.sin(k * 2.4 + 0.7) * maxW;
+            ctx2d.fillStyle = ornColors[k % ornColors.length];
+            ctx2d.beginPath();
+            ctx2d.arc(ox, oy, Math.max(2.5, th * 0.022), 0, Math.PI * 2);
+            ctx2d.fill();
+          }
+          // 树顶五角星
+          const starY = ty - th * 0.88;
+          const starR = th * 0.075;
+          ctx2d.fillStyle = '#ffe052';
+          ctx2d.beginPath();
+          for (let p = 0; p < 10; p++) {
+            const ang = -Math.PI / 2 + (p * Math.PI) / 5;
+            const rad = p % 2 === 0 ? starR : starR * 0.42;
+            const sx = tx + Math.cos(ang) * rad;
+            const sy = starY + Math.sin(ang) * rad;
+            if (p === 0) ctx2d.moveTo(sx, sy);
+            else ctx2d.lineTo(sx, sy);
+          }
+          ctx2d.closePath();
+          ctx2d.fill();
+          // 树下礼物盒
+          const gifts = [
+            { dx: -0.20, dy: 0.01, gw: 0.09, gh: 0.08, col: '#db2938', rib: '#ffd859' },
+            { dx: -0.08, dy: 0.03, gw: 0.075, gh: 0.065, col: '#299eb8', rib: '#ffffff' },
+            { dx:  0.10, dy: 0.02, gw: 0.095, gh: 0.082, col: '#33854d', rib: '#ffd859' },
+            { dx:  0.22, dy: 0.03, gw: 0.072, gh: 0.062, col: '#9447c2', rib: '#ffc2d6' }
+          ];
+          for (let g = 0; g < gifts.length; g++) {
+            const gf = gifts[g];
+            const gx = tx + gf.dx * th;
+            const gy = ty + gf.dy * th;
+            const gw = gf.gw * th;
+            const gh = gf.gh * th;
+            ctx2d.fillStyle = gf.col;
+            ctx2d.fillRect(gx - gw * 0.5, gy - gh, gw, gh);
+            ctx2d.fillStyle = gf.rib;
+            ctx2d.fillRect(gx - gw * 0.1, gy - gh, gw * 0.2, gh);
+            ctx2d.fillRect(gx - gw * 0.5, gy - gh * 0.58, gw, gh * 0.18);
+          }
+          ctx2d.restore();
+        } else {
+          // 透视分层波浪与碎光
+          const rows = 30;
+          for (let r = 0; r < rows; r++) {
+            const depth = r / (rows - 1);
+            const persp = depth * depth;
+            const baseY = horizon + persp * (h - horizon);
+            const amp = (1.2 + persp * 11.5);
+            const freq = 0.008 / (0.28 + persp * 1.4);
+            const speed = elapsedSec * (0.45 + persp * 1.35);
 
-          // 波峰微亮反光
-          ctx2d.strokeStyle = isOtherworld
-            ? `rgba(222, 196, 252, ${(0.07 + persp * 0.15).toFixed(3)})`
-            : `rgba(214, 226, 234, ${(0.06 + persp * 0.14).toFixed(3)})`;
-          ctx2d.lineWidth = 0.8 + persp * 1.4;
-          ctx2d.stroke();
+            ctx2d.beginPath();
+            ctx2d.moveTo(0, h);
+            const steps = 36;
+            for (let s = 0; s <= steps; s++) {
+              const x = (s / steps) * w;
+              const y = baseY
+                + Math.sin(x * freq + speed + r * 1.3) * amp
+                + Math.sin(x * freq * 2.1 - speed * 0.7 + r * 2.1) * amp * 0.45;
+              ctx2d.lineTo(x, y);
+            }
+            ctx2d.lineTo(w, h);
+            ctx2d.closePath();
+
+            const shadeR = isOtherworld ? Math.round(112 - persp * 82) : Math.round(118 - persp * 94);
+            const shadeG = isOtherworld ? Math.round(76 - persp * 64) : Math.round(130 - persp * 96);
+            const shadeB = isOtherworld ? Math.round(158 - persp * 108) : Math.round(138 - persp * 95);
+            ctx2d.fillStyle = `rgba(${shadeR}, ${shadeG}, ${shadeB}, ${0.38 + persp * 0.48})`;
+            ctx2d.fill();
+
+            // 波峰微亮反光
+            ctx2d.strokeStyle = isOtherworld
+              ? `rgba(222, 196, 252, ${(0.07 + persp * 0.15).toFixed(3)})`
+              : `rgba(214, 226, 234, ${(0.06 + persp * 0.14).toFixed(3)})`;
+            ctx2d.lineWidth = 0.8 + persp * 1.4;
+            ctx2d.stroke();
+          }
         }
 
         // 流动迷雾团（持续向右平流并无缝循环）
@@ -15782,6 +16391,65 @@
           ctx2d.beginPath();
           ctx2d.arc(0, 0, rx, 0, Math.PI * 2);
           ctx2d.fill();
+          ctx2d.restore();
+        }
+
+        // 2D 回退：阴雨天气下在海洋上绘制随机落点的斜落雨丝与海面溅落水花涟漪
+        if (isRain) {
+          ctx2d.save();
+          const dropCount = 105;
+          for (let i = 0; i < dropCount; i++) {
+            const speed = 0.58 + ((i * 37) % 19) * 0.045;
+            const totalT = elapsedSec * speed + i * 0.6180339887;
+            const cycle = Math.floor(totalT);
+            const prog = totalT - cycle;
+            // 每个下落周期（cycle）重新哈希生成随机横向位置与随机海面落点深度
+            const randX = Math.abs(Math.sin(i * 127.1 + cycle * 311.7) * 43758.5453) % 1;
+            const randSeaDepth = Math.abs(Math.sin(i * 269.5 + cycle * 183.3) * 31415.9265) % 1;
+            const startY = h * (0.04 + (i % 7) * 0.03);
+            const targetSeaY = horizon + (0.04 + randSeaDepth * 0.92) * (h - horizon);
+            const x = (randX * w + panPx - prog * (targetSeaY - startY) * 0.15 + w * 2) % w;
+            const y = startY + prog * (targetSeaY - startY);
+            if (prog < 0.88) {
+              const len = 12 + (i % 5) * 4.5;
+              ctx2d.strokeStyle = 'rgba(216, 198, 255, 0.44)';
+              ctx2d.lineWidth = 1.15;
+              ctx2d.beginPath();
+              ctx2d.moveTo(x, y);
+              ctx2d.lineTo(x - len * 0.15, Math.min(targetSeaY, y + len));
+              ctx2d.stroke();
+            } else {
+              // 抵达各自随机海面落点时激起椭圆涟漪水圈
+              const splashP = (prog - 0.88) / 0.12;
+              const rx = (3 + splashP * 11) * (0.45 + randSeaDepth * 0.75);
+              const ry = rx * 0.34;
+              ctx2d.strokeStyle = `rgba(226, 210, 255, ${((1 - splashP) * 0.55).toFixed(3)})`;
+              ctx2d.lineWidth = 1.0;
+              ctx2d.beginPath();
+              ctx2d.ellipse(x, targetSeaY, rx, ry, 0, 0, Math.PI * 2);
+              ctx2d.stroke();
+            }
+          }
+          ctx2d.restore();
+        }
+
+        // 2D 回退：冬日冰封模式下在冰面上空绘制飘落雪花
+        if (isSnow) {
+          ctx2d.save();
+          ctx2d.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          const flakeCount = 85;
+          for (let i = 0; i < flakeCount; i++) {
+            const seed = (i * 0.6180339887) % 1;
+            const speed = 0.08 + (i % 5) * 0.025;
+            const prog = (seed + elapsedSec * speed) % 1;
+            const sway = Math.sin(elapsedSec * 1.1 + i * 1.7) * 16;
+            const x = (((i * 89.23) % w) + panPx + sway + w * 2) % w;
+            const y = prog * h;
+            const rad = 1.6 + (i % 4) * 0.9;
+            ctx2d.beginPath();
+            ctx2d.arc(x, y, rad, 0, Math.PI * 2);
+            ctx2d.fill();
+          }
           ctx2d.restore();
         }
       }
@@ -15841,7 +16509,8 @@
           if (glState.uOtherworld) gl.uniform1f(glState.uOtherworld, ow);
           if (glState.uEye) gl.uniform1f(glState.uEye, eye);
           if (glState.uYaw) gl.uniform1f(glState.uYaw, curYaw);
-          if (glState.uMood) gl.uniform3f(glState.uMood, curMood[0], curMood[1], curMood[2]);
+          if (glState.uMood) gl.uniform4f(glState.uMood, curMood[0], curMood[1], curMood[2], curMood[3] || 0);
+          if (glState.uSnow) gl.uniform1f(glState.uSnow, curMood[4] || 0);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
         } else if (mode === '2d' && ctx2d) {
           render2D(elapsedSec, ow >= 0.5, eye, curYaw, currentMoodName);
@@ -15858,7 +16527,7 @@
         const targetOw = isOw ? 1 : 0;
         const targetEye = (isOw && isOceanView) ? 1 : 0;
         let moodChanging = false;
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 5; i++) {
           if (Math.abs(moodTarget[i] - moodMix[i]) > 0.001) {
             moodMix[i] += (moodTarget[i] - moodMix[i]) * Math.min(1, dt * 1.8);
             moodChanging = true;
@@ -16102,9 +16771,9 @@
         { src: 'assets/audio/ncrveteranranger-stargrid.mp3?v=128', title: 'NCRVeteranRanger · Stargrid', mood: 'night' },
         { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3?v=128', title: 'NCRVeteranRanger · Would You Even Know', mood: 'night' },
         { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3?v=128', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' },
-        { src: 'assets/audio/dyyl-rain-love-dj.mp3?v=128', title: 'DYYL. · 雨爱 (DJ版)', mood: 'night' },
-        { src: 'assets/audio/nanyukimura-rain-love-shifeng.mp3?v=128', title: '楠幸村1017 · 雨爱司凤版音频古岛斐', mood: 'dusk' },
-        { src: 'assets/audio/mitchie-m-suki-yuki-honki-magic.mp3?v=128', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'day' }
+        { src: 'assets/audio/dyyl-rain-love-dj.mp3?v=128', title: 'DYYL. · 雨爱 (DJ版)', mood: 'rain' },
+        { src: 'assets/audio/nanyukimura-rain-love-shifeng.mp3?v=128', title: '楠幸村1017 · 雨爱司凤版音频古岛斐', mood: 'rain' },
+        { src: 'assets/audio/mitchie-m-suki-yuki-honki-magic.mp3?v=128', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'snow' }
       ];
       let currentTrack = -1;
       let playQueue = [];
@@ -16304,7 +16973,161 @@
       });
     }
 
+    // ================= 主页飘雪效果（播放《好き! 雪! 本気マジック》时主页板块上飘落雪花） =================
+    function initPageSnowfall() {
+      const overlay = document.getElementById('pageSnowfallOverlay');
+      const canvas = document.getElementById('pageSnowfallCanvas');
+      if (!overlay || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isMobile = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+      let w = 0;
+      let h = 0;
+      let rafId = 0;
+      let running = false;
+      let lastTime = performance.now();
+      let flakes = [];
+
+      function createFlakes() {
+        const count = isMobile ? 42 : 76;
+        flakes = Array.from({ length: count }, (_, i) => {
+          const isCrystal = i % 4 === 0;
+          return {
+            x: Math.random() * Math.max(w, 320),
+            y: Math.random() * Math.max(h, 480),
+            r: isCrystal ? (3.2 + Math.random() * 2.8) : (1.5 + Math.random() * 2.6),
+            vy: 28 + Math.random() * 44,
+            vx: (Math.random() - 0.5) * 16,
+            swayAmp: 12 + Math.random() * 22,
+            swayFreq: 0.7 + Math.random() * 1.1,
+            phase: Math.random() * Math.PI * 2,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.9,
+            alpha: 0.45 + Math.random() * 0.48,
+            isCrystal
+          };
+        });
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+        w = Math.max(1, window.innerWidth || 1280);
+        h = Math.max(1, window.innerHeight || 720);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!flakes.length) createFlakes();
+      }
+
+      function drawCrystalFlake(f) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.strokeStyle = `rgba(244, 250, 255, ${f.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.15;
+        ctx.lineCap = 'round';
+        const R = f.r * 1.45;
+        for (let b = 0; b < 3; b++) {
+          const a = (b * Math.PI) / 3;
+          const dx = Math.cos(a) * R;
+          const dy = Math.sin(a) * R;
+          ctx.beginPath();
+          ctx.moveTo(-dx, -dy);
+          ctx.lineTo(dx, dy);
+          ctx.stroke();
+        }
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, f.alpha + 0.15).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, f.r * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function render(now) {
+        if (!running) return;
+        const dt = Math.min(0.08, Math.max(0.001, (now - lastTime) * 0.001));
+        lastTime = now;
+        const t = now * 0.001;
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          if (!reduceMotion.matches) {
+            f.y += f.vy * dt;
+            f.x += (f.vx + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * dt;
+            f.rot += f.vRot * dt;
+            if (f.y > h + 14) {
+              f.y = -12;
+              f.x = Math.random() * w;
+            }
+            if (f.x > w + 14) f.x = -12;
+            else if (f.x < -14) f.x = w + 12;
+          }
+
+          if (f.isCrystal) {
+            drawCrystalFlake(f);
+          } else {
+            const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.7);
+            grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha.toFixed(3)})`);
+            grad.addColorStop(0.55, `rgba(232, 246, 255, ${(f.alpha * 0.55).toFixed(3)})`);
+            grad.addColorStop(1, 'rgba(232, 246, 255, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r * 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (!reduceMotion.matches) {
+          rafId = requestAnimationFrame(render);
+        } else {
+          running = false;
+        }
+      }
+
+      function shouldRun() {
+        const cls = document.body.classList;
+        return (
+          cls.contains('snow-mood-active') &&
+          !cls.contains('otherworld-active') &&
+          !cls.contains('ocean-view-mode') &&
+          !document.hidden
+        );
+      }
+
+      function sync() {
+        if (shouldRun()) {
+          if (!w || !h) resize();
+          if (!running) {
+            running = true;
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(render);
+          }
+        } else {
+          if (running) {
+            running = false;
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          }
+        }
+      }
+
+      window.syncPageSnowfall = sync;
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      document.addEventListener('visibilitychange', sync);
+      const obs = new MutationObserver(sync);
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+
     initUnifiedItemPrices();
+    initPageSnowfall();
     initHomeOcean();
     initOceanViewMode();
     initBgMusic();
