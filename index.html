@@ -16170,6 +16170,11 @@
         }
       }
 
+      function resolveTrackSrc(track) {
+        const isLocalPage = location.protocol === 'file:';
+        return isLocalPage ? track.src.replace(/\?v=128$/, '') : track.src;
+      }
+
       function selectNextTrack() {
         if (!playQueue.length) fillQueueBySecond();
         const next = playQueue.shift();
@@ -16178,7 +16183,7 @@
         audio.pause();
         audio.innerHTML = '';
         const source = document.createElement('source');
-        source.src = track.src;
+        source.src = resolveTrackSrc(track);
         source.type = 'audio/mpeg';
         audio.appendChild(source);
         audio.load();
@@ -16225,7 +16230,7 @@
         try {
           if (!preloadAudio) preloadAudio = new Audio();
           preloadAudio.preload = 'auto';
-          preloadAudio.src = BGM_TRACKS[index].src;
+          preloadAudio.src = resolveTrackSrc(BGM_TRACKS[index]);
           preloadAudio.load();
         } catch (e) {}
       };
