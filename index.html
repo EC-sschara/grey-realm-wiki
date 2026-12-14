@@ -17095,17 +17095,17 @@
 
       const TARGET_VOL = 0.5;
       const BGM_TRACKS = [
-        { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3?v=64', title: 'xqgba · Frozen Remains Pt 1', mood: 'day' },
-        { src: 'assets/audio/moss-islands-pt1.mp3?v=64', title: 'xqgba · Moss Islands Pt 1', mood: 'day' },
-        { src: 'assets/audio/ghostbei-dusk-a-05.mp3?v=64', title: '幽灵碑 · dusk a 05', mood: 'dusk' },
-        { src: 'assets/audio/ghostbei-dusk-a-01.mp3?v=64', title: '幽灵碑 · dusk a 01', mood: 'dusk' },
-        { src: 'assets/audio/ghostbei-dusk-a-02.mp3?v=64', title: '幽灵碑 · dusk a 02', mood: 'dusk' },
-        { src: 'assets/audio/ncrveteranranger-stargrid.mp3?v=64', title: 'NCRVeteranRanger · Stargrid', mood: 'night' },
-        { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3?v=64', title: 'NCRVeteranRanger · Would You Even Know', mood: 'night' },
-        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3?v=64', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' },
-        { src: 'assets/audio/dyyl-rain-love-dj.mp3?v=64', title: 'DYYL. · 雨爱 (DJ版)', mood: 'rain' },
-        { src: 'assets/audio/nanyukimura-rain-love-shifeng.mp3?v=64', title: '楠幸村1017 · 雨爱司凤版音频古岛斐', mood: 'rain' },
-        { src: 'assets/audio/mitchie-m-suki-yuki-honki-magic.mp3?v=64', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'snow' }
+        { src: 'assets/audio/xqgba-frozen-remains-pt1.mp3?v=64b', title: 'xqgba · Frozen Remains Pt 1', mood: 'day' },
+        { src: 'assets/audio/moss-islands-pt1.mp3?v=64b', title: 'xqgba · Moss Islands Pt 1', mood: 'day' },
+        { src: 'assets/audio/ghostbei-dusk-a-05.mp3?v=64b', title: '幽灵碑 · dusk a 05', mood: 'dusk' },
+        { src: 'assets/audio/ghostbei-dusk-a-01.mp3?v=64b', title: '幽灵碑 · dusk a 01', mood: 'dusk' },
+        { src: 'assets/audio/ghostbei-dusk-a-02.mp3?v=64b', title: '幽灵碑 · dusk a 02', mood: 'dusk' },
+        { src: 'assets/audio/ncrveteranranger-stargrid.mp3?v=64b', title: 'NCRVeteranRanger · Stargrid', mood: 'night' },
+        { src: 'assets/audio/ncrveteranranger-would-you-even-know.mp3?v=64b', title: 'NCRVeteranRanger · Would You Even Know', mood: 'night' },
+        { src: 'assets/audio/ncrveteranranger-bonelight-sonata.mp3?v=64b', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' },
+        { src: 'assets/audio/dyyl-rain-love-dj.mp3?v=64b', title: 'DYYL. · 雨爱 (DJ版)', mood: 'rain' },
+        { src: 'assets/audio/nanyukimura-rain-love-shifeng.mp3?v=64b', title: '楠幸村1017 · 雨爱司凤版音频古岛斐', mood: 'rain' },
+        { src: 'assets/audio/mitchie-m-suki-yuki-honki-magic.mp3?v=64b', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'snow' }
       ];
       let currentTrack = -1;
       let playQueue = [];
@@ -17170,7 +17170,7 @@
 
       function resolveTrackSrc(track) {
         const isLocalPage = location.protocol === 'file:';
-        return isLocalPage ? track.src.replace(/\?v=64$/, '') : track.src;
+        return isLocalPage ? track.src.replace(/\?v=64b$/, '') : track.src;
       }
 
       function selectNextTrack() {
