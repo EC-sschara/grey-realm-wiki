@@ -13,6 +13,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#14100c" />
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>灰境 WIKI · 启明港差分机档案库（精装典藏版）</title>
@@ -14338,10 +14339,13 @@
         desc: '啊？音乐播放器在这里？',
         subs: [
           { id: 'bgm-0', label: '1. xqgba · Moss Islands Pt 1', track: 0 },
-          { id: 'bgm-1', label: '2. 幽灵碑 · dusk a 05', track: 1 },
-          { id: 'bgm-2', label: '3. DYYL. · 雨爱 (DJ版)', track: 2 },
-          { id: 'bgm-3', label: '4. NCRVeteranRanger · Bonelight Sonata', track: 3 },
-          { id: 'bgm-4', label: '5. Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', track: 4 }
+          { id: 'bgm-1', label: '2. xqgba · Molting Grounds Pt 1', track: 1 },
+          { id: 'bgm-2', label: '3. 幽灵碑 · 05_dusk_a_05', track: 2 },
+          { id: 'bgm-3', label: '4. 幽灵碑 · 02_dusk_a_02', track: 3 },
+          { id: 'bgm-4', label: '5. NCRVeteranRanger · Bonelight Sonata', track: 4 },
+          { id: 'bgm-5', label: '6. NCRVeteranRanger · Would You Even Know', track: 5 },
+          { id: 'bgm-6', label: '7. DYYL. · 雨爱 (DJ版)', track: 6 },
+          { id: 'bgm-7', label: '8. Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', track: 7 }
         ]
       }
     ];
@@ -15496,7 +15500,7 @@
       let fogPuffs = null;
       let otherworldMix = document.body.classList.contains('otherworld-active') ? 1 : 0;
       let skyEyeMix = (document.body.classList.contains('otherworld-active') && document.body.classList.contains('ocean-view-mode')) ? 1 : 0;
-      // BGM 联动海洋时辰权重：[day(xqgba), dusk(幽灵碑), night(NCRVeteranRanger), rain(DYYL./楠幸村1017), snow(Mitchie M · 好き! 雪! 本気マジック)]
+      // BGM 联动海洋时辰权重：[day/fog(xqgba), dusk(幽灵碑), night(NCRVeteranRanger), rain(DYYL.), snow(Mitchie M · 好き! 雪! 本気マジック)]
       const MOOD_TARGETS = {
         day: [1, 0, 0, 0, 0],
         fog: [1, 0, 0, 0, 0],
@@ -15567,7 +15571,7 @@
         uniform float uOtherworld;
         uniform float uEye;
         uniform float uYaw;
-        uniform vec4 uMood; // x: day(xqgba), y: dusk(幽灵碑), z: night(NCRVeteranRanger), w: rain(DYYL./楠幸村1017)
+        uniform vec4 uMood; // x: day(xqgba), y: dusk(幽灵碑), z: night(NCRVeteranRanger), w: rain(DYYL.)
         uniform float uSnow; // 1.0: snow(Mitchie M · 好き! 雪! 本気マジック — 晴空冰封海面 + 覆雪 + 落雪)
         uniform float uMoss; // 1.0: Moss Islands 灰色雾气海面（新版引擎内实现）
         uniform sampler2D uTreeTex;
@@ -17266,7 +17270,7 @@
       });
     }
 
-    // ================= 背景音乐控制（Moss Islands Pt 1，柔和淡入淡出 + 首次交互自动解锁） =================
+    // ================= 背景音乐控制（网易云外链曲目，柔和淡入淡出 + 首次交互自动解锁） =================
     function initBgMusic() {
       const audio = document.getElementById('bgMusicAudio');
       const btn = document.getElementById('bgmToggleBtn');
@@ -17274,16 +17278,20 @@
       if (!audio || !btn) return;
 
       const TARGET_VOL = 0.5;
+      // 全部使用网易云音乐 outer/url 外链：会 302 到签名 CDN，http 目标由页面头部 CSP upgrade-insecure-requests 升级为 https。
       const BGM_TRACKS = [
-        { src: 'https://cdn.dbimg.app/kd3A8K2d.mp3', title: 'xqgba · Moss Islands Pt 1', mood: 'fog' },
-        { src: 'https://cdn.dbimg.app/Kh3cds0D.mp3', title: '幽灵碑 · dusk a 05', mood: 'dusk' },
-        { src: 'https://cdn.dbimg.app/RM7zLPqw.mp3', title: 'DYYL. · 雨爱 (DJ版)', mood: 'rain' },
-        { src: 'https://cdn.dbimg.app/e6INhORr.mp3', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' },
-        { src: 'https://cdn.dbimg.app/QGgdWECm.mp3', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'snow' }
+        { src: 'https://music.163.com/song/media/outer/url?id=3374248640.mp3', title: 'xqgba · Moss Islands Pt 1', mood: 'fog' },
+        { src: 'https://music.163.com/song/media/outer/url?id=3374256372.mp3', title: 'xqgba · Molting Grounds Pt 1', mood: 'fog' },
+        { src: 'https://music.163.com/song/media/outer/url?id=2130412233.mp3', title: '幽灵碑 · 05_dusk_a_05', mood: 'dusk' },
+        { src: 'https://music.163.com/song/media/outer/url?id=2130411249.mp3', title: '幽灵碑 · 02_dusk_a_02', mood: 'dusk' },
+        { src: 'https://music.163.com/song/media/outer/url?id=1985693803.mp3', title: 'NCRVeteranRanger · Bonelight Sonata', mood: 'night' },
+        { src: 'https://music.163.com/song/media/outer/url?id=1985672091.mp3', title: 'NCRVeteranRanger · Would You Even Know', mood: 'night' },
+        { src: 'https://music.163.com/song/media/outer/url?id=3362244118.mp3', title: 'DYYL. · 雨爱 (DJ版)', mood: 'rain' },
+        { src: 'https://music.163.com/song/media/outer/url?id=40915599.mp3', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'snow' }
       ];
       let currentTrack = -1;
       let playQueue = [];
-      // 打开网页时按当前时钟秒数选首曲：1~5 对应 1~5 首，之后按 5 取模循环。
+      // 打开网页时按当前时钟秒数选首曲：1~N 对应 1~N 首，之后按曲目数取模循环。
       const initialSeconds = Number.isInteger(window.__GREY_OPEN_SECOND) ? window.__GREY_OPEN_SECOND : new Date().getSeconds();
       let initialTrackPending = true;
       let fadeRaf = 0;
@@ -17329,7 +17337,7 @@
         }
       }
 
-      // 首曲按打开网页时的秒数决定；之后固定顺序 1 → 2 → 3 → 4 → 5 → 1 循环。
+      // 首曲按打开网页时的秒数决定；之后固定顺序 1 → 2 → … → 8 → 1 循环。
       function fillNextTrackQueue() {
         playQueue = [];
         if (initialTrackPending) {
