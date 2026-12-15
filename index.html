@@ -15929,8 +15929,8 @@
             float amtPurple = max(dot(rd, sunDirPurple), 0.0001);
 
             // 左：绯红太阳
-            vec3 redHaloCol = vec3(1.00, 0.05, 0.08);
-            vec3 redCoreCol = vec3(1.00, 0.22, 0.16);
+            vec3 redHaloCol = vec3(1.00, 0.04, 0.06);
+            vec3 redCoreCol = vec3(1.00, 0.08, 0.06);
             col += redHaloCol * pow(amtRed, 7.5) * 0.68 * rainSunVis;
             col += redCoreCol * pow(amtRed, 145.0) * 1.10 * rainSunVis;
 
@@ -15943,10 +15943,10 @@
             col += purpleCoreCol * pow(amtPurple, 120.0) * 1.05 * rainSunVis;
 
             // 右：湛蓝太阳
-            vec3 blueHaloCol = vec3(0.02, 0.18, 1.00);
-            vec3 blueCoreCol = vec3(0.05, 0.30, 1.00);
-            col += blueHaloCol * pow(amtBlue, 7.5) * 0.52 * rainSunVis;
-            col += blueCoreCol * pow(amtBlue, 145.0) * 0.92 * rainSunVis;
+            vec3 blueHaloCol = vec3(0.00, 0.10, 1.00);
+            vec3 blueCoreCol = vec3(0.00, 0.18, 1.00);
+            col += blueHaloCol * pow(amtBlue, 7.5) * 0.68 * rainSunVis;
+            col += blueCoreCol * pow(amtBlue, 145.0) * 1.10 * rainSunVis;
 
             // 三阳交汇处的阴雨天际紫霞散射带
             float triBand = exp(-pow((h - 0.16) / 0.18, 2.0)) * (
@@ -16672,9 +16672,9 @@
         if (!isOtherworld) {
           if (isRain) {
             const suns = [
-              { x: w * 0.33 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(255, 56, 44, 0.98)', mid: 'rgba(255, 12, 20, 0.58)', out: 'rgba(255, 12, 20, 0)' },
+              { x: w * 0.33 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(255, 32, 22, 0.98)', mid: 'rgba(255, 0, 8, 0.58)', out: 'rgba(255, 12, 20, 0)' },
               { x: w * 0.50 + panPx * 0.85, y: h * 0.20, r: w * 0.32, core: 'rgba(248, 220, 255, 0.94)', mid: 'rgba(190, 66, 255, 0.46)', out: 'rgba(190, 66, 255, 0)' },
-              { x: w * 0.67 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(44, 114, 255, 0.94)', mid: 'rgba(8, 64, 255, 0.50)', out: 'rgba(8, 64, 255, 0)' }
+              { x: w * 0.67 + panPx * 0.85, y: h * 0.22, r: w * 0.26, core: 'rgba(0, 96, 255, 0.98)', mid: 'rgba(0, 24, 255, 0.58)', out: 'rgba(8, 64, 255, 0)' }
             ];
             for (let s = 0; s < suns.length; s++) {
               const sc = suns[s];
