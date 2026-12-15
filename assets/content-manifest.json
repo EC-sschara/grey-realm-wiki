@@ -4,33 +4,8 @@
     "files":  [
                   {
                       "path":  "index.html",
-                      "size":  981819,
-                      "sha256":  "4d706ecc2cc6699a39703720b547f6e61548bffea0932a5f9d56d2b22adbcfa7"
-                  },
-                  {
-                      "path":  "assets/audio/dyyl-rain-love-dj.mp3",
-                      "size":  2282734,
-                      "sha256":  "efc5741ab0c25578d63afbf4f435a1926c20c4b6e40e5321464f0f01c8cedcbe"
-                  },
-                  {
-                      "path":  "assets/audio/ghostbei-dusk-a-05.mp3",
-                      "size":  4845659,
-                      "sha256":  "7aa840758204ef5ad4123bfad3464ae09abab7b0e958f049fda9dd03bb207565"
-                  },
-                  {
-                      "path":  "assets/audio/mitchie-m-suki-yuki-honki-magic.mp3",
-                      "size":  8474934,
-                      "sha256":  "49fc39245f3fdb6fda6d32d5f77d4c22993ec6ec8987a4dcf6872694e9dd6524"
-                  },
-                  {
-                      "path":  "assets/audio/moss-islands-pt1.mp3",
-                      "size":  7308497,
-                      "sha256":  "7aa0f785ff4eb078f84fc5306a7a77fbf69eefc07662308b33a3b3a2e184864f"
-                  },
-                  {
-                      "path":  "assets/audio/ncrveteranranger-bonelight-sonata.mp3",
-                      "size":  4108638,
-                      "sha256":  "591f2aba28930f30fc1caead8a22937570cc9f1224dc58f09298a895b8fe39e7"
+                      "size":  981769,
+                      "sha256":  "f714a4ccf025a7baae4edb5bb5b0f0db4d1d47c0ed5aa9d57bac79a665c37adb"
                   },
                   {
                       "path":  "assets/characters/peirpont.jpg",
