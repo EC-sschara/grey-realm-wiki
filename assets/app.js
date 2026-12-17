@@ -4016,7 +4016,8 @@
       let lastTime = performance.now();
       let flakes = [];
       let softSprite = null;
-      let lastDrawTime = 0;
+      let lastFrameTime = 0;
+      let frameBudget = 0;
 
       // 缓存柔焦雪粒精灵，避免每帧为每个雪粒重新创建径向渐变
       function buildSoftSprite() {
@@ -4094,12 +4095,17 @@
 
       function render(now) {
         if (!running) return;
-        // 飘雪是缓慢氛围动画，限制在约 30fps，减少与主渲染争抢主线程
-        if (now - lastDrawTime < 1000 / 30) {
-          rafId = requestAnimationFrame(render);
-          return;
+        // 桌面与移动端都按 60fps 预算渲染飘雪：60Hz 屏逐帧，高刷屏自动隔帧。
+        const frameDeltaMs = Math.min(100, Math.max(0, now - lastFrameTime));
+        lastFrameTime = now;
+        if (!reduceMotion.matches) {
+          frameBudget += frameDeltaMs;
+          if (frameBudget < 1000 / 60 - 0.5) {
+            rafId = requestAnimationFrame(render);
+            return;
+          }
+          frameBudget = Math.max(0, frameBudget - 1000 / 60);
         }
-        lastDrawTime = now;
         const dt = Math.min(0.08, Math.max(0.001, (now - lastTime) * 0.001));
         lastTime = now;
         const t = now * 0.001;
@@ -4153,6 +4159,8 @@
           if (!running) {
             running = true;
             lastTime = performance.now();
+            lastFrameTime = lastTime;
+            frameBudget = 0;
             rafId = requestAnimationFrame(render);
           }
         } else {
