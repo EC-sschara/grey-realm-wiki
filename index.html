@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <script src="assets/boot.js?v=cf393bed15"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14100c" />
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>灰境 WIKI · 启明港差分机档案库（精装典藏版）</title>
+  <meta name="description" content="灰境 WIKI · 启明港差分机档案库：蒸汽朋克、魔法、北极雾海与旧大陆余烬的世界设定资料库。" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="assets/site.css?v=9ed97c9a21" />
+  <!-- 精装典藏版视觉加强与字号放大层 -->
+  <meta name="grey-realm-content-rev" content="2">
+  </head>
+<body class="home-active is-booting">
+
+  <noscript>
+    <div class="nojs-fallback" style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#12100e;color:#e8dcc5;padding:48px 24px;font-family:'Noto Serif SC','Songti SC',Georgia,serif;line-height:1.9;">
+      <div style="max-width:760px;margin:40px auto;">
+        <p style="font-size:22px;letter-spacing:.06em;margin:0 0 8px;">灰境 WIKI</p>
+        <p style="font-size:13px;letter-spacing:.2em;color:#d8b162;margin:0 0 26px;">GREY REALM EXPEDITION // ARCHIVE</p>
+        <p>本页需要 JavaScript 才能显示交互式档案。当前环境无法运行脚本，请改读纯文本版：</p>
+        <ul>
+          <li><a href="ai/index.txt" style="color:#d8b162;">纯文本总目 ai/index.txt</a>（全部篇目、分类与摘要）</li>
+          <li><a href="ai/all.txt" style="color:#d8b162;">全库单文件 ai/all.txt</a>（整库正文，文件较大）</li>
+          <li><a href="llms.txt" style="color:#d8b162;">llms.txt</a>（给联网 AI 的站点说明）</li>
+        </ul>
+      </div>
+    </div>
+  </noscript>
+
+  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="档案加载中">
+    <div class="page-loader-shell">
+      <div class="page-loader-kicker">BABBAGE ENGINE NO.2 // PORT-27</div>
+      <div class="page-loader-title">灰境 WIKI</div>
+      <div class="page-loader-sub">GREY REALM EXPEDITION // ARCHIVE</div>
+      <div class="page-loader-track"><span class="page-loader-fill" id="pageLoaderFill"></span></div>
+      <div class="page-loader-status" id="pageLoaderStatus">正在启动差分机…</div>
+    </div>
+  </div>
+
+  <div class="home-ocean" id="homeOcean" aria-hidden="true">
+    <canvas class="home-ocean-canvas" id="homeOceanCanvas" aria-hidden="true"></canvas>
+    <div class="ocean-sea"><div class="ocean-swell"></div></div>
+    <div class="ocean-fog fog-high"></div>
+    <div class="ocean-fog fog-mid"></div>
+    <div class="ocean-fog fog-low"></div>
+  </div>
+<div class="mist-atmosphere" aria-hidden="true"></div>
+  <div class="world-desaturate-veil" aria-hidden="true"></div>
+  <div class="otherworld-ocean" id="otherworldOcean" aria-hidden="true">
+    <div class="otherworld-flip">
+      <div class="ocean-sea"><div class="ocean-swell"></div></div>
+      <div class="ocean-fog fog-high"></div>
+      <div class="ocean-fog fog-mid"></div>
+      <div class="ocean-fog fog-low"></div>
+    </div>
+    <div class="otherworld-sky"></div>
+    <div class="otherworld-eye" aria-hidden="true">
+      <svg viewBox="0 0 360 180" role="presentation">
+        <defs>
+          <radialGradient id="owSocket" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#2a183c" stop-opacity=".58"/>
+            <stop offset="64%" stop-color="#120b1d" stop-opacity=".2"/>
+            <stop offset="100%" stop-color="#0a0610" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="owSclera" cx="50%" cy="48%" r="55%">
+            <stop offset="0%" stop-color="#2c1b42"/>
+            <stop offset="55%" stop-color="#140d20"/>
+            <stop offset="100%" stop-color="#06040a"/>
+          </radialGradient>
+          <radialGradient id="owIris" cx="50%" cy="48%" r="50%">
+            <stop offset="0%" stop-color="#9272b8"/>
+            <stop offset="34%" stop-color="#4a3268"/>
+            <stop offset="70%" stop-color="#1c102a"/>
+            <stop offset="100%" stop-color="#07040b"/>
+          </radialGradient>
+          <linearGradient id="owLid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3a254e" stop-opacity=".92"/>
+            <stop offset="100%" stop-color="#0a0610" stop-opacity=".25"/>
+          </linearGradient>
+          <radialGradient id="owPupil" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f6e7ff"/>
+            <stop offset="32%" stop-color="#cf9bff"/>
+            <stop offset="70%" stop-color="#8b4be0"/>
+            <stop offset="100%" stop-color="#3a1266"/>
+          </radialGradient>
+          <filter id="owPupilGlow" x="-200%" y="-200%" width="500%" height="500%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <filter id="owBlur"><feGaussianBlur stdDeviation="7"/></filter>
+        </defs>
+
+        <ellipse cx="180" cy="94" rx="170" ry="78" fill="url(#owSocket)" filter="url(#owBlur)"/>
+        <path d="M18 90 C78 22 282 22 342 90 C282 158 78 158 18 90 Z" fill="url(#owSclera)" stroke="#0a0610" stroke-width="2"/>
+        <path d="M18 90 C78 22 282 22 342 90" fill="none" stroke="url(#owLid)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M18 90 C78 158 282 158 342 90" fill="none" stroke="#241533" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+
+        <g stroke="#4a2f60" stroke-width=".9" fill="none" opacity=".48">
+          <path d="M44 78 Q80 68 108 82"/>
+          <path d="M46 100 Q84 110 112 98"/>
+          <path d="M316 78 Q280 68 252 82"/>
+          <path d="M314 100 Q276 110 248 98"/>
+          <path d="M74 62 Q104 62 124 76"/>
+          <path d="M286 62 Q256 62 236 76"/>
+        </g>
+
+        <g class="eye-glance">
+          <circle cx="180" cy="90" r="49" fill="url(#owIris)" stroke="#6d4f93" stroke-width="1.6"/>
+          <circle cx="180" cy="90" r="40" fill="none" stroke="#7f61a5" stroke-width=".8" opacity=".55"/>
+          <circle cx="180" cy="90" r="30" fill="none" stroke="#4a3164" stroke-width=".8" opacity=".62"/>
+          <g stroke="#8b6cae" stroke-width=".75" opacity=".42">
+            <path d="M180 50 L180 64"/>
+            <path d="M180 116 L180 130"/>
+            <path d="M140 90 L154 90"/>
+            <path d="M206 90 L220 90"/>
+            <path d="M151 61 L161 71"/>
+            <path d="M209 109 L199 99"/>
+            <path d="M209 71 L199 81"/>
+            <path d="M151 119 L161 109"/>
+            <path d="M132 76 L146 82"/>
+            <path d="M228 104 L214 98"/>
+            <path d="M228 76 L214 82"/>
+            <path d="M132 104 L146 98"/>
+          </g>
+          <ellipse cx="180" cy="90" rx="16" ry="50" fill="#9a57ff" opacity=".22" filter="url(#owBlur)"/>
+          <ellipse cx="180" cy="90" rx="8" ry="45" fill="url(#owPupil)" filter="url(#owPupilGlow)"/>
+          <ellipse cx="180" cy="90" rx="3.2" ry="32" fill="#f3dcff" opacity=".9"/>
+          <ellipse cx="163" cy="69" rx="11" ry="6" fill="#d8c6ee" opacity=".52" transform="rotate(-22 163 69)"/>
+          <circle cx="199" cy="108" r="3" fill="#b9a1d6" opacity=".42"/>
+        </g>
+
+        <path d="M22 88 C82 34 278 34 338 88 C280 68 80 68 22 88 Z" fill="#040207" opacity=".55"/>
+        <path d="M38 76 C95 24 265 24 322 76" fill="none" stroke="#2a183a" stroke-width="2" opacity=".72"/>
+        <path d="M42 106 C100 146 260 146 318 106" fill="none" stroke="#2a183a" stroke-width="1.5" opacity=".5"/>
+      </svg>
+    </div>
+  </div>
+  <div class="mobile-edge-vignette" aria-hidden="true"></div>
+  <div class="otherworld-sigils" id="otherworldSigils" aria-hidden="true"></div>
+  <div class="read-progress-track" aria-hidden="true"><div class="read-progress-fill" id="readProgressFill"></div></div>
+  <button class="back-to-top" id="backToTopBtn" title="返回顶部" aria-label="返回顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
+
+  <!-- 顶部差分机操作铭牌 -->
+  <button class="top-toggle-btn" id="topToggleBtn" title="拉出 / 收起档案分栏" aria-label="拉出或收起档案分栏">☰</button>
+
+  <header class="top-bar">
+    <div class="top-bar-brand">
+      <button class="brand-home-btn" type="button" onclick="switchSector('home')" title="返回首页">
+        <span class="lamp-dot" aria-hidden="true"></span>
+        <span class="brand-title">灰境 WIKI<span class="brand-suffix"> · 启明港差分机档案库</span></span>
+      </button>
+      <span class="brand-code">OUTPOST-27 // BABBAGE ARCHIVE</span>
+    </div>
+    <div class="top-bar-right">
+<button class="top-expand-ticket" id="expandTicketBtn" type="button" aria-controls="ticketCutscene" aria-expanded="false" disabled title="完成海关船票检查后点亮">
+        <span class="top-expand-code">CUSTOMS // TICKET</span>
+        <span class="top-expand-label"><span class="top-expand-dot" aria-hidden="true"></span>展开船票</span>
+      </button>
+      <span class="top-status" id="currentSectorStatus">VIEW: 主页 · 海关封面</span>
+    </div>
+  </header>
+<!-- 遮罩 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- 左侧拉出式分栏 -->
+  <aside class="archive-drawer" id="archiveDrawer" aria-label="差分机档案分栏">
+    <div class="drawer-header">
+      <div class="drawer-title-row">
+        <div class="drawer-plate">
+          <span class="drawer-plate-serial"><span class="engine-jewel" aria-hidden="true"></span>BABBAGE ENGINE NO.2 // PORT-27</span>
+          <span class="drawer-title">⊞ 差分机档案索引</span>
+        </div>
+        <button class="drawer-close-btn" id="drawerCloseBtn">收起 ◂</button>
+      </div>
+      <div class="search-box">
+        <input
+          type="text"
+          id="archiveSearch"
+          class="search-input"
+          placeholder="键入检索词条 // PUNCH-QUERY..."
+        />
+        <button class="search-clear" id="searchClear" title="清空检索">✕</button>
+      </div>
+    </div>
+
+    <div class="drawer-body">
+      <div id="searchResultsBox" class="search-results" style="display:none;"></div>
+
+      <div id="navTreeBox" class="wheel-console">
+        <div class="wheel-header-bar">
+          <span class="wheel-header-title">⚙ 板块主数轮 · SECTOR DRUM</span>
+          <span class="wheel-counter" id="mainWheelCounter">01 / 05</span>
+        </div>
+
+        <!-- 主板块 3D 圆柱转轮（左啮合齿轮系 + 右游标刻度 + 玻璃读数窗） -->
+        <div class="drum-frame" id="mainDrumFrame" tabindex="0" aria-label="板块主转轮，支持滚轮、拖拽或点击旋转">
+          <div class="drum-gear-rail" aria-hidden="true">
+            <!-- 上钢质副齿轮（纯平无光影，与主轮反向啮合） -->
+            <svg class="drum-side-pinion top" id="drumPinionTop" viewBox="0 0 40 40" fill="none">
+              <path d="M18 3 H22 L23 8 H17 Z M18 37 H22 L23 32 H17 Z M3 18 V22 L8 23 V17 Z M37 18 V22 L32 23 V17 Z M7 10 L10 7 L14 11 L11 14 Z M33 30 L30 33 L26 29 L29 26 Z M30 7 L33 10 L29 14 L26 11 Z M10 33 L7 30 L11 26 L14 29 Z" fill="#8b8172"/>
+              <circle cx="20" cy="20" r="12" fill="#231e18" stroke="#8b8172" stroke-width="3"/>
+              <circle cx="20" cy="20" r="4.5" fill="#120e0b" stroke="#c89f4e" stroke-width="1.4"/>
+            </svg>
+            <!-- 中央主黄铜主动轮（纯平无光影） -->
+            <svg class="drum-side-gear" id="drumSideGear" viewBox="0 0 60 60" fill="none">
+              <path d="M27 3 H33 L34.5 11 H25.5 Z M27 57 H33 L34.5 49 H25.5 Z M3 27 V33 L11 34.5 V25.5 Z M57 27 V33 L49 34.5 V25.5 Z
+                       M10.5 14.5 L14.5 10.5 L20.5 16.5 L16.5 20.5 Z M49.5 45.5 L45.5 49.5 L39.5 43.5 L43.5 39.5 Z
+                       M45.5 10.5 L49.5 14.5 L43.5 20.5 L39.5 16.5 Z M14.5 49.5 L10.5 45.5 L16.5 39.5 L20.5 43.5 Z" fill="#d4aa52"/>
+              <circle cx="30" cy="30" r="19" fill="#211910" stroke="#d4aa52" stroke-width="4.2"/>
+              <circle cx="30" cy="30" r="12" stroke="#d4aa52" stroke-width="1" stroke-dasharray="3 2.5" opacity="0.72"/>
+              <path d="M30 13 V47 M13 30 H47" stroke="#d4aa52" stroke-width="2.4"/>
+              <circle cx="30" cy="30" r="5.5" fill="#130e09" stroke="#e4bd67" stroke-width="2"/>
+            </svg>
+            <!-- 下钢质副齿轮（纯平无光影） -->
+            <svg class="drum-side-pinion bottom" id="drumPinionBottom" viewBox="0 0 40 40" fill="none">
+              <path d="M18 3 H22 L23 8 H17 Z M18 37 H22 L23 32 H17 Z M3 18 V22 L8 23 V17 Z M37 18 V22 L32 23 V17 Z M7 10 L10 7 L14 11 L11 14 Z M33 30 L30 33 L26 29 L29 26 Z M30 7 L33 10 L29 14 L26 11 Z M10 33 L7 30 L11 26 L14 29 Z" fill="#8b8172"/>
+              <circle cx="20" cy="20" r="12" fill="#231e18" stroke="#8b8172" stroke-width="3"/>
+              <circle cx="20" cy="20" r="4.5" fill="#120e0b" stroke="#c89f4e" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="drum-vernier-rail" aria-hidden="true"></div>
+          <div class="drum-reading-window" id="mainReadingWindow" aria-hidden="true"></div>
+          <div class="drum-stage" id="mainDrumStage"></div>
+          <div class="drum-vignette" aria-hidden="true"></div>
+        </div>
+
+        <div class="drum-controls">
+          <button class="drum-ctrl-btn" id="mainWheelPrev" title="向上拨轮">▲ 上旋</button>
+          <button class="drum-ctrl-btn primary" id="mainWheelOpen">调取本卷 ▸</button>
+          <button class="drum-ctrl-btn" id="mainWheelNext" title="向下拨轮">▼ 下旋</button>
+        </div>
+
+        <!-- 联动子目转轮 -->
+        <div class="subdrum-panel">
+          <div class="wheel-header-bar">
+            <span class="wheel-header-title">
+              <svg class="sub-mini-gear" id="subDrumGear" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M10.5 2 H13.5 L14 5.5 H10 Z M10.5 22 H13.5 L14 18.5 H10 Z M2 10.5 V13.5 L5.5 14 V10 Z M22 10.5 V13.5 L18.5 14 V10 Z M4.5 6.5 L6.5 4.5 L9 7 L7 9 Z M19.5 17.5 L17.5 19.5 L15 17 L17 15 Z M17.5 4.5 L19.5 6.5 L17 9 L15 7 Z M6.5 19.5 L4.5 17.5 L7 15 L9 17 Z" fill="#e6c169"/>
+                <circle cx="12" cy="12" r="6" fill="#1b150e" stroke="#f2cf7c" stroke-width="2"/>
+                <circle cx="12" cy="12" r="2.2" fill="#d94c38"/>
+              </svg>
+              <span id="subWheelLabel">卷宗子目数轮 · SUB-INDEX</span>
+            </span>
+            <span class="wheel-counter" id="subWheelCounter">-- / --</span>
+          </div>
+          <div class="subdrum-frame" id="subDrumFrame" tabindex="0" aria-label="子目转轮，支持滚轮或点击直达档案">
+            <div class="subdrum-window" id="subDrumWindow" aria-hidden="true"></div>
+            <div class="subdrum-stage" id="subDrumStage"></div>
+            <div class="subdrum-vignette" aria-hidden="true"></div>
+          </div>
+          <div class="drum-controls" id="subDrumControls">
+            <button class="drum-ctrl-btn" id="subWheelPrev">▲ 上一项</button>
+            <button class="drum-ctrl-btn primary" id="subWheelJump">直达该条目 ▸</button>
+            <button class="drum-ctrl-btn" id="subWheelNext">▼ 下一项</button>
+          </div>
+        </div>
+
+        <div class="wheel-tip">悬停数轮滚轮 / 拖拽 / 点击条目均可拨动传动齿轮</div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <span id="drawerEngineVer">BABBAGE-ENGINE GR-09.1</span>
+      <span>BRASS DIFFERENCE INDEX</span>
+    </div>
+  </aside>
+
+  <!-- 主内容舞台 -->
+  <main class="main-stage">
+
+    <!-- 档案正文由 data/library.js 注入；请编辑 content/sections 后运行 build.py 重新生成 -->
+
+  </main>
+
+  <!-- 观海模式专属悬浮「回去」按钮（隐藏所有 UI 后仅保留此按钮） -->
+  <button class="ocean-toggle-btn ocean-return-btn" id="exitOceanBtn" type="button" aria-label="返回灰境 WIKI 界面">
+    <span class="ocean-toggle-code">ARCHIVE // RETURN</span>
+    <span class="ocean-toggle-label"><span class="ocean-toggle-dot" aria-hidden="true"></span>回去</span>
+  </button>
+
+  <!-- 船票 3D 褐色金饰文件夹过场动画与金色流光粒子画布 -->
+  <canvas class="ticket-fx-canvas" id="ticketFxCanvas" aria-hidden="true"></canvas>
+  <div class="ticket-cutscene" id="ticketCutscene" role="dialog" aria-modal="true" aria-labelledby="ticketCutsceneTitle" aria-hidden="true">
+    <div class="ticket-backdrop" aria-hidden="true"></div>
+    <div class="ticket-3d-stage">
+      <div class="leather-folio-3d" id="leatherFolio3d">
+        <!-- 底层褐色硬皮夹板 + 四角金饰 + 顶部黄铜票夹 + 船票正文 -->
+        <div class="folio-back-board">
+          <span class="folio-gold-corner tl" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <defs>
+                <linearGradient id="folioGoldGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fff1bc"/>
+                  <stop offset="45%" stop-color="#dfb256"/>
+                  <stop offset="100%" stop-color="#875d1c"/>
+                </linearGradient>
+              </defs>
+              <path d="M2 44V8C2 4.7 4.7 2 8 2H44V8H12C9.8 8 8 9.8 8 12V44H2Z" fill="url(#folioGoldGrad)"/>
+              <path d="M12 34V14C12 12.9 12.9 12 14 12H34" stroke="#f7dc92" stroke-width="1.4" opacity="0.88"/>
+              <path d="M16 24C16 19.6 19.6 16 24 16" stroke="#fae4a6" stroke-width="1.2" opacity="0.78"/>
+              <circle cx="7" cy="7" r="2.2" fill="#4f330a"/>
+              <circle cx="7" cy="7" r="1.2" fill="#fff3c6"/>
+            </svg>
+          </span>
+          <span class="folio-gold-corner tr" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M2 44V8C2 4.7 4.7 2 8 2H44V8H12C9.8 8 8 9.8 8 12V44H2Z" fill="url(#folioGoldGrad)"/>
+              <path d="M12 34V14C12 12.9 12.9 12 14 12H34" stroke="#f7dc92" stroke-width="1.4" opacity="0.88"/>
+              <path d="M16 24C16 19.6 19.6 16 24 16" stroke="#fae4a6" stroke-width="1.2" opacity="0.78"/>
+              <circle cx="7" cy="7" r="2.2" fill="#4f330a"/>
+              <circle cx="7" cy="7" r="1.2" fill="#fff3c6"/>
+            </svg>
+          </span>
+          <span class="folio-gold-corner bl" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M2 44V8C2 4.7 4.7 2 8 2H44V8H12C9.8 8 8 9.8 8 12V44H2Z" fill="url(#folioGoldGrad)"/>
+              <path d="M12 34V14C12 12.9 12.9 12 14 12H34" stroke="#f7dc92" stroke-width="1.4" opacity="0.88"/>
+              <path d="M16 24C16 19.6 19.6 16 24 16" stroke="#fae4a6" stroke-width="1.2" opacity="0.78"/>
+              <circle cx="7" cy="7" r="2.2" fill="#4f330a"/>
+              <circle cx="7" cy="7" r="1.2" fill="#fff3c6"/>
+            </svg>
+          </span>
+          <span class="folio-gold-corner br" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M2 44V8C2 4.7 4.7 2 8 2H44V8H12C9.8 8 8 9.8 8 12V44H2Z" fill="url(#folioGoldGrad)"/>
+              <path d="M12 34V14C12 12.9 12.9 12 14 12H34" stroke="#f7dc92" stroke-width="1.4" opacity="0.88"/>
+              <path d="M16 24C16 19.6 19.6 16 24 16" stroke="#fae4a6" stroke-width="1.2" opacity="0.78"/>
+              <circle cx="7" cy="7" r="2.2" fill="#4f330a"/>
+              <circle cx="7" cy="7" r="1.2" fill="#fff3c6"/>
+            </svg>
+          </span>
+
+          <div class="folio-brass-clip" aria-hidden="true">
+            <span class="folio-clip-stamp">PORT-27</span>
+          </div>
+
+          <div class="folio-ticket-nest">
+            <div class="folio-paper-scroll">
+              <div class="folio-ticket-header">
+                <span id="ticketCutsceneTitle">NEW WORLD CUSTOMS // 启明港海关通行船票</span>
+                <span class="folio-ticket-badge">第 27 号前哨站 · PORT DAWN</span>
+              </div>
+              <article class="welcome-folio">
+                <p>北极航道上那永不消散的迷雾，像一道灰白色的、绵延万里的巨墙，横亘在旧世界与新世界之间。穿过它，仿佛经历了一场时空的剥离。旧世界湿冷的海风、嘈杂的码头钟声，都被那浓稠的、仿佛能吸收一切声音和光线的雾霭所吞噬。当船只终于挣脱那片混沌，眼前豁然开朗一天空是那种旧世界难以想象的、澄澈的蔚蓝，带着一丝属于新世界的、陌生的清冷。远方，墨绿色的海岸线蜿蜒起伏，那是新世界，足以作为基石蕴养出一个海洋帝国，也是无数机遇与危险并存的未驯之地。</p>
+                <p>启明港，就坐落在这片大陆东海岸的一处天然深水湾旁。作为新世界的数百个前哨站之一，它规模庞大，职能明确：向内陆延伸的矿脉是它的心脏，源源不断的优质铁矿和伴生奇物从这里被开采出来，通过吱吱作响的矿车运往海湾边的码头，再由那些扬起桅杆干帆的运输船队，沿着神秘的北极航线，输送到旧世界永不餍足的巨口之中。</p>
+                <p class="welcome-salutation">欢迎，旅者，这里是新世界第27号前哨站——启明港的海关，下船前请检查您的船票。我们欢迎所有来自旧大陆的骑士、商人、巫师。远东的贵客以及异界来客也请稍事休息，我们将为您备好翻译术的卷轴。</p>
+                <!-- 启明港海关朱红验讫印章 -->
+                <svg class="customs-seal" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle cx="60" cy="60" r="54" fill="none" stroke="#942d24" stroke-width="3.2" />
+                  <circle cx="60" cy="60" r="47" fill="none" stroke="#942d24" stroke-width="1.2" stroke-dasharray="3 2.5" />
+                  <circle cx="60" cy="60" r="31" fill="none" stroke="#942d24" stroke-width="1.5" />
+                  <text x="60" y="34" text-anchor="middle" fill="#942d24" font-size="9.5" font-family="serif" font-weight="700" letter-spacing="2">启明港海关</text>
+                  <text x="60" y="57" text-anchor="middle" fill="#942d24" font-size="14" font-family="serif" font-weight="700" letter-spacing="3">验 讫</text>
+                  <text x="60" y="73" text-anchor="middle" fill="#942d24" font-size="8" font-family="monospace" font-weight="700" letter-spacing="1.2">PORT-27</text>
+                  <text x="60" y="96" text-anchor="middle" fill="#942d24" font-size="8.5" font-family="monospace" letter-spacing="1.5">CUSTOMS PASS</text>
+                </svg>
+              </article>
+            </div>
+            <div class="folio-cover-shadow" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- 3D 铰链前封面（深褐色压纹皮革 + 鎏金包角、烫金海关纹章与黄铜搭扣） -->
+        <div class="folio-cover-hinge" aria-hidden="true">
+          <div class="folio-cover-face folio-cover-front">
+            <div class="folio-spine-bands">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="folio-gold-corner tl">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M2 44V8C2 4.7 4.7 2 8 2H44V8H12C9.8 8 8 9.8 8 12V44H2Z" fill="url(#folioGoldGrad)"/>
+                <path d="M12 34V14C12 12.9 12.9 12 14 12H34" stroke="#f7dc92" stroke-width="1.4" opacity="0.88"/>
+                <path d="M16 24C16 19.6 19.6 16 24 16" stroke="#fae4a6" stroke-width="1.2" opacity="0.78"/>
+                <circle cx="7" cy="7" r="2.2" fill="#4f330a"/>
+                <circle cx="7" cy="7" r="1.2" fill="#fff3c6"/>
+              </svg>
+            </span>
+            <span class="folio-gold-corner tr">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M2 44V8C2 4.7 4.7 2 8 2H44V8H12C9.8 8 8 9.8 8 12V44H2Z" fill="url(#folioGoldGrad)"/>
+                <path d="M12 34V14C12 12.9 12.9 12 14 12H34" stroke="#f7dc92" stroke-width="1.4" opacity="0.88"/>
+                <path d="M16 24C16 19.6 19.6 16 24 16" stroke="#fae4a6" stroke-width="1.2" opacity="0.78"/>
+                <circle cx="7" cy="7" r="2.2" fill="#4f330a"/>
+                <circle cx="7" cy="7" r="1.2" fill="#fff3c6"/>
+              </svg>
+            </span>
+            <span class="folio-gold-corner bl">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M2 44V8C2 4.7 4.7 2 8 2H44V8H12C9.8 8 8 9.8 8 12V44H2Z" fill="url(#folioGoldGrad)"/>
+                <path d="M12 34V14C12 12.9 12.9 12 14 12H34" stroke="#f7dc92" stroke-width="1.4" opacity="0.88"/>
+                <path d="M16 24C16 19.6 19.6 16 24 16" stroke="#fae4a6" stroke-width="1.2" opacity="0.78"/>
+                <circle cx="7" cy="7" r="2.2" fill="#4f330a"/>
+                <circle cx="7" cy="7" r="1.2" fill="#fff3c6"/>
+              </svg>
+            </span>
+            <span class="folio-gold-corner br">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M2 44V8C2 4.7 4.7 2 8 2H44V8H12C9.8 8 8 9.8 8 12V44H2Z" fill="url(#folioGoldGrad)"/>
+                <path d="M12 34V14C12 12.9 12.9 12 14 12H34" stroke="#f7dc92" stroke-width="1.4" opacity="0.88"/>
+                <path d="M16 24C16 19.6 19.6 16 24 16" stroke="#fae4a6" stroke-width="1.2" opacity="0.78"/>
+                <circle cx="7" cy="7" r="2.2" fill="#4f330a"/>
+                <circle cx="7" cy="7" r="1.2" fill="#fff3c6"/>
+              </svg>
+            </span>
+
+            <div class="folio-crest-wrap">
+              <svg class="folio-crest-svg" viewBox="0 0 120 120" fill="none">
+                <circle cx="60" cy="60" r="52" stroke="url(#folioGoldGrad)" stroke-width="2.4"/>
+                <circle cx="60" cy="60" r="45" stroke="#e8c36e" stroke-width="1" stroke-dasharray="3 3" opacity="0.8"/>
+                <polygon points="60,18 65,48 96,60 65,72 60,102 55,72 24,60 55,48" fill="url(#folioGoldGrad)" opacity="0.86"/>
+                <circle cx="60" cy="60" r="14" fill="#321c0e" stroke="#f7dc92" stroke-width="1.8"/>
+                <path d="M60 49V71M52 57H68M53 68C55 71 65 71 67 68" stroke="#fae4a6" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <span class="folio-cover-kicker">OUTPOST-27 // NEW WORLD CUSTOMS</span>
+              <h2 class="folio-cover-title">启明港海关船票夹</h2>
+              <span class="folio-cover-rule"></span>
+              <span class="folio-cover-sub">ARCTIC PASSAGE BOARDING DOSSIER</span>
+            </div>
+
+            <span class="folio-clasp"></span>
+          </div>
+          <div class="folio-cover-face folio-cover-back"></div>
+        </div>
+      </div>
+
+      <div class="ticket-actions" id="ticketActions">
+        <button class="ticket-complete-btn ticket-open-btn" id="openTicketFolioBtn" type="button">
+          <span class="ticket-complete-code">CUSTOMS // INSPECT</span>
+          <span class="ticket-complete-label"><span class="ticket-complete-dot" aria-hidden="true"></span>打开船票</span>
+        </button>
+        <button class="ticket-complete-btn ticket-done-btn" id="completeTicketBtn" type="button">
+          <span class="ticket-complete-code">CUSTOMS // VERIFIED</span>
+          <span class="ticket-complete-label"><span class="ticket-complete-dot" aria-hidden="true"></span>完成检查</span>
+        </button>
+      </div>
+    </div>
+  </div>
+<script src="data/library.js?v=f00e8525a8"></script>
+  <script src="assets/app.js?v=0e19005be0"></script>
+</body>
+</html>

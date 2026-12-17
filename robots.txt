@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://EC-sschara.github.io/grey-realm-wiki/sitemap.xml
