@@ -2638,20 +2638,20 @@
             vec3 deepNormal =
               vec3(0.015, 0.145, 0.255) * mDay +
               vec3(0.42, 0.69, 0.88) * mSnow +
-              vec3(0.075, 0.052, 0.118) * mDusk +
+              vec3(0.105, 0.018, 0.026) * mDusk +
               vec3(0.008, 0.022, 0.056) * mNight +
               vec3(0.032, 0.042, 0.095) * mRain;
             vec3 shallowNormal =
               vec3(0.055, 0.42, 0.54) * mDay +
               vec3(0.76, 0.91, 0.99) * mSnow +
-              vec3(0.28, 0.14, 0.17) * mDusk +
+              vec3(0.50, 0.12, 0.10) * mDusk +
               vec3(0.035, 0.095, 0.165) * mNight +
               vec3(0.14, 0.12, 0.26) * mRain;
             vec3 deepWater = mix(deepNormal, vec3(0.095, 0.038, 0.175), ow);
             vec3 shallowTint = mix(shallowNormal, vec3(0.27, 0.12, 0.44), ow);
             float crestFactor = smoothstep(0.38, 1.32, hC);
             float sssBase = clamp(dot(V, -sunDir + nrm * 0.45), 0.0001, 1.0);
-            float sssScale = 0.85 * mDay + 0.72 * mSnow + 0.58 * mDusk + 0.28 * mNight + 0.52 * mRain;
+            float sssScale = 0.85 * mDay + 0.72 * mSnow + 0.74 * mDusk + 0.28 * mNight + 0.52 * mRain;
             float sss = pow(sssBase, 3.0) * crestFactor * sssScale * sunVisSea;
             vec3 waterBody = mix(deepWater, shallowTint, clamp(crestFactor * 0.62 + sss + iceFreeze * 0.36, 0.0, 1.0));
 
@@ -2660,7 +2660,7 @@
             vec3 reflTintNormal =
               vec3(0.98, 1.00, 1.02) * mDay +
               vec3(0.92, 0.98, 1.04) * mSnow +
-              vec3(1.04, 0.90, 0.82) * mDusk +
+              vec3(1.04, 0.62, 0.50) * mDusk +
               vec3(0.86, 0.94, 1.08) * mNight +
               vec3(0.94, 0.88, 1.04) * mRain;
             vec3 reflTint = mix(reflTintNormal, vec3(0.86, 0.72, 1.00), ow);
@@ -2759,7 +2759,7 @@
               float specSharp = pow(NdotH, 220.0) * (1.75 * mDay + 1.55 * mSnow + 2.05 * mDusk + 1.25 * mNight) * distFade;
               vec3 specTint =
                 vec3(1.00, 0.97, 0.88) * daySunny +
-                vec3(1.00, 0.68, 0.36) * mDusk +
+                vec3(1.00, 0.42, 0.30) * mDusk +
                 vec3(0.76, 0.88, 1.00) * mNight;
               seaCol += specTint * (specBroad + specSharp) * sunVisSea;
             }
@@ -2799,12 +2799,12 @@
               vec3 foamDarkNormal =
                 vec3(0.68, 0.84, 0.90) * mDay +
                 vec3(0.82, 0.92, 0.98) * mSnow +
-                vec3(0.64, 0.44, 0.42) * mDusk +
+                vec3(0.56, 0.30, 0.30) * mDusk +
                 vec3(0.16, 0.24, 0.36) * mNight +
                 vec3(0.36, 0.34, 0.52) * mRain;
               vec3 foamBrightNormal =
                 vec3(0.97, 0.99, 1.00) * daySunny +
-                vec3(0.98, 0.78, 0.58) * mDusk +
+                vec3(0.98, 0.66, 0.57) * mDusk +
                 vec3(0.46, 0.58, 0.76) * mNight +
                 vec3(0.76, 0.72, 0.92) * mRain;
               vec3 foamDark = mix(foamDarkNormal, vec3(0.66, 0.52, 0.84), ow);
@@ -3224,6 +3224,11 @@
           seaGrad.addColorStop(0.18, '#b8dff8');
           seaGrad.addColorStop(0.55, '#7dbbe6');
           seaGrad.addColorStop(1, '#4c88b8');
+        } else if (isDusk) {
+          seaGrad.addColorStop(0, '#963c3b');
+          seaGrad.addColorStop(0.14, '#722529');
+          seaGrad.addColorStop(0.48, '#43141b');
+          seaGrad.addColorStop(1, '#1c070c');
         } else {
           seaGrad.addColorStop(0, isOtherworld ? '#8d6eb4' : '#8e9aa3');
           seaGrad.addColorStop(0.14, isOtherworld ? '#4f2a7c' : '#50606b');
@@ -3329,9 +3334,9 @@
             ctx2d.lineTo(w, h);
             ctx2d.closePath();
 
-            const shadeR = isOtherworld ? Math.round(112 - persp * 82) : Math.round(118 - persp * 94);
-            const shadeG = isOtherworld ? Math.round(76 - persp * 64) : Math.round(130 - persp * 96);
-            const shadeB = isOtherworld ? Math.round(158 - persp * 108) : Math.round(138 - persp * 95);
+            const shadeR = isOtherworld ? Math.round(112 - persp * 82) : (isDusk ? Math.round(164 - persp * 124) : Math.round(118 - persp * 94));
+            const shadeG = isOtherworld ? Math.round(76 - persp * 64) : (isDusk ? Math.round(50 - persp * 36) : Math.round(130 - persp * 96));
+            const shadeB = isOtherworld ? Math.round(158 - persp * 108) : (isDusk ? Math.round(48 - persp * 34) : Math.round(138 - persp * 95));
             ctx2d.fillStyle = `rgba(${shadeR}, ${shadeG}, ${shadeB}, ${0.38 + persp * 0.48})`;
             ctx2d.fill();
 
