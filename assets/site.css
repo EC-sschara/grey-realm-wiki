@@ -4803,10 +4803,6 @@
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.8s ease, visibility 0.8s ease;
-      background:
-        radial-gradient(ellipse at 72% 15%, rgba(247, 250, 252, 0.26), transparent 30%),
-        linear-gradient(180deg, #b9bec2 0%, #a6acb1 18%, #8c9399 32%, #767e85 38%, #5b656d 44%, #3d474f 58%, #20272d 82%, #14191e 100%);
-      box-shadow: inset 0 0 160px rgba(8, 10, 12, 0.45);
     }
     body.home-active .home-ocean,
     body.otherworld-active .home-ocean,
@@ -4823,115 +4819,6 @@
       display: block;
       pointer-events: none;
     }
-    .home-ocean.is-canvas-ready {
-      box-shadow: none;
-    }
-    .home-ocean.is-canvas-ready > .ocean-sea,
-    .home-ocean.is-canvas-ready > .ocean-fog {
-      display: none;
-    }
-    .ocean-sea {
-      position: absolute;
-      left: -3%;
-      right: -3%;
-      top: 38%;
-      bottom: -4%;
-      overflow: hidden;
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(216, 226, 233, 0.3), transparent 34%),
-        linear-gradient(180deg, rgba(107, 119, 128, 0.2) 0%, rgba(79, 89, 98, 0.72) 12%, #3b4650 40%, #20272d 100%);
-      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 6%, #000 20%, #000 100%);
-      mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.35) 6%, #000 20%, #000 100%);
-    }
-    .ocean-sea::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        repeating-radial-gradient(ellipse at 50% 118%, rgba(255, 255, 255, 0.13) 0 1px, transparent 2px 36px),
-        repeating-linear-gradient(171deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 14px),
-        repeating-linear-gradient(187deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 22px);
-      opacity: 0.78;
-      animation: sea-swell 9s ease-in-out infinite alternate;
-    }
-    .ocean-sea::after {
-      content: "";
-      position: absolute;
-      left: -10%;
-      right: -10%;
-      bottom: -12%;
-      height: 54%;
-      background:
-        radial-gradient(ellipse at 22% 32%, rgba(238, 244, 248, 0.16), transparent 36%),
-        radial-gradient(ellipse at 76% 46%, rgba(238, 244, 248, 0.13), transparent 40%),
-        repeating-linear-gradient(174deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 18px);
-      border-radius: 46% 54% 0 0 / 18% 22% 0 0;
-      opacity: 0.7;
-      animation: sea-roll 12s ease-in-out infinite alternate;
-    }
-    .ocean-fog {
-      position: absolute;
-      left: -25%;
-      width: 150%;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(28px);
-      background: radial-gradient(ellipse at 50% 50%, rgba(238, 243, 246, 0.68) 0%, rgba(203, 211, 217, 0.3) 44%, transparent 72%);
-    }
-    .fog-high {
-      top: -4%;
-      height: 31%;
-      opacity: 0.62;
-      animation: fog-drift 30s ease-in-out infinite alternate;
-    }
-    .fog-mid {
-      top: 8%;
-      height: 27%;
-      opacity: 0.58;
-      animation: fog-drift 38s ease-in-out infinite alternate-reverse;
-    }
-    .fog-low {
-      top: 21%;
-      height: 31%;
-      opacity: 0.58;
-      animation: fog-drift 26s ease-in-out infinite alternate;
-    }
-    @keyframes fog-drift {
-      0% { transform: translate3d(-3%, 0, 0) scale(1); }
-      100% { transform: translate3d(4%, 2%, 0) scale(1.08); }
-    }
-    .ocean-swell {
-      position: absolute;
-      left: -12%;
-      right: -12%;
-      bottom: -20%;
-      height: 62%;
-      border-radius: 48% 52% 0 0 / 24% 30% 0 0;
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0) 38%),
-        radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.12), transparent 60%);
-      opacity: 0.6;
-      animation: wave-heave 8s ease-in-out infinite alternate;
-    }
-    @keyframes sea-swell {
-      0% { transform: translateY(12px) scaleY(1); }
-      100% { transform: translateY(-46px) scaleY(1.04); }
-    }
-    @keyframes sea-roll {
-      0% { transform: translateY(22px) scaleX(1.01) rotate(-0.25deg); }
-      100% { transform: translateY(-64px) scaleX(1.09) rotate(0.25deg); }
-    }
-    @keyframes wave-heave {
-      0% { transform: translateY(34px) scaleX(1.02) scaleY(1); }
-      100% { transform: translateY(-58px) scaleX(1.07) scaleY(1.03); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ocean-sea::before,
-      .ocean-sea::after,
-      .ocean-swell,
-      .ocean-fog { animation: none; }
-    }
-
 /* ===== extracted style block 30  ===== */
 /* 海洋背景固定在内容层之下 */
     .main-stage {
@@ -5702,88 +5589,6 @@
     }
 
 /* ===== extracted style block 32  ===== */
-/* 异界：非倒挂深紫海面与浅紫流雾（WebGL/2D 引擎渲染时隐藏旧版静态 DOM 兜底层） */
-    .otherworld-ocean {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 1.2s ease, visibility 1.2s ease;
-    }
-    body.otherworld-active .otherworld-ocean {
-      opacity: 1;
-      visibility: visible;
-    }
-    body.ocean-engine-ready .otherworld-ocean {
-      display: none;
-    }
-    .otherworld-flip {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse at 72% 15%, rgba(232, 210, 255, 0.28), transparent 34%),
-        linear-gradient(180deg, #b8a4d6 0%, #9c86be 20%, #7d67a1 34%, #5e4782 40%, #3d2464 56%, #22103d 82%, #130724 100%);
-    }
-    .otherworld-flip .ocean-sea {
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(196, 154, 255, 0.28), transparent 32%),
-        linear-gradient(180deg, rgba(78, 45, 118, 0.35) 0%, rgba(55, 28, 92, 0.86) 14%, #2c1550 42%, #170a2c 100%);
-    }
-    .otherworld-flip .ocean-sea::before {
-      background:
-        repeating-radial-gradient(ellipse at 50% 118%, rgba(205, 170, 255, 0.17) 0 1px, transparent 2px 36px),
-        repeating-linear-gradient(171deg, rgba(190, 150, 255, 0.12) 0 1px, transparent 1px 14px),
-        repeating-linear-gradient(187deg, rgba(8, 3, 18, 0.24) 0 1px, transparent 1px 22px);
-    }
-    .otherworld-flip .ocean-sea::after {
-      background:
-        radial-gradient(ellipse at 22% 32%, rgba(214, 184, 255, 0.2), transparent 36%),
-        radial-gradient(ellipse at 76% 46%, rgba(214, 184, 255, 0.16), transparent 40%),
-        repeating-linear-gradient(174deg, rgba(210, 178, 255, 0.12) 0 1px, transparent 1px 18px);
-    }
-    .otherworld-flip .ocean-swell {
-      background:
-        linear-gradient(180deg, rgba(214, 180, 255, 0.14) 0%, rgba(214, 180, 255, 0) 38%),
-        radial-gradient(ellipse at 50% 100%, rgba(214, 180, 255, 0.16), transparent 60%);
-    }
-    .otherworld-flip .ocean-fog {
-      background: radial-gradient(ellipse at 50% 50%, rgba(226, 206, 255, 0.58) 0%, rgba(176, 144, 224, 0.3) 44%, transparent 72%);
-    }
-    .otherworld-sky {
-      display: none;
-    }
-    .otherworld-eye {
-      position: absolute;
-      left: 50%;
-      top: 22%;
-      width: clamp(260px, 32vw, 440px);
-      height: auto;
-      transform: translate(-50%, -50%);
-      opacity: 0;
-      filter: blur(4px) drop-shadow(0 0 42px rgba(198, 130, 255, 0.65));
-      transition: opacity 1.4s ease;
-    }
-    body.otherworld-active.ocean-view-mode .otherworld-eye {
-      opacity: 0.72;
-    }
-    .otherworld-eye svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      overflow: visible;
-    }
-    .eye-glance {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: eye-glance 14s ease-in-out infinite alternate;
-    }
-    @keyframes eye-glance {
-      0%, 42% { transform: translateX(-1.6px); }
-      58%, 100% { transform: translateX(1.6px); }
-    }
     /* 异界板块半透明，让深紫海洋与浅紫流雾透出来 */
     body.otherworld-active .sector-banner,
     body.otherworld-active .rules-group-chassis {
@@ -5796,16 +5601,7 @@
       backdrop-filter: blur(1.5px);
       -webkit-backdrop-filter: blur(1.5px);
     }
-    @media (max-width: 700px) {
-      .otherworld-eye {
-        width: 210px;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .otherworld-ocean,
-      .otherworld-eye { transition: none; }
-      .eye-glance { animation: none; }
-    }
+
 
 /* ===== extracted style block 33  ===== */
 /* 顶栏右上角「展开船票」按钮：初始未点亮，待金光飞入后点亮 */
@@ -8144,24 +7940,8 @@ body.is-booting { overflow: hidden; }
       letter-spacing: 0.16em;
       color: #aa9678;
     }
-    .page-loader-track {
-      position: relative;
-      height: 7px;
-      margin: 34px 0 14px;
-      border: 1px solid rgba(197, 150, 66, 0.4);
-      background: rgba(9, 8, 7, 0.82);
-      box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.75);
-      overflow: hidden;
-    }
-    .page-loader-fill {
-      display: block;
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #6f5122 0%, #c29545 55%, #ffe3a1 100%);
-      box-shadow: 0 0 14px rgba(226, 170, 72, 0.45);
-      transition: width 0.18s ease;
-    }
     .page-loader-status {
+      margin-top: 36px;
       min-height: 1.4em;
       font-family: var(--font-mono);
       font-size: 0.7rem;
@@ -8174,470 +7954,2246 @@ body.is-booting { overflow: hidden; }
       pointer-events: none;
     }
 
-/* ===== extracted style block 46 id="taint-style-v2" ===== */
-/* 异界寄染 · 黑潮涡旋 / 旧铜青苔（重做版） */
+/* ===== extracted style block 46 id="taint-style-v3" ===== */
+/* 异界寄染 · 黑潮蚀匣（轻量化紧致重构版） */
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) {
-      --taint-void: #0c0610;
-      --taint-ink: #1b1023;
-      --taint-jade: #714f8a;
-      --taint-jade-light: #b49dc4;
-      --taint-brass: #9c5cc9;
-      --taint-brass-light: #c99aea;
-      --taint-bone: #dfd2e9;
+      --taint-void: #0d0812;
+      --taint-ink: #271e30;
+      --taint-muted: #5a4969;
+      --taint-accent: #7a46a8;
+      --taint-accent-bright: #cfa4f2;
+      --taint-accent-deep: #4c266e;
       position: relative;
       isolation: isolate;
       overflow: hidden;
-      padding: 9px;
-      border: 1px solid rgba(147, 118, 167, 0.42);
+      contain: layout style paint;
+      padding: 6px;
+      border: 1px solid rgba(168, 118, 214, 0.44);
       background:
-        radial-gradient(circle at 8% 10%, rgba(92, 56, 118, 0.32), transparent 34%),
-        radial-gradient(circle at 92% 90%, rgba(32, 15, 45, 0.52), transparent 42%),
-        repeating-linear-gradient(135deg, rgba(151, 123, 171, 0.04) 0 1px, transparent 1px 11px),
-        linear-gradient(158deg, #1c1025 0%, #110817 46%, #060309 100%);
+        radial-gradient(circle at 6% 4%, rgba(124, 72, 172, 0.24), transparent 36%),
+        radial-gradient(circle at 96% 96%, rgba(82, 42, 122, 0.22), transparent 38%),
+        linear-gradient(160deg, #180f22 0%, #100918 52%, #0a0610 100%);
       box-shadow:
-        0 0 30px rgba(92, 50, 122, 0.22),
-        0 16px 42px rgba(0, 0, 0, 0.68),
-        inset 0 0 34px rgba(0, 0, 0, 0.72);
-      animation: taint-v2-frame-breathe 10s ease-in-out infinite alternate;
+        0 0 22px rgba(102, 56, 148, 0.18),
+        0 12px 32px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(214, 178, 245, 0.14);
+      animation: none !important;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease;
     }
 
-    /* 外框内的缓慢黑色涡旋 */
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 150%;
-      height: 150%;
-      z-index: 0;
-      pointer-events: none;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      background:
-        repeating-conic-gradient(from 0deg, rgba(165, 128, 191, 0.17) 0deg 1.2deg, transparent 1.2deg 9deg),
-        repeating-radial-gradient(circle at 50% 50%, transparent 0 28px, rgba(156, 92, 201, 0.09) 29px 30px, transparent 31px 58px);
-      -webkit-mask: radial-gradient(circle at 50% 50%, transparent 0 26%, #000000 34% 77%, transparent 84%);
-      mask: radial-gradient(circle at 50% 50%, transparent 0 26%, #000000 34% 77%, transparent 84%);
-      opacity: 0.46;
-      animation: taint-v2-vortex-spin 48s linear infinite;
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed):hover {
+      border-color: rgba(190, 142, 232, 0.62);
+      box-shadow:
+        0 0 28px rgba(128, 76, 178, 0.24),
+        0 14px 36px rgba(0, 0, 0, 0.64),
+        inset 0 1px 0 rgba(224, 192, 250, 0.2);
     }
 
-    /* 覆盖在纸面上的墨渍暗角与漂浮孢子 */
+    /* 移除高开销的全卡旋转涡旋与全卡遮罩，改为轻量静态暗纹边光 */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::before,
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 0% 50%, rgba(9, 3, 14, 0.26), transparent 34%),
-        radial-gradient(ellipse at 100% 50%, rgba(9, 3, 14, 0.24), transparent 34%),
-        radial-gradient(ellipse at 50% 100%, rgba(7, 2, 11, 0.22), transparent 30%);
-      opacity: 0.6;
-      animation: none;
+      content: none !important;
+      animation: none !important;
     }
 
-    /* 顶部打孔纸条 */
+    /* 顶部打孔纸条：深紫黑铁条 */
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .punch-strip {
       position: relative;
       z-index: 1;
-      background: linear-gradient(180deg, #1f1328 0%, #130a19 100%);
-      border-bottom-color: rgba(147, 121, 166, 0.3);
-      color: #a87bc8;
+      padding-top: 6px;
+      padding-bottom: 6px;
+      background: linear-gradient(180deg, #1d1227 0%, #130b1b 100%);
+      border-bottom: 1px solid rgba(164, 118, 206, 0.26);
+      color: #a986c7;
     }
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .punch-holes span {
-      background: #08040b;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(178, 160, 190, 0.18);
+      background: #08040c;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(190, 160, 214, 0.16);
     }
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .fold-pill {
-      color: #b78ad8;
-      background: rgba(16, 7, 23, 0.78);
-      border-color: rgba(138, 89, 173, 0.48);
+      color: #caa4e8;
+      background: rgba(18, 9, 26, 0.82);
+      border-color: rgba(154, 102, 198, 0.46);
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .fold-pill:hover {
+      background: rgba(54, 28, 78, 0.72);
+      border-color: rgba(196, 150, 236, 0.7);
     }
 
-    /* 标题条：黑绿底 + 旧金标题 */
+    /* 标题条：紧致黑曜底 + 轻量 GPU 旋转小印记 */
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar {
       position: relative;
       z-index: 1;
+      padding: 11px 16px 11px 36px;
       background:
-        linear-gradient(90deg, rgba(88, 56, 111, 0.38), rgba(27, 15, 36, 0.76) 56%, rgba(14, 7, 19, 0.9)),
-        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 8px);
-      border-bottom: 1px solid rgba(157, 95, 202, 0.46);
-    }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title {
-      color: #c99aea !important;
-      text-shadow: 0 0 12px rgba(153, 119, 178, 0.30), 0 1px 0 rgba(0, 0, 0, 0.8);
-      animation: taint-v2-title-breathe 7s ease-in-out infinite alternate;
-    }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-num {
-      color: #bca9c9;
-    }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-chevron {
-      color: #9c5cc9;
+        linear-gradient(90deg, rgba(104, 60, 146, 0.28) 0%, rgba(28, 16, 40, 0.86) 54%, rgba(15, 8, 22, 0.94) 100%);
+      border-bottom: 1px solid rgba(168, 114, 214, 0.42);
     }
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar::before {
       content: "";
       position: absolute;
-      left: 9px;
+      left: 12px;
       top: 50%;
-      width: 17px;
-      height: 17px;
-      margin-top: -8.5px;
+      width: 15px;
+      height: 15px;
+      margin-top: -7.5px;
       border-radius: 50%;
       pointer-events: none;
       background:
-        radial-gradient(circle at 50% 50%, #c99aea 0 8%, #0e0713 9% 27%, transparent 28%),
-        conic-gradient(from 0deg, transparent 0 18%, #8e6fa4 19% 27%, transparent 28% 45%, #8b52b3 46% 55%, transparent 56% 100%);
-      box-shadow: 0 0 12px rgba(155, 122, 179, 0.38), inset 0 0 6px rgba(0, 0, 0, 0.9);
-      animation: taint-v2-sigil-spin 16s linear infinite;
+        radial-gradient(circle at 50% 50%, #dfbffa 0 16%, #12091a 18% 36%, transparent 38%),
+        conic-gradient(from 0deg, transparent 0 16%, #b282dc 18% 32%, transparent 34% 66%, #7d48ad 68% 84%, transparent 86% 100%);
+      box-shadow: 0 0 8px rgba(178, 130, 220, 0.36);
+      will-change: transform;
+      animation: taint-v3-sigil-spin 18s linear infinite;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title {
+      color: #d8b8f5 !important;
+      -webkit-text-fill-color: #d8b8f5 !important;
+      text-shadow: 0 0 10px rgba(162, 112, 208, 0.32), 0 1px 0 rgba(0, 0, 0, 0.85);
+      animation: none !important;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-num {
+      color: #b79dc9;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-chevron {
+      color: #b37de0;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .dlc-badge {
+      color: #eedbff;
+      background: linear-gradient(120deg, #3c1e57 0%, #6d3b99 52%, #4a256b 100%);
+      background-size: 100% 100%;
+      border: 1px solid rgba(206, 166, 242, 0.45);
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+      box-shadow: 0 0 10px rgba(142, 86, 194, 0.28);
+      animation: none !important;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .dlc-badge::after {
+      animation: none !important;
+      opacity: 0;
     }
 
-    /* 纸芯：旧绿灰纸、墨渍、细环、孢子 */
+    /* 纸芯：干净微冷灰紫卷宗纸 + 紧致内边距 */
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content {
       position: relative;
       z-index: 1;
-      color: #302736;
-      background: linear-gradient(180deg, #e7deee 0%, #ddd5e3 58%, #d1c8d8 100%);
-      background-size: auto;
-      box-shadow: inset 0 0 72px rgba(38, 17, 53, 0.18);
-      animation: none;
+      padding: 16px 20px 18px;
+      color: #271e30;
+      background:
+        radial-gradient(circle at 96% 4%, rgba(126, 76, 174, 0.08), transparent 34%),
+        linear-gradient(180deg, #eee9f3 0%, #e5dfec 56%, #ddd5e6 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 28px rgba(48, 22, 72, 0.09);
+      animation: none !important;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content > p {
+      margin: 8px 0;
+      line-height: 1.72;
     }
 
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content > * {
-      position: relative;
-      z-index: 1;
-    }
-
+    /* 引言卷宗框 */
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-lore {
-      border-left-color: rgba(130, 78, 168, 0.56);
-      background: rgba(73, 45, 93, 0.08);
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border-left: 3px solid #7d48ad;
+      border-radius: 0 4px 4px 0;
+      background: linear-gradient(90deg, rgba(114, 66, 158, 0.11) 0%, rgba(114, 66, 158, 0.03) 100%);
+      color: #362645;
     }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-lore p {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+      line-height: 1.68;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-lore p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 特殊负面状态印章 */
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-tag {
-      color: #4b2e5f;
-      background: rgba(79, 50, 99, 0.10);
-      border-color: rgba(79, 50, 99, 0.38);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 2px 0 6px;
+      padding: 2px 9px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #4f2772;
+      background: rgba(112, 62, 156, 0.11);
+      border: 1px solid rgba(118, 68, 162, 0.36);
+      border-radius: 3px;
     }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-prob {
-      color: #4a2e5e;
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-tag::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #7d48ad;
     }
+
+    /* 警示条 */
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .note-box {
-      background: rgba(85, 58, 104, 0.08);
-      border-color: rgba(118, 91, 137, 0.34);
+      margin: 10px 0;
+      padding: 9px 13px;
+      background: rgba(96, 56, 132, 0.075);
+      border: 1px solid rgba(124, 78, 166, 0.28);
+      border-left: 3px solid #6b3b96;
+      border-radius: 3px;
+      color: #322340;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .note-box p {
+      margin: 3px 0;
+      line-height: 1.62;
+    }
+
+    /* 分级区块：紧致卡片化 */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .sub-block {
+      margin: 10px 0;
+      padding: 10px 14px;
+      background: rgba(255, 252, 255, 0.42);
+      border: 1px solid rgba(122, 82, 158, 0.2);
+      border-radius: 4px;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .sub-heading {
+      margin: 0 0 7px;
+      padding: 3px 10px;
+      border-left: 3px solid #7a46a8;
+      background: linear-gradient(90deg, rgba(122, 70, 168, 0.13) 0%, transparent 72%);
+      color: #3f1f5c;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .sub-block ul {
+      margin: 0;
+      padding-left: 1.25em;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .sub-block li {
+      margin: 4px 0;
+      line-height: 1.68;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .sub-block li::marker {
+      color: #7d48ad;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .sub-block p {
+      margin: 4px 0;
+      line-height: 1.66;
+    }
+
+    /* 概率标签：行内微胶囊，扫读清晰 */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .taint-prob {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 3px;
+      background: rgba(114, 62, 160, 0.13);
+      color: #4f2475 !important;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* 概率结算网格 */
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .prob-grid {
+      gap: 8px;
+      margin-top: 8px;
     }
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .prob-item {
-      background: rgba(85, 58, 104, 0.07);
-      border-color: rgba(121, 95, 139, 0.36);
-      box-shadow: inset 0 0 10px rgba(59, 30, 80, 0.06);
+      padding: 8px 10px;
+      background: rgba(102, 60, 140, 0.065);
+      border: 1px solid rgba(124, 82, 162, 0.3);
+      border-top: 2px solid #7a46a8;
+      border-radius: 3px;
+      box-shadow: none;
     }
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .prob-name {
-      color: #4c2f61;
+      color: #4b246e;
+      font-weight: 700;
     }
     body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .prob-roll {
-      color: #30223a;
-    }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) a,
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .wiki-link {
-      color: #46285c !important;
-      background: rgba(84, 53, 107, 0.10) !important;
-    }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) a:hover,
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .wiki-link:hover {
-      color: #2d163d !important;
-      background: rgba(84, 53, 107, 0.20) !important;
-    }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .dlc-badge {
-      color: #e1c8f3;
-      background: linear-gradient(100deg, #2c163b 0%, #69358f 28%, #ba87de 50%, #705782 75%, #2c163b 100%);
-      background-size: 200% 100%;
-      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
-      animation: taint-v2-badge-shimmer 5.5s linear infinite;
-    }
-    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed):hover {
-      border-color: rgba(174, 112, 218, 0.62);
-      box-shadow:
-        0 0 36px rgba(149, 123, 168, 0.22),
-        0 18px 46px rgba(0, 0, 0, 0.74),
-        inset 0 0 34px rgba(0, 0, 0, 0.72);
+      color: #2c1e38;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* 直接覆盖其它异界全局紫色规则 */
+    /* 链接与强调覆盖 */
     #lore-otherworld-taint:not(.is-collapsed) .card-title {
-      color: #c99aea !important;
-      -webkit-text-fill-color: #c99aea !important;
+      color: #d8b8f5 !important;
+      -webkit-text-fill-color: #d8b8f5 !important;
     }
     #lore-otherworld-taint:not(.is-collapsed) .card-title-main {
       color: inherit !important;
     }
     #lore-otherworld-taint:not(.is-collapsed) strong {
-      color: #4b2f5f !important;
+      color: #4a256b !important;
     }
-    #lore-otherworld-taint:not(.is-collapsed) .taint-prob {
-      color: #4b2f5f !important;
-    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) a,
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .wiki-link,
     #lore-otherworld-taint:not(.is-collapsed) .wiki-link,
     #lore-otherworld-taint:not(.is-collapsed) a {
-      color: #46285c !important;
+      color: #4a246c !important;
+      background: rgba(106, 60, 146, 0.1) !important;
+    }
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) a:hover,
+    body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .wiki-link:hover {
+      color: #2e1347 !important;
+      background: rgba(106, 60, 146, 0.19) !important;
     }
 
-    @keyframes taint-v2-frame-breathe {
-      0% { box-shadow: 0 0 26px rgba(89, 48, 118, 0.18), 0 16px 42px rgba(0, 0, 0, 0.68), inset 0 0 34px rgba(0, 0, 0, 0.72); }
-      100% { box-shadow: 0 0 38px rgba(129, 78, 166, 0.20), 0 16px 42px rgba(0, 0, 0, 0.68), inset 0 0 34px rgba(0, 0, 0, 0.72); }
-    }
-    @keyframes taint-v2-vortex-spin {
-      to { transform: translate(-50%, -50%) rotate(360deg); }
-    }
-    @keyframes taint-v2-spore-drift {
-      to { background-position: 0 0, 0 0, 0 0, 170px 130px, -230px -160px; }
-    }
-    @keyframes taint-v2-title-breathe {
-      0% { text-shadow: 0 0 8px rgba(145, 110, 170, 0.20), 0 1px 0 rgba(0, 0, 0, 0.8); }
-      100% { text-shadow: 0 0 18px rgba(177, 119, 219, 0.34), 0 1px 0 rgba(0, 0, 0, 0.8); }
-    }
-    @keyframes taint-v2-sigil-spin {
+    @keyframes taint-v3-sigil-spin {
       to { transform: rotate(360deg); }
     }
-    @keyframes taint-v2-paper-drift {
-      0% { background-position: 0 0, 0 0, 0 0, 0% 0%, 100% 100%, 0 0, 0 0; }
-      100% { background-position: 0 0, 0 0, 0 0, 100% 40%, 0% 20%, 0 0, 0 0; }
-    }
-    @keyframes taint-v2-badge-shimmer {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
     @media (prefers-reduced-motion: reduce) {
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed),
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::before,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed)::after,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-content,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar::before,
-      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .dlc-badge {
+      body.otherworld-active #lore-otherworld-group #lore-otherworld-taint:not(.is-collapsed) .card-title-bar::before {
         animation: none !important;
       }
     }
 
-/* ===== extracted style block 47 id="geo-star-sea-style" ===== */
-/* ===== DLC：星海 · 星幕之下 / 倒扣星河 ===== */
-    #geo-star-sea {
+/* ===== DLC：星海 · 黑纱星幕 / 倒扣星河 ===== */
+/* A dark-glass sea under a black veil. The starfield is an SVG tile; the astrolabe is a separate SVG. */
+#geo-star-sea {
+  --ss-ice: #d7f4ff;
+  --ss-blue: #83c8ff;
+  --ss-violet: #b69cff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  contain: layout style paint;
+  border: 1px solid rgba(134, 194, 255, .44);
+  border-top-color: rgba(208, 241, 255, .68);
+  border-bottom-color: rgba(146, 112, 238, .58);
+  border-radius: 3px;
+  background:
+    radial-gradient(ellipse 100% 80% at 82% -20%, rgba(51, 109, 250, .34), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 2% 112%, rgba(115, 67, 230, .30), transparent 62%),
+    linear-gradient(128deg, transparent 19%, rgba(125, 188, 255, .065) 37%, rgba(196, 224, 255, .105) 46%, rgba(163, 132, 255, .08) 52%, transparent 69%),
+    linear-gradient(180deg, #07122c 0%, #030a1c 46%, #01040c 100%);
+  box-shadow:
+    0 0 0 1px rgba(181, 224, 255, .08),
+    0 0 36px rgba(84, 125, 255, .22),
+    0 16px 42px rgba(0, 0, 0, .66),
+    inset 0 0 46px rgba(0, 0, 0, .48);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+#geo-star-sea:hover {
+  border-color: rgba(165, 215, 255, .66);
+  border-top-color: rgba(231, 248, 255, .82);
+  box-shadow:
+    0 0 0 1px rgba(196, 232, 255, .14),
+    0 0 44px rgba(96, 146, 255, .30),
+    0 18px 46px rgba(0, 0, 0, .72),
+    inset 0 0 50px rgba(0, 0, 0, .45);
+}
+
+/* Whole-card starfield: deep star dust underneath every layer. */
+#geo-star-sea::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("starsea-stars.svg");
+  background-size: 520px 360px;
+  background-repeat: repeat;
+  mix-blend-mode: screen;
+  opacity: .84;
+  animation: geo-star-field-twinkle 8s ease-in-out infinite alternate;
+}
+
+/* ---------- top data strip: a row of tiny stars + the data-card label ---------- */
+#geo-star-sea .punch-strip {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(138, 200, 255, .34);
+  background:
+    linear-gradient(90deg, rgba(6, 19, 45, .95) 0%, rgba(9, 26, 55, .94) 50%, rgba(13, 19, 51, .97) 100%);
+  color: #b8d9f7;
+  letter-spacing: .12em;
+  box-shadow: inset 0 1px 0 rgba(192, 231, 255, .09);
+}
+#geo-star-sea .punch-strip > * {
+  position: relative;
+  z-index: 1;
+}
+#geo-star-sea .punch-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 42%, rgba(242, 251, 255, .62) 0 1px, transparent 1.5px) 0 0 / 79px 45px,
+    radial-gradient(circle at 72% 64%, rgba(174, 215, 255, .50) 0 1px, transparent 1.5px) 0 0 / 127px 59px;
+  opacity: .30;
+  animation: geo-star-twinkle 5.6s ease-in-out infinite alternate-reverse;
+}
+#geo-star-sea .punch-strip span { color: #b8d9f7; }
+#geo-star-sea .punch-holes { gap: 8px; }
+#geo-star-sea .punch-holes span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #def4ff;
+  box-shadow: 0 0 6px #61c8ff, 0 0 12px rgba(117, 174, 255, .55);
+  opacity: .9;
+}
+#geo-star-sea .fold-pill {
+  color: #d3ebff;
+  background: rgba(8, 23, 48, .82);
+  border-color: rgba(147, 201, 255, .42);
+  box-shadow: inset 0 1px 0 rgba(209, 239, 255, .16);
+}
+#geo-star-sea .fold-pill:hover {
+  background: rgba(21, 56, 98, .8);
+  border-color: rgba(203, 237, 255, .72);
+}
+
+/* ---------- title bar: pearlescent title + drifting aurora + astrolabe chart ---------- */
+#geo-star-sea .card-title-bar {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: 18px 22px 17px;
+  border-bottom: 1px solid rgba(144, 205, 255, .38);
+  background:
+    radial-gradient(ellipse at 77% 42%, rgba(127, 97, 255, .24), transparent 56%),
+    radial-gradient(ellipse at 30% 4%, rgba(72, 187, 255, .14), transparent 56%),
+    linear-gradient(90deg, rgba(6, 20, 46, .66) 0%, rgba(9, 23, 52, .70) 49%, rgba(8, 13, 33, .80) 100%);
+  box-shadow: inset 0 1px 0 rgba(194, 234, 255, .16), inset 0 -28px 28px -27px rgba(113, 173, 255, .24);
+}
+#geo-star-sea .card-title-bar > * {
+  position: relative;
+  z-index: 1;
+}
+#geo-star-sea .card-title-bar::before {
+  content: "";
+  position: absolute;
+  inset: -45% -25%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .84;
+  background:
+    radial-gradient(38% 80% at 34% 52%, rgba(80, 196, 255, .23), transparent 70%),
+    radial-gradient(32% 68% at 56% 45%, rgba(180, 120, 255, .22), transparent 70%),
+    radial-gradient(22% 80% at 68% 55%, rgba(112, 224, 255, .13), transparent 70%);
+  animation: geo-star-aurora-sweep 14s ease-in-out infinite alternate;
+}
+#geo-star-sea .card-title-bar::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  width: 292px;
+  height: 101px;
+  transform: translate3d(0, -50%, 0);
+  pointer-events: none;
+  opacity: .75;
+  background: url("starsea-chart.svg") right center / contain no-repeat;
+  animation: geo-star-map-float 9s ease-in-out infinite alternate;
+}
+#geo-star-sea .card-title {
+  color: #f0f4ff;
+  text-shadow: 0 0 16px rgba(118, 174, 255, .36), 0 1px 0 rgba(0, 0, 0, .72);
+}
+#geo-star-sea .card-title-main { color: inherit; }
+#geo-star-sea .star-sea-title {
+  display: inline-block;
+  letter-spacing: .10em;
+  color: #f5f8ff;
+  -webkit-text-fill-color: #f5f8ff;
+  background: linear-gradient(104deg, #f7fcff 0%, #a8e6ff 28%, #d8c3ff 53%, #fff3ff 72%, #9ce0ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+#geo-star-sea .card-title-num,
+#geo-star-sea .card-chevron { color: #9cddff; }
+
+/* Keep the existing pearl DLC badge untouched. */
+#geo-star-sea .dlc-badge {
+  color: #07101d;
+  letter-spacing: 0.12em;
+  background: linear-gradient(100deg, #f2fbff 0%, #9fdcff 24%, #ceb3ff 48%, #e4f7ff 72%, #f2fbff 100%);
+  background-size: 220% 100%;
+  border-color: rgba(196, 236, 255, 0.88);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.36),
+    0 0 14px rgba(114, 178, 255, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  text-shadow: none;
+  animation: geo-star-badge-shimmer 4.8s linear infinite;
+}
+
+/* ---------- body: abyss water mirror with star-lit ripples ---------- */
+#geo-star-sea .card-content {
+  position: relative;
+  z-index: 1;
+  padding: 22px 26px 24px;
+  color: #dce8f8;
+  background:
+    radial-gradient(ellipse at 88% -4%, rgba(77, 120, 255, .16), transparent 42%),
+    radial-gradient(ellipse at 10% 102%, rgba(131, 76, 224, .16), transparent 44%),
+    linear-gradient(180deg, rgba(7, 17, 38, .56) 0%, rgba(4, 10, 24, .66) 52%, rgba(2, 5, 14, .86) 100%);
+  box-shadow: inset 0 0 0 1px rgba(148, 196, 255, .05), inset 0 0 70px rgba(31, 68, 150, .12);
+}
+#geo-star-sea .card-content > * {
+  position: relative;
+  z-index: 1;
+}
+#geo-star-sea .card-content::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(162, 219, 255, .74) 18%, rgba(198, 169, 255, .64) 52%, transparent 86%);
+  opacity: .84;
+}
+#geo-star-sea .card-content::after {
+  content: "";
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -86px;
+  height: 320px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-radial-gradient(ellipse at 50% 100%, transparent 0 34px, rgba(142, 207, 255, .06) 35px 36px, transparent 37px 70px),
+    radial-gradient(ellipse at 50% 100%, rgba(58, 112, 232, .15), transparent 58%);
+  opacity: .78;
+  animation: geo-star-tide-glow 8s ease-in-out infinite alternate;
+}
+#geo-star-sea .card-content p {
+  margin: 0 0 11px;
+  line-height: 1.8;
+  color: #dce8f8;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .28);
+}
+#geo-star-sea .card-content p:last-child { margin-bottom: 0; }
+#geo-star-sea .card-content li { color: #dce8f8; }
+#geo-star-sea .card-content strong { color: #f4efff; }
+#geo-star-sea .card-content a { color: #9fe0ff; }
+#geo-star-sea .card-content li::marker { color: #8bc9ff; }
+
+/* ---------- epigraph: a star-led log entry ---------- */
+#geo-star-sea .epigraph {
+  position: relative;
+  margin: 2px 0 18px;
+  padding: 13px 18px 13px 45px;
+  border: 1px solid rgba(148, 201, 255, .17);
+  border-left: 2px solid #8fd9ff;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(48, 105, 204, .24), rgba(92, 64, 170, .12) 55%, rgba(8, 17, 36, .1));
+  color: #eaf4ff;
+  text-shadow: 0 0 12px rgba(105, 173, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(193, 232, 255, .09);
+}
+#geo-star-sea .epigraph::before {
+  content: "✦";
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #b6e9ff;
+  font-size: 1.18rem;
+  line-height: 1;
+  text-shadow: 0 0 14px rgba(123, 210, 255, .65);
+}
+
+/* ---------- redacted: ink-black sea-black blocks with a starlit rim ---------- */
+#geo-star-sea .redacted {
+  color: #02040a;
+  background: #01030a;
+  padding: 0 3px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(146, 194, 255, .32), 0 0 8px rgba(72, 116, 220, .18);
+  transition: box-shadow .2s ease;
+}
+#geo-star-sea .redacted:hover {
+  box-shadow: inset 0 0 0 1px rgba(206, 235, 255, .56), 0 0 14px rgba(105, 169, 255, .42);
+}
+#geo-star-sea .redacted::selection { background: #02040a; color: #02040a; }
+
+@keyframes geo-star-badge-shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 220% 50%; }
+}
+@keyframes geo-star-aurora-sweep {
+  0% { transform: translate3d(-3%, 0, 0); }
+  100% { transform: translate3d(3%, 0, 0); }
+}
+@keyframes geo-star-field-twinkle {
+  0% { opacity: .74; }
+  100% { opacity: 1; }
+}
+@keyframes geo-star-twinkle {
+  0% { opacity: .20; }
+  100% { opacity: .56; }
+}
+@keyframes geo-star-map-float {
+  0% { transform: translate3d(0, -50%, 0); opacity: .58; }
+  100% { transform: translate3d(-4px, calc(-50% - 2px), 0); opacity: .82; }
+}
+@keyframes geo-star-tide-glow {
+  0% { opacity: .48; }
+  100% { opacity: .9; }
+}
+@media (max-width: 820px) {
+  #geo-star-sea .card-title-bar { padding: 14px 16px 13px; }
+  #geo-star-sea .card-title-bar::after {
+    right: 8px;
+    width: 190px;
+    height: 66px;
+    opacity: .48;
+  }
+  #geo-star-sea .card-content { padding: 16px 16px 18px; }
+  #geo-star-sea .epigraph { padding: 11px 14px 11px 38px; }
+  #geo-star-sea .epigraph::before { left: 12px; font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #geo-star-sea::before,
+  #geo-star-sea .dlc-badge,
+  #geo-star-sea .card-title-bar::before,
+  #geo-star-sea .card-title-bar::after,
+  #geo-star-sea .punch-strip::after,
+  #geo-star-sea .card-content::after {
+    animation: none !important;
+  }
+}
+
+/* ===== DLC 05D · EXOSKELETON ASSEMBLY BAY · AUTOMATION =====
+   Anodized red aluminum / machined silver / graphite black.
+   Scoped to #market-page-workshop, #workshop-group and the market entry card.
+   Materials are built as large, continuous brushed slabs rather than confetti gradients. */
+
+#market-page-workshop,
+.market-entry-exo {
+  --exo-red: #b81720;
+  --exo-red-bright: #df3942;
+  --exo-red-deep: #6c0d13;
+  --exo-steel: #dce5ec;
+  --exo-steel-mid: #97a5b2;
+  --exo-steel-deep: #4d5965;
+  --exo-ink: #07090b;
+  --exo-graphite: #161b21;
+}
+
+/* ---------- market overview entry: one miniature red-anodized billet ---------- */
+.market-entry-exo {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #b6c3cf !important;
+  border-radius: 3px !important;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.18) 0 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.026) 0 1px, transparent 1px 3px),
+    linear-gradient(112deg, transparent 0 68%, #06080a 68% 68.8%, #e9eff5 68.8% 70%, #7f8d99 70% 70.7%, #f1f6fa 70.7% 72.4%, #97a5b2 72.4% 73.4%, #0a0c0f 73.4% 74.3%, #090b0d 74.3% 100%),
+    linear-gradient(112deg, #a1161e 0%, #c42b34 32%, #a2141c 61%, #730b12 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.36),
+    inset 0 0 0 1px #050607,
+    0 4px 0 #050607,
+    0 10px 22px rgba(0, 0, 0, .38) !important;
+  animation: none !important;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.market-entry-exo::before {
+  content: none !important;
+  animation: none !important;
+}
+.market-entry-exo::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  width: 52px;
+  height: 11px;
+  pointer-events: none;
+  background: repeating-linear-gradient(-55deg, #07090b 0 5px, #e7eef4 5px 6.2px, transparent 6.2px 13px);
+  opacity: .85;
+  animation: none !important;
+}
+.market-entry-exo:hover {
+  border-color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.5),
+    inset 0 0 0 1px #050607,
+    0 4px 0 #9e141c,
+    0 12px 24px rgba(0, 0, 0, .46) !important;
+}
+.market-entry-exo .deck-plate-num {
+  display: inline-block;
+  padding: 1px 8px;
+  color: #0a0d10 !important;
+  background: linear-gradient(180deg, #f4f8fb 0%, #aebcc8 100%);
+  border: 1px solid #0a0c0e;
+  border-left: 3px solid #0a0c0e;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-shadow: none !important;
+}
+.market-entry-exo h3 {
+  color: #f7fafc !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: #f7fafc !important;
+  filter: none !important;
+  text-shadow: 0 1px 0 #2c0508, 0 2px 5px rgba(0,0,0,.45) !important;
+  letter-spacing: .045em;
+}
+.market-entry-exo p {
+  color: #edf3f8 !important;
+  text-shadow: 0 1px 0 rgba(12, 13, 16, .72);
+}
+
+/* Automation anodized-red DLC badge: same metal shimmer as the other DLC badges */
+.market-entry-exo .dlc-badge,
+#market-page-workshop .dlc-badge,
+#subDrumStage .subdrum-item[data-sub-id="workshop-backpacks"] .dlc-badge {
+  color: #2a0608 !important;
+  -webkit-text-fill-color: #2a0608 !important;
+  background-image: linear-gradient(90deg, #ffe2dc 0%, #f08a8e 24%, #bb2631 50%, #f08a8e 75%, #ffe2dc 100%) !important;
+  background-color: transparent !important;
+  background-size: 200% 100% !important;
+  animation: dlc-gold-shimmer 4.6s linear infinite !important;
+  border: 1px solid #8a1a22 !important;
+  border-radius: 2px !important;
+  box-shadow: 0 0 8px rgba(223, 57, 66, .45), inset 0 1px 0 rgba(255,255,255,.7) !important;
+  text-shadow: 0 1px 0 rgba(255,255,255,.45) !important;
+}
+.market-entry-exo .dlc-badge::after,
+#market-page-workshop .dlc-badge::after,
+#subDrumStage .subdrum-item[data-sub-id="workshop-backpacks"] .dlc-badge::after {
+  content: "" !important;
+  background: linear-gradient(100deg, transparent 15%, rgba(255,242,238,.82) 50%, transparent 85%) !important;
+  animation: dlc-badge-gleam 4.8s ease-in-out infinite !important;
+}
+
+/* ---------- the workshop bay: one continuous gunmetal billet ---------- */
+#market-page-workshop {
+  position: relative;
+  isolation: isolate;
+  padding: 18px;
+  border: 1px solid #74818d;
+  border-top: 1px solid #c0ccd6;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.045) 0 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+    linear-gradient(150deg, #171c22 0%, #090b0e 56%, #10151a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -1px 0 #020303,
+    0 0 0 1px #050607,
+    0 18px 40px rgba(0,0,0,.55);
+}
+#market-page-workshop > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- hero nameplate: red anodized slab with a machined silver bevel ---------- */
+#market-page-workshop .market-page-head {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 26px 22px 32px;
+  border: 1px solid #b0beca;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.15) 0 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.026) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 24% 0%, rgba(255,255,255,.19), transparent 48%),
+    linear-gradient(112deg, transparent 0 68.5%, #06080a 68.5% 69.4%, #e8eff5 69.4% 70.5%, #7e8b97 70.5% 71.2%, #f3f8fb 71.2% 72.8%, #9caab7 72.8% 73.8%, #0b0e11 73.8% 74.8%, #090b0e 74.8% 100%),
+    linear-gradient(110deg, #9d141b 0%, #bd2028 28%, #a8141c 56%, #850f16 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.36),
+    inset 0 -2px 0 rgba(0,0,0,.45),
+    0 4px 0 #050607,
+    0 12px 22px rgba(0,0,0,.35);
+  animation: none !important;
+}
+#market-page-workshop .market-page-head::before {
+  content: "" !important;
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  -webkit-mask: none;
+  mask: none;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 50% 50%, #f4f8fb 0 1.8px, #9eabb7 1.8px 2.7px, #1b2026 2.7px 4px, transparent 4.1px),
+    radial-gradient(circle at 50% 50%, #f4f8fb 0 1.8px, #9eabb7 1.8px 2.7px, #1b2026 2.7px 4px, transparent 4.1px),
+    radial-gradient(circle at 50% 50%, #f4f8fb 0 1.8px, #9eabb7 1.8px 2.7px, #1b2026 2.7px 4px, transparent 4.1px),
+    radial-gradient(circle at 50% 50%, #f4f8fb 0 1.8px, #9eabb7 1.8px 2.7px, #1b2026 2.7px 4px, transparent 4.1px);
+  background-repeat: no-repeat;
+  background-size: 11px 11px;
+  background-position: 11px 11px, calc(100% - 11px) 11px, 11px calc(100% - 11px), calc(100% - 11px) calc(100% - 11px);
+  opacity: .86;
+  animation: none !important;
+}
+#market-page-workshop .market-page-head::after {
+  content: "AUTOMATION // 05D";
+  position: absolute;
+  top: 12px;
+  right: 22px;
+  left: auto;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  background: none;
+  filter: none;
+  opacity: 1;
+  z-index: 1;
+  color: rgba(234, 242, 249, .53);
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  letter-spacing: .27em;
+  line-height: 1;
+  pointer-events: none;
+  animation: none !important;
+}
+#market-page-workshop .market-page-head > * {
+  position: relative;
+  z-index: 2;
+}
+#market-page-workshop .market-page-head > div:first-child {
+  max-width: 68%;
+}
+#market-page-workshop .market-page-head .eyebrow {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 3px 10px;
+  color: #0b0e11;
+  background: linear-gradient(180deg, #f3f7fa 0%, #aebbc7 100%);
+  border: 1px solid #0a0c0e;
+  border-left: 3px solid #0a0c0e;
+  letter-spacing: .13em;
+  font-weight: 700;
+  line-height: 1.5;
+  text-shadow: none;
+  box-shadow: 0 1px 0 rgba(0,0,0,.7);
+}
+#market-page-workshop .market-page-head h2 {
+  font-size: 1.9rem;
+  line-height: 1.3;
+  margin: 0 0 6px;
+  color: #f5f9fc !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: #f5f9fc !important;
+  filter: none !important;
+  text-shadow: 0 1px 0 #3e060a, 0 2px 6px rgba(0,0,0,.42) !important;
+  letter-spacing: .065em;
+}
+#market-page-workshop .market-page-head p {
+  color: #f3edef !important;
+  text-shadow: 0 1px 0 rgba(12, 13, 16, .82);
+}
+#market-page-workshop .market-page-head .top-btn {
+  color: #e1eaf2;
+  background: linear-gradient(180deg, #3d4650 0%, #1a2026 50%, #0c0e11 100%);
+  border: 1px solid #b3c0cc;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 2px 0 #050607;
+  text-shadow: 0 1px 0 #000;
+}
+#market-page-workshop .market-page-head .top-btn:hover {
+  color: #ffffff;
+  background: linear-gradient(180deg, #c62a33 0%, #8f1118 60%, #6d0b11 100%);
+  border-color: #f2f7fa;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 2px 0 #050607;
+}
+
+/* ---------- the inner bay ---------- */
+#workshop-group {
+  position: relative;
+  margin-top: 0;
+  padding: 20px 20px 14px;
+  border: 1px solid #7d8a96;
+  border-top: 1px solid #bdcad5;
+  border-radius: 3px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.03) 0, transparent 160px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+    linear-gradient(150deg, #131920 0%, #090b0e 68%, #0d1115 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 0 0 1px #050607,
+    0 14px 26px rgba(0,0,0,.32);
+}
+#workshop-group::before,
+#workshop-group::after {
+  border-color: #b5c2ce !important;
+  opacity: .6;
+}
+#workshop-group .rules-group-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 10px 15px 10px 18px;
+  border: 1px solid #6e7b87;
+  border-left: 4px solid #c41d26;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #252c33 0%, #12171c 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 #000, 0 2px 0 #040506;
+}
+#workshop-group .rules-group-title {
+  color: #eef4f9 !important;
+  text-shadow: 0 1px 0 #000 !important;
+  letter-spacing: .08em;
+}
+#workshop-group .rules-group-title::before {
+  color: var(--exo-red-bright);
+  text-shadow: 0 0 10px rgba(223, 57, 66, .45);
+}
+#workshop-group .rules-group-code {
+  padding: 2px 10px;
+  color: #f5f8fb !important;
+  background: linear-gradient(180deg, #b41720 0%, #740c12 100%);
+  border: 1px solid #d3dde7;
+  border-radius: 1px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 1px 0 #000;
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+
+/* ---------- data cards: red anodized lid, silver bevel, black carbon rail ---------- */
+#workshop-group .punch-card {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 17px;
+  background: #0b0d10;
+  border: 1px solid #99a7b4;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    0 0 0 1px #040506,
+    0 5px 0 #050607,
+    0 12px 24px rgba(0,0,0,.32);
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+#workshop-group .punch-card:hover {
+  border-color: #f1f6fa;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.3),
+    0 0 0 1px #040506,
+    0 5px 0 #9e141c,
+    0 14px 26px rgba(0,0,0,.4);
+}
+#workshop-group .punch-card::before,
+#workshop-group .punch-card::after {
+  content: none !important;
+  animation: none !important;
+}
+#workshop-group .punch-strip {
+  height: 30px;
+  background: linear-gradient(180deg, #1d232a 0%, #07090b 100%);
+  border-bottom: 1px solid rgba(185, 200, 214, .38);
+  color: #91a0ae;
+  font-size: .68rem;
+  letter-spacing: .12em;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+#workshop-group .punch-holes span {
+  width: 7px;
+  height: 7px;
+  opacity: 1;
+  border-radius: 0;
+  background: linear-gradient(135deg, #f4f8fb 0%, #b1bec9 35%, #4b565f 68%, #8e9ba7 100%);
+  box-shadow: none;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+#workshop-group .fold-pill {
+  padding: 2px 10px;
+  color: #eaf2f9 !important;
+  background: linear-gradient(180deg, #303840 0%, #12171c 100%) !important;
+  border: 1px solid #a8b6c3 !important;
+  border-radius: 2px !important;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 1px 0 #040506 !important;
+  text-shadow: 0 1px 0 #000;
+}
+#workshop-group .card-title-bar {
+  position: relative;
+  padding: 20px 30px 18px;
+  border-bottom: 1px solid rgba(214, 227, 238, .26);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.16) 0 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.026) 0 1px, transparent 1px 3px),
+    linear-gradient(112deg, transparent 0 72.5%, #06080a 72.5% 73.2%, #e8eef4 73.2% 74.3%, #7f8c98 74.3% 75%, #f2f7fa 75% 76.5%, #98a6b3 76.5% 77.4%, #0b0e11 77.4% 100%),
+    linear-gradient(110deg, #b41b23 0%, #cb2a33 28%, #a6161e 55%, #850f16 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -2px 0 rgba(0,0,0,.36);
+}
+#workshop-group .card-title {
+  color: #f5f9fc !important;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-shadow: 0 1px 0 #3c0509, 0 2px 5px rgba(0,0,0,.35) !important;
+}
+#workshop-group .card-title-num,
+#workshop-group .card-chevron {
+  color: #d1dce6 !important;
+  text-shadow: none !important;
+}
+#workshop-group .card-chevron {
+  font-size: 1rem;
+}
+#workshop-group .punch-card.is-collapsed .card-title-bar {
+  border-bottom-color: transparent;
+}
+
+/* ---------- expanded body: dark anodized tray ---------- */
+#workshop-group .punch-card .card-content {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(184, 204, 222, .055), transparent 52%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #12161b 0%, #0a0c0f 100%) !important;
+  color: #d6e0e8 !important;
+  background-size: auto !important;
+}
+#workshop-group .punch-card .card-content p,
+#workshop-group .punch-card .card-content li {
+  color: #d8e2eb !important;
+}
+#workshop-group .punch-card .card-content strong {
+  color: #ffffff !important;
+}
+#workshop-group .punch-card .card-content p.workshop-note {
+  margin: 2px 0 15px;
+  padding: 6px 13px;
+  color: #cbd7e2 !important;
+  background: linear-gradient(90deg, rgba(188, 25, 34, .2), rgba(188, 25, 34, 0) 72%);
+  border-left: 3px solid #cb2a33;
+  border-radius: 0 2px 2px 0;
+}
+#workshop-group .punch-card .card-content p.workshop-sub {
+  display: block;
+  margin-top: 16px;
+  padding-bottom: 4px;
+  color: #eef4f9 !important;
+  border-bottom: 1px solid rgba(177, 196, 211, .22);
+  letter-spacing: .05em;
+  font-weight: 700;
+}
+#workshop-group .punch-card .card-content p.workshop-skill {
+  color: #ffc2c6 !important;
+  font-weight: 600;
+}
+#workshop-group .punch-card .card-content p.workshop-skill strong {
+  color: #ff8e95 !important;
+}
+#workshop-group .punch-card .card-content p.workshop-warn {
+  margin: 8px 0 10px;
+  padding: 8px 14px;
+  color: #ffe0e2 !important;
+  background: linear-gradient(90deg, rgba(185, 24, 34, .28), rgba(185, 24, 34, .07));
+  border: 0;
+  border-left: 3px solid #e34b54;
+  border-radius: 0 2px 2px 0;
+  text-shadow: 0 1px 0 rgba(0,0,0,.35);
+}
+#workshop-group .punch-card .card-content .workshop-grid {
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+#workshop-group .punch-card .card-content .wiki-link {
+  color: #eaf2f9 !important;
+  border-bottom: 2px solid #d63a43 !important;
+}
+#workshop-group .punch-card .card-content .wiki-link:hover {
+  background: #a81720 !important;
+}
+
+/* ---------- individual exoskeleton parts: a module cut from the same billet ---------- */
+#workshop-group .workshop-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 22px 0;
+  overflow: hidden;
+  border: 1px solid #6f7d8a;
+  border-left: 3px solid #b61a22;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.055) 0 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #1b2027 0%, #0e1116 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    inset 0 -1px 0 #000,
+    0 2px 0 #050607,
+    0 8px 16px rgba(0,0,0,.24);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+#workshop-group .workshop-item:hover {
+  transform: translateY(-1px);
+  border-color: #b6c7d5;
+  border-left-color: #e33a43;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.27),
+    inset 0 -1px 0 #000,
+    0 2px 0 #050607,
+    0 12px 22px rgba(0,0,0,.34);
+}
+#workshop-group .workshop-item::after {
+  content: none !important;
+}
+#workshop-group .workshop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 -22px 14px;
+  padding: 10px 22px 9px;
+  border: 0;
+  border-bottom: 1px solid #b8c6d2;
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.16) 0 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.026) 0 1px, transparent 1px 3px),
+    linear-gradient(105deg, #b41b23 0%, #c92a32 34%, #a4161e 67%, #810f16 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 1px 0 rgba(0,0,0,.42);
+}
+#workshop-group .workshop-head h4 {
+  margin: 0;
+  color: #f6fafc !important;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-shadow: 0 1px 0 #39060a, 0 2px 4px rgba(0,0,0,.36) !important;
+}
+#workshop-group .workshop-head h4::before {
+  color: #dbe6ef !important;
+  text-shadow: none !important;
+}
+#workshop-group .workshop-tag {
+  display: inline-block;
+  padding: 2px 9px;
+  color: #e4edf5 !important;
+  background: linear-gradient(180deg, #20262c 0%, #07090b 100%) !important;
+  border: 1px solid #b9c6d2 !important;
+  border-radius: 1px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 1px 0 #040506 !important;
+  font-weight: 700;
+  letter-spacing: .04em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 0 #000;
+}
+#workshop-group .workshop-price {
+  display: block;
+  width: auto;
+  align-self: stretch;
+  margin: auto -22px 0;
+  padding: 9px 22px 11px;
+  border-top: 1px solid #c8d5e0;
+  border-radius: 0 0 2px 2px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.12) 0 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #8c1017 0%, #b41720 24%, #c5252e 54%, #a1161d 80%, #790d13 100%);
+  color: #f7fafc !important;
+  font-family: var(--font-mono);
+  font-size: var(--read-price);
+  font-weight: 700;
+  line-height: 1.58;
+  text-shadow: 0 1px 0 rgba(0,0,0,.5);
+}
+#workshop-group .workshop-price strong {
+  color: #ffffff !important;
+  background: #0b0d10;
+  padding: 0 5px;
+  border: 1px solid rgba(220,231,241,.38);
+  font-weight: 700;
+}
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 900px) {
+  #market-page-workshop {
+    padding: 12px;
+  }
+  #market-page-workshop .market-page-head {
+    padding: 18px 18px 18px 22px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.15) 0 1px, transparent 1px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.026) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at 24% 0%, rgba(255,255,255,.19), transparent 48%),
+      linear-gradient(110deg, #9d141b 0%, #bd2028 28%, #a8141c 56%, #850f16 100%);
+  }
+  #market-page-workshop .market-page-head::after {
+    content: none;
+  }
+  #market-page-workshop .market-page-head > div:first-child {
+    max-width: 100%;
+  }
+  #workshop-group {
+    padding: 14px 14px 10px;
+  }
+  #workshop-group .card-title-bar {
+    padding: 16px 20px 14px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.16) 0 1px, transparent 1px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.026) 0 1px, transparent 1px 3px),
+      linear-gradient(110deg, #b41b23 0%, #cb2a33 28%, #a6161e 55%, #850f16 100%);
+  }
+  #workshop-group .workshop-item {
+    padding: 0 16px 0;
+  }
+  #workshop-group .workshop-head {
+    margin: 0 -16px 12px;
+    padding: 10px 16px 9px;
+  }
+  #workshop-group .workshop-price {
+    margin: auto -16px 0;
+    padding: 9px 16px 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-entry-exo,
+  #workshop-group .punch-card,
+  #workshop-group .workshop-item {
+    transition: none;
+  }
+  .market-entry-exo .dlc-badge,
+  #market-page-workshop .dlc-badge,
+  #subDrumStage .subdrum-item[data-sub-id="workshop-backpacks"] .dlc-badge,
+  .market-entry-exo .dlc-badge::after,
+  #market-page-workshop .dlc-badge::after,
+  #subDrumStage .subdrum-item[data-sub-id="workshop-backpacks"] .dlc-badge::after {
+    animation: none !important;
+  }
+}
+
+
+/* ================= 背景音乐留声机铭牌按钮（顶栏同款金属风格） ================= */
+    .top-bgm-btn {
       position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      border: 1px solid rgba(126, 180, 255, 0.46);
-      background:
-        radial-gradient(circle at 14% 8%, rgba(73, 105, 255, 0.30), transparent 40%),
-        radial-gradient(circle at 88% 86%, rgba(152, 74, 255, 0.24), transparent 43%),
-        radial-gradient(ellipse at 50% 118%, rgba(55, 172, 255, 0.17), transparent 56%),
-        linear-gradient(160deg, #071127 0%, #040815 55%, #02050d 100%);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      flex-shrink: 0;
+      height: 40px;
+      min-width: 112px;
+      padding: 4px 12px 4px 12px;
+      background: linear-gradient(180deg, #1d1814 0%, #13100d 100%);
+      border: 1px solid rgba(150, 118, 62, 0.56);
+      border-top: 3px solid rgba(178, 138, 68, 0.7);
+      color: var(--vellum);
+      text-align: left;
+      cursor: pointer;
       box-shadow:
-        0 0 30px rgba(77, 111, 255, 0.22),
-        0 14px 42px rgba(0, 0, 0, 0.66),
-        inset 0 0 34px rgba(0, 0, 0, 0.6);
+        inset 0 1px 0 rgba(255, 236, 176, 0.16),
+        0 2px 8px rgba(0, 0, 0, 0.42);
+      transition:
+        transform 0.22s var(--transition-mech),
+        border-color 0.28s ease,
+        background 0.28s ease,
+        box-shadow 0.28s ease;
     }
-    #geo-star-sea .punch-strip {
-      position: relative;
-      z-index: 1;
+    .top-bgm-btn:hover {
+      transform: translateY(-2px);
+      border-color: #f4d27c;
       background:
-        radial-gradient(circle at 30% 42%, rgba(235, 247, 255, 0.58) 0 1px, transparent 1.5px) 0 0 / 89px 55px,
-        radial-gradient(circle at 72% 68%, rgba(174, 211, 255, 0.45) 0 1px, transparent 1.5px) 0 0 / 137px 79px,
-        linear-gradient(180deg, #11233e 0%, #081222 100%);
-      border-bottom-color: rgba(126, 180, 255, 0.32);
-      color: #b9d7f5;
+        radial-gradient(ellipse at 50% 0%, rgba(246, 206, 114, 0.22), transparent 72%),
+        linear-gradient(180deg, #2d241a 0%, #1d1711 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 236, 176, 0.36),
+        0 0 14px rgba(240, 178, 70, 0.32),
+        0 4px 12px rgba(0, 0, 0, 0.5);
     }
-    #geo-star-sea .punch-strip span { color: #b9d7f5; }
-    #geo-star-sea .punch-holes span {
-      background: #02050b;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(145, 187, 255, 0.2);
-    }
-    #geo-star-sea .fold-pill {
-      color: #c6e2ff;
-      background: rgba(7, 19, 37, 0.8);
-      border-color: rgba(139, 187, 255, 0.44);
-    }
-    #geo-star-sea .card-title-bar {
-      position: relative;
-      z-index: 1;
+    .top-bgm-btn.is-playing {
       background:
-        radial-gradient(circle at 76% 58%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.5px) 0 0 / 173px 71px,
-        radial-gradient(circle at 24% 32%, rgba(174, 211, 255, 0.4) 0 1px, transparent 1.5px) 0 0 / 229px 103px,
-        radial-gradient(ellipse at 88% 8%, rgba(133, 105, 255, 0.26), transparent 54%),
-        linear-gradient(90deg, rgba(12, 29, 58, 0.94), rgba(5, 10, 21, 0.98));
-      border-bottom: 1px solid rgba(126, 180, 255, 0.38);
+        radial-gradient(ellipse at 50% 0%, rgba(246, 206, 114, 0.18), transparent 72%),
+        linear-gradient(180deg, #292118 0%, #1b1510 100%);
+      border-color: rgba(224, 184, 97, 0.72);
+      border-top-color: #f4d27c;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 236, 176, 0.32),
+        0 0 12px rgba(240, 178, 70, 0.26),
+        0 2px 10px rgba(0, 0, 0, 0.45);
     }
-    #geo-star-sea .card-title {
-      color: #f0ebff;
-      text-shadow: 0 0 14px rgba(113, 162, 255, 0.38), 0 1px 0 rgba(0, 0, 0, 0.7);
+    .top-bgm-code {
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      color: rgba(212, 174, 102, 0.76);
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      white-space: nowrap;
     }
-    #geo-star-sea .card-title-main { color: inherit; }
-    #geo-star-sea .star-sea-title {
-      display: inline-block;
+    .top-bgm-btn.is-playing .top-bgm-code {
+      color: var(--lamp-amber);
+    }
+    .top-bgm-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-serif);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(232, 212, 168, 0.8);
       letter-spacing: 0.06em;
-      color: #f5f1ff;
-      -webkit-text-fill-color: #f5f1ff;
-      text-shadow: 0 0 12px rgba(109, 163, 255, 0.34), 0 1px 0 rgba(0, 0, 0, 0.65);
+      line-height: 1.2;
+      white-space: nowrap;
     }
-    #geo-star-sea .card-title-num,
-    #geo-star-sea .card-chevron { color: #93d6ff; }
-    #geo-star-sea .dlc-badge {
-      color: #07101d;
-      background: linear-gradient(100deg, #eefaff 0%, #a4ddff 28%, #c7adff 52%, #edf8ff 76%, #eefaff 100%);
-      background-size: 200% 100%;
-      border-color: rgba(184, 229, 255, 0.85);
-      box-shadow: 0 0 12px rgba(105, 164, 255, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-      text-shadow: none;
-      animation: geo-star-badge-shimmer 5.5s linear infinite;
+    .top-bgm-btn.is-playing .top-bgm-label {
+      color: #f6d786;
+      text-shadow: 0 0 8px rgba(245, 190, 82, 0.35);
     }
-    #geo-star-sea .card-content {
-      position: relative;
-      z-index: 1;
-      color: #dce6f7;
-      background:
-        radial-gradient(ellipse at 84% 0%, rgba(79, 111, 255, 0.20), transparent 38%),
-        radial-gradient(ellipse at 8% 100%, rgba(126, 67, 211, 0.16), transparent 40%),
-        radial-gradient(ellipse at 50% 48%, rgba(39, 85, 157, 0.10), transparent 64%),
-        linear-gradient(180deg, #08101f 0%, #060b16 55%, #03060e 100%);
-      box-shadow: inset 0 0 78px rgba(45, 78, 170, 0.14);
+    .bgm-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 10px;
+      width: 11px;
+      flex-shrink: 0;
     }
-    #geo-star-sea .card-content p,
-    #geo-star-sea .card-content li { color: #dce6f7; }
-    #geo-star-sea .card-content strong { color: #f1eaff; }
-    #geo-star-sea .card-content a { color: #9fdfff; }
-    #geo-star-sea .card-content li::marker { color: #8bc9ff; }
-    #geo-star-sea .epigraph {
-      border-left-color: rgba(128, 185, 255, 0.7);
-      background: rgba(63, 104, 190, 0.16);
-      color: #e9efff;
+    .bgm-bars span {
+      display: block;
+      width: 2.2px;
+      height: 3px;
+      background: rgba(188, 160, 110, 0.55);
+      border-radius: 1px;
+      transition: height 0.25s ease, background 0.25s ease;
     }
-    #geo-star-sea .redacted {
-      color: #02040a;
-      background: #02040a;
-      box-shadow: inset 0 0 0 1px rgba(132, 177, 255, 0.24);
+    .top-bgm-btn.is-playing .bgm-bars span {
+      background: #fae094;
+      animation: bgmEqBar 0.95s ease-in-out infinite alternate;
     }
-    #geo-star-sea .redacted::selection { background: #02040a; color: #02040a; }
-
-    @keyframes geo-star-badge-shimmer {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
+    .top-bgm-btn.is-playing .bgm-bars span:nth-child(1) { animation-delay: 0s; height: 5px; }
+    .top-bgm-btn.is-playing .bgm-bars span:nth-child(2) { animation-delay: 0.28s; height: 9px; }
+    .top-bgm-btn.is-playing .bgm-bars span:nth-child(3) { animation-delay: 0.52s; height: 6px; }
+    @keyframes bgmEqBar {
+      0% { transform: scaleY(0.35); transform-origin: bottom; }
+      100% { transform: scaleY(1); transform-origin: bottom; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      #geo-star-sea .dlc-badge { animation: none !important; }
-    }
-
-/* ===== extracted style block 48 id="geo-star-sea-refine" ===== */
-/* ===== 星海 DLC：星图 / 星幕微光（精修） ===== */
-    #geo-star-sea {
-      border-color: rgba(132, 187, 255, 0.44);
-      border-top-color: rgba(184, 224, 255, 0.58);
-      border-bottom-color: rgba(143, 111, 236, 0.5);
-      box-shadow:
-        0 0 0 1px rgba(170, 216, 255, 0.07),
-        0 0 32px rgba(77, 111, 255, 0.22),
-        0 15px 44px rgba(0, 0, 0, 0.68),
-        inset 0 0 0 1px rgba(181, 151, 255, 0.06),
-        inset 0 0 38px rgba(0, 0, 0, 0.64);
-    }
-    #geo-star-sea .card-title-bar {
-      overflow: hidden;
-    }
-    #geo-star-sea .card-title-bar::before {
-      content: "";
-      position: absolute;
+/* 主页冬雪奇境：播放《好き! 雪! 本気マジック》时主页板块上飘落的雪花覆盖层 */
+    .page-snowfall-overlay {
+      position: fixed;
       inset: 0;
-      z-index: 0;
+      z-index: 48;
       pointer-events: none;
-      background: linear-gradient(105deg, transparent 18%, rgba(91, 151, 255, 0.17) 42%, rgba(177, 137, 255, 0.14) 54%, transparent 78%);
-      background-size: 220% 100%;
-      opacity: 0.95;
-      animation: geo-star-curtain 15s ease-in-out infinite alternate;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
     }
-    #geo-star-sea .card-title-bar::after {
-      content: "";
-      position: absolute;
-      right: 38px;
-      top: 50%;
-      width: 260px;
-      height: 104px;
-      transform: translateY(-50%);
+    body.snow-mood-active:not(.otherworld-active):not(.ocean-view-mode) .page-snowfall-overlay {
+      opacity: 1;
+      visibility: visible;
+    }
+    .page-snowfall-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
       pointer-events: none;
-      opacity: 0.34;
-      background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20260%20110%27%3E%0A%3Cg%20fill%3D%27none%27%20stroke%3D%27%239ed8ff%27%20stroke-width%3D%271%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%0A%3Cpath%20d%3D%27M16%2079%20L57%2048%20L101%2066%20L147%2029%20L190%2053%20L242%2025%27%20stroke-opacity%3D%27.55%27%2F%3E%0A%3Cpath%20d%3D%27M101%2066%20L126%2094%20L190%2053%27%20stroke-opacity%3D%27.32%27%2F%3E%0A%3Cpath%20d%3D%27M57%2048%20L76%2018%27%20stroke-opacity%3D%27.25%27%2F%3E%0A%3Cpath%20d%3D%27M12%2017%20C74%204%20188%204%20248%2017%27%20stroke-opacity%3D%27.17%27%2F%3E%0A%3Cpath%20d%3D%27M12%2098%20C80%20109%20178%20109%20248%2098%27%20stroke-opacity%3D%27.14%27%2F%3E%0A%3Ccircle%20cx%3D%2716%27%20cy%3D%2779%27%20r%3D%272.1%27%20fill%3D%27%23e6f7ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%2757%27%20cy%3D%2748%27%20r%3D%271.8%27%20fill%3D%27%23d9f0ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27101%27%20cy%3D%2766%27%20r%3D%272.4%27%20fill%3D%27%23c9b5ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27147%27%20cy%3D%2729%27%20r%3D%271.8%27%20fill%3D%27%23e6f7ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27190%27%20cy%3D%2753%27%20r%3D%272.2%27%20fill%3D%27%23ffe7c4%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27242%27%20cy%3D%2725%27%20r%3D%271.7%27%20fill%3D%27%23d9f0ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%27126%27%20cy%3D%2794%27%20r%3D%271.6%27%20fill%3D%27%23c9b5ff%27%20stroke%3D%27none%27%2F%3E%0A%3Ccircle%20cx%3D%2776%27%20cy%3D%2718%27%20r%3D%271.5%27%20fill%3D%27%23d9f0ff%27%20stroke%3D%27none%27%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fsvg%3E") right center / contain no-repeat;
-      filter: drop-shadow(0 0 4px rgba(125, 184, 255, 0.35));
-      animation: geo-star-map-twinkle 8s ease-in-out infinite alternate;
     }
-    #geo-star-sea .card-title-bar > * {
-      position: relative;
-      z-index: 1;
-    }
-    #geo-star-sea .punch-strip {
-      position: relative;
-      overflow: hidden;
-    }
-    #geo-star-sea .punch-strip > * {
-      position: relative;
-      z-index: 1;
-    }
-    #geo-star-sea .punch-strip::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 15% 35%, rgba(242, 251, 255, 0.55) 0 1px, transparent 1.4px) 0 0 / 73px 43px,
-        radial-gradient(circle at 68% 62%, rgba(174, 215, 255, 0.42) 0 1px, transparent 1.4px) 0 0 / 113px 61px;
-      opacity: 0.38;
-      animation: geo-star-twinkle 8.5s ease-in-out infinite alternate;
-    }
-    #geo-star-sea .card-content {
-      box-shadow: inset 0 0 0 1px rgba(143, 184, 255, 0.05), inset 0 0 78px rgba(45, 78, 170, 0.14);
-    }
-    #geo-star-sea .card-content::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 1px;
-      pointer-events: none;
-      background: linear-gradient(90deg, transparent, rgba(151, 201, 255, 0.6) 18%, rgba(190, 158, 255, 0.55) 54%, transparent 88%);
-      opacity: 0.75;
-    }
-    #geo-star-sea .card-content::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 110px;
-      pointer-events: none;
-      background: linear-gradient(180deg, transparent, rgba(55, 105, 220, 0.10) 58%, rgba(130, 80, 212, 0.13));
-      opacity: 0.85;
-    }
-    #geo-star-sea .dlc-badge {
-      letter-spacing: 0.12em;
-      box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.35),
-        0 0 12px rgba(112, 173, 255, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.75);
-    }
-    #geo-star-sea .redacted {
-      box-shadow: inset 0 0 0 1px rgba(146, 190, 255, 0.3), 0 0 8px rgba(72, 116, 220, 0.14);
-    }
-    @keyframes geo-star-curtain {
-      0% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes geo-star-twinkle {
-      0% { opacity: 0.28; }
-      100% { opacity: 0.55; }
-    }
-    @keyframes geo-star-map-twinkle {
-      0% { opacity: 0.24; }
-      100% { opacity: 0.46; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #geo-star-sea .card-title-bar::before,
-      #geo-star-sea .card-title-bar::after,
-      #geo-star-sea .punch-strip::after {
-        animation: none !important;
-      }
-    }
+
+/* ===== 音乐/飘雪交互（从旧站恢复） ===== */
+body.ocean-view-mode .page-snowfall-overlay { opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
+@media (max-width: 820px) {
+  .top-bgm-btn { height: 32px; min-width: 0; padding: 3px 8px; }
+  .top-bgm-code { display: none; }
+  .top-bgm-label { font-size: .72rem; letter-spacing: .02em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .top-bgm-btn.is-playing .bgm-bars span { animation: none; }
+}
+
+
+/* ===== SEC 编号：非 punch-card 形式的 DLC 子卡（武装 / 消耗品）与 2.1 表格标题 ===== */
+.otherworld-arm .card-title-num {
+  margin-left: .55em;
+  color: #a9cfe4;
+  font-size: .62rem;
+  letter-spacing: .05em;
+  white-space: nowrap;
+}
+.chem-title .card-title-num {
+  margin-left: .5em;
+  color: #3d7080;
+  font-size: .62rem;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+#char-form .card-title-num { margin-left: auto; }
+
+
+/* ===== 人文地理 · 十一行会入口与行会卷宗 ===== */
+.geo-guild-entry-grid { grid-template-columns: 1fr; margin: 14px 0 18px; }
+.geo-guild-entry { width: 100%; }
+.geo-guild-entry h3 { font-size: 1.2rem; }
+#guild-records-group { margin-top: 0; }
+#geo-page-guilds .guild-chip-link { cursor: pointer; text-decoration: none; }
+#geo-page-guilds .guild-chip-link:hover { border-color: var(--brass-bright); background: rgba(255, 251, 243, .96); }
+#geo-page-guilds .punch-card { scroll-margin-top: 88px; }
+#geo-page-guilds .guild-section-title {
+  margin: 18px 0 8px;
+  padding: 5px 0 5px 11px;
+  border-left: 3px solid var(--brass-dim);
+  color: #3b2610;
+  font-family: var(--font-serif);
+  font-size: 1.03rem;
+}
+#geo-page-guilds .guild-subsection-title {
+  margin: 12px 0 5px;
+  color: #5b4320;
+  font-family: var(--font-serif);
+  font-size: .93rem;
+}
+#geo-page-guilds .guild-motto {
+  margin: 14px 0 10px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+
+/* ===== 十一行会 · 行会卷宗精装排版 ===== */
+#geo-page-guilds .guild-detail-card .card-content { counter-reset: guild-part; }
+#geo-page-guilds .guild-detail-card .guild-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 21px 0 9px;
+  padding: 7px 12px 7px 10px;
+  border: 1px solid rgba(138, 103, 41, .28);
+  border-left: 4px solid var(--brass);
+  background: linear-gradient(90deg, rgba(138, 103, 41, .14), rgba(138, 103, 41, .025) 62%, transparent);
+  color: #3b2610;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  transition: background .25s ease;
+  counter-increment: guild-part;
+}
+#geo-page-guilds .guild-detail-card .guild-section-title::before {
+  content: counter(guild-part, decimal-leading-zero);
+  color: #8a6729;
+  font-family: var(--font-mono);
+  font-size: .62em;
+  font-weight: 400;
+  letter-spacing: .04em;
+}
+#geo-page-guilds .guild-detail-card .guild-section-title::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  margin-left: 2px;
+  background: linear-gradient(90deg, rgba(138, 103, 41, .34), transparent);
+}
+
+/* 复用指南中奖励卡牌的样式：左标签 + 右说明 */
+#geo-page-guilds .guild-reward {
+  display: grid;
+  grid-template-columns: minmax(5.2em, max-content) minmax(0, 1fr);
+  gap: 4px 16px;
+  margin: 12px 0;
+  padding: 14px 17px;
+  border: 1px solid rgba(138, 103, 41, .22);
+  border-left: 3px solid var(--brass);
+  border-radius: 2px;
+  background: rgba(255, 250, 240, .5);
+}
+#geo-page-guilds .guild-reward > strong {
+  flex-shrink: 0;
+  color: #6b4a1f;
+  font-family: var(--font-serif);
+  font-size: .93rem;
+  line-height: 1.8;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#geo-page-guilds .guild-reward-body { min-width: 0; }
+#geo-page-guilds .guild-reward-body > p {
+  margin: 0 0 .55em;
+  color: #3b2a17;
+  font-size: var(--read-sub);
+  line-height: var(--read-sub-lh);
+  text-indent: 0;
+}
+#geo-page-guilds .guild-reward-body > p:last-child { margin-bottom: 0; }
+
+#geo-page-guilds .guild-detail-card .guild-motto {
+  margin: 10px 0 13px;
+  border-top: 1px solid rgba(138, 103, 41, .28);
+  border-bottom: 1px solid rgba(138, 103, 41, .28);
+  padding: 9px 12px;
+  background: rgba(138, 103, 41, .055);
+  color: #5a4322;
+  font-size: .95rem;
+  letter-spacing: .025em;
+}
+#geo-page-guilds .guild-detail-card .card-content > p { line-height: 1.82; }
+
+/* 十一行会总览：成员索引按账册式三列排布，编号与链接有轻量反馈 */
+#geo-guilds .guild-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 13px 0 5px; }
+#geo-guilds .guild-chip { min-width: 0; transition: transform .18s ease, background .18s ease, border-color .18s ease; }
+#geo-guilds .guild-chip-link::after { content: "›"; margin-left: auto; color: var(--brass-dim); font-family: var(--font-mono); font-weight: 400; }
+#geo-guilds .guild-chip-link:hover { transform: translateX(3px); background: #fffaf0; border-color: var(--brass-bright); }
+#geo-guilds .guild-chip-link:hover::after { color: var(--brass-bright); }
+#geo-guilds .sub-heading { letter-spacing: .06em; }
+@media (max-width: 820px) {
+  #geo-guilds .guild-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  #geo-page-guilds .guild-reward { grid-template-columns: 1fr; gap: 4px; }
+  #geo-page-guilds .guild-reward > strong { white-space: normal; }
+}
+@media (max-width: 560px) {
+  #geo-guilds .guild-grid { grid-template-columns: 1fr; }
+  #geo-page-guilds .guild-detail-card .guild-section-title { font-size: .98rem; }
+}
+
+/* ==========================================================================
+   DLC：香氛沙龙 · 阳光之下的钻石（切面折射 / 色散虹彩 / WebGL 晶面底）
+   ========================================================================== */
+.market-entry-diamond {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(128deg, rgba(255, 255, 255, 0.72) 0 18%, rgba(215, 226, 236, 0.25) 18% 36%, transparent 36%),
+    linear-gradient(242deg, rgba(255, 198, 224, 0.34) 0 14%, rgba(162, 240, 255, 0.32) 14% 26%, rgba(255, 244, 178, 0.26) 26% 36%, transparent 36%),
+    linear-gradient(155deg, #f6f8fb 0%, #e4e9f0 48%, #d2dae4 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  border-top: 3px solid #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 24px rgba(255, 255, 255, 0.55),
+    0 10px 26px rgba(18, 24, 34, 0.32) !important;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+.market-entry-diamond::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #8ce8ff 0%, #ffffff 22%, #ff9ed2 45%, #fff099 68%, #9dffcb 86%, #b8a6ff 100%);
+  pointer-events: none;
+}
+.market-entry-diamond:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 24px rgba(180, 232, 255, 0.5),
+    0 14px 32px rgba(18, 24, 34, 0.38) !important;
+}
+.market-entry-diamond .deck-plate-num {
+  color: #4b5563 !important;
+  font-weight: 700;
+}
+.market-entry-diamond h3 {
+  color: #171c24 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.market-entry-diamond p {
+  color: #3f4856 !important;
+}
+.market-entry-diamond .dlc-badge,
+#market-page-fragrance-salon .dlc-badge,
+#subDrumStage .subdrum-item[data-sub-id="fragrance-story"] .dlc-badge {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background-image: linear-gradient(110deg, #3c4352 0%, #6f7c91 22%, #a8e8ff 42%, #ffbae0 54%, #677287 74%, #3c4352 100%) !important;
+  background-size: 200% 100% !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 0 12px rgba(130, 210, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  text-shadow: 0 1px 2px rgba(15, 20, 30, 0.75) !important;
+  animation: diamond-prism-shift 4.6s linear infinite, diamond-badge-pulse 3.2s ease-in-out infinite alternate;
+}
+.market-entry-diamond .dlc-badge::after,
+#market-page-fragrance-salon .dlc-badge::after,
+#subDrumStage .subdrum-item[data-sub-id="fragrance-story"] .dlc-badge::after {
+  background-image: linear-gradient(100deg, transparent 10%, rgba(255, 255, 255, 0.95) 50%, transparent 90%) !important;
+}
+
+/* 香氛沙龙主容器：WebGL 钻石折射画布 + 透明晶体外壳 */
+#market-page-fragrance-salon {
+  position: relative;
+  padding: 16px;
+  border-radius: 6px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(145deg, #c9cfd8 0%, #aeb6c2 50%, #99a2af 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 42px rgba(255, 255, 255, 0.32),
+    0 20px 52px rgba(12, 16, 24, 0.42);
+}
+#market-page-fragrance-salon .diamond-webgl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+#market-page-fragrance-salon > *:not(.diamond-webgl-canvas) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 页头：阳光切面水晶玻璃 */
+#market-page-fragrance-salon .market-page-head {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.84) 0 28%, rgba(242, 246, 252, 0.68) 28% 66%, rgba(255, 255, 255, 0.78) 66% 100%);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-top: 3px solid #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 28px rgba(18, 24, 34, 0.18);
+}
+#market-page-fragrance-salon .market-page-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #7be8ff 0%, #ffffff 20%, #ff9ed2 44%, #fff09e 68%, #9dffcb 85%, #b8a6ff 100%);
+  pointer-events: none;
+}
+#market-page-fragrance-salon .eyebrow {
+  color: #475569;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+#market-page-fragrance-salon .market-page-head h2 {
+  color: #161b24;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+#market-page-fragrance-salon .market-page-head p {
+  color: #364152;
+}
+#market-page-fragrance-salon .salon-welcome-stamp {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #252f3f;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.48);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+#market-page-fragrance-salon .top-btn {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(120, 134, 154, 0.55);
+  color: #18202c;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+#market-page-fragrance-salon .top-btn:hover {
+  background: #ffffff;
+  border-color: #38bdf8;
+  color: #0f172a;
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.45);
+}
+
+/* 内层晶体展柜底板：通透半透明，让底层 WebGL 钻石色散火彩清晰透出 */
+#fragrance-salon-group {
+  background:
+    linear-gradient(160deg, rgba(242, 247, 255, 0.44) 0%, rgba(226, 236, 248, 0.38) 55%, rgba(238, 244, 254, 0.44) 100%) !important;
+  backdrop-filter: blur(8px) saturate(1.45);
+  -webkit-backdrop-filter: blur(8px) saturate(1.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 14px 36px rgba(12, 16, 26, 0.28) !important;
+}
+#fragrance-salon-group::before,
+#fragrance-salon-group::after {
+  border-color: rgba(255, 255, 255, 0.92) !important;
+}
+#fragrance-salon-group .rules-group-header {
+  border-bottom-color: rgba(148, 163, 184, 0.34) !important;
+}
+#fragrance-salon-group .rules-group-title {
+  color: #161c26 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+#fragrance-salon-group .rules-group-code {
+  color: #4b5563 !important;
+}
+
+/* 序章故事卡：澄澈晶体长卷 */
+.diamond-story-card {
+  position: relative;
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border-radius: 4px;
+  background:
+    linear-gradient(132deg, rgba(255, 255, 255, 0.92) 0 36%, rgba(244, 248, 253, 0.84) 36% 74%, rgba(255, 255, 255, 0.9) 74% 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-left: 4px solid #64748b;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 6px 20px rgba(20, 28, 40, 0.1);
+  color: #263040;
+}
+.diamond-story-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+}
+.diamond-story-tag {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #1e293b;
+}
+.diamond-story-card .card-title-num {
+  color: #64748b;
+}
+.diamond-story-lead {
+  font-weight: 600;
+  color: #0f172a;
+}
+.diamond-story-card p {
+  margin: 0 0 9px;
+  line-height: 1.76;
+  color: #2b3545;
+}
+.diamond-story-card p:last-child {
+  margin-bottom: 0;
+}
+
+/* 货架分栏条 */
+.diamond-shelf-bar {
+  margin: 18px 0 12px;
+  padding: 11px 16px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-left: 4px solid #38bdf8;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 14px rgba(18, 24, 34, 0.08);
+}
+.diamond-shelf-bar.is-magic {
+  border-left-color: #e879f9;
+  background:
+    linear-gradient(115deg, rgba(255, 244, 252, 0.86) 0%, rgba(242, 248, 255, 0.84) 52%, rgba(255, 251, 236, 0.86) 100%);
+}
+.diamond-shelf-bar h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  color: #161c26;
+}
+.diamond-shelf-bar p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #475569;
+}
+
+/* 钻石切面商品网格 */
+.diamond-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 780px) {
+  .diamond-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.diamond-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  background:
+    linear-gradient(138deg, rgba(255, 255, 255, 0.95) 0 32%, rgba(238, 243, 250, 0.88) 32% 68%, rgba(255, 255, 255, 0.92) 68% 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 18px rgba(255, 255, 255, 0.65),
+    0 6px 18px rgba(18, 24, 34, 0.12);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.diamond-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #93ecff 0%, #ffffff 28%, #ffb4de 55%, #fff2a8 80%, #a5ffd4 100%);
+  pointer-events: none;
+}
+.diamond-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 20px rgba(147, 236, 255, 0.35),
+    0 10px 24px rgba(18, 24, 34, 0.16);
+}
+.diamond-card.is-magic {
+  background:
+    linear-gradient(135deg, rgba(255, 246, 253, 0.95) 0 35%, rgba(239, 247, 255, 0.92) 35% 70%, rgba(255, 252, 238, 0.95) 70% 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 22px rgba(232, 121, 249, 0.2),
+    0 8px 22px rgba(18, 24, 34, 0.14);
+}
+.diamond-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.32);
+}
+.diamond-card-head h4 {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #141a24;
+  letter-spacing: 0.03em;
+}
+.diamond-type-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #334155;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 2px;
+}
+.diamond-type-tag.is-special {
+  color: #7c5218;
+  background: #fffbeb;
+  border-color: rgba(217, 119, 6, 0.42);
+}
+.diamond-type-tag.is-magic {
+  color: #86198f;
+  background: linear-gradient(90deg, #fdf4ff, #eff6ff);
+  border-color: rgba(217, 70, 239, 0.45);
+}
+.diamond-desc {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  line-height: 1.68;
+  color: #334155;
+}
+.diamond-specs {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: 3px;
+  background: rgba(241, 245, 249, 0.78);
+  border: 1px solid rgba(203, 213, 225, 0.65);
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: #273244;
+}
+.diamond-specs strong {
+  color: #0f172a;
+}
+.diamond-price {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.5);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #475569;
+}
+.diamond-price strong {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  color: #0f172a;
+}
+
+@keyframes diamond-prism-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@keyframes diamond-badge-pulse {
+  0% {
+    filter: brightness(0.86);
+    box-shadow: 0 0 6px rgba(130, 210, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  100% {
+    filter: brightness(1.18);
+    box-shadow: 0 0 16px rgba(178, 232, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-entry-diamond .dlc-badge,
+  #market-page-fragrance-salon .dlc-badge,
+  .market-entry-diamond .dlc-badge::after,
+  #market-page-fragrance-salon .dlc-badge::after {
+    animation: none !important;
+  }
+}
+
+/* 香氛沙龙底部「看海」按钮（同款阳光钻石切面风格） */
+.diamond-ocean-peek-bar {
+  margin-top: 18px;
+}
+#diamondOceanPeekBar { margin-bottom: 48px; }
+.diamond-ocean-peek-bar .ocean-toggle-btn {
+  background:
+    linear-gradient(128deg, rgba(255, 255, 255, 0.94) 0 36%, rgba(235, 243, 252, 0.86) 36% 72%, rgba(255, 255, 255, 0.92) 72% 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 2.5px solid transparent !important;
+  background-clip: padding-box !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 6px 18px rgba(18, 26, 40, 0.18),
+    0 0 14px rgba(140, 226, 255, 0.28) !important;
+  position: relative;
+  overflow: hidden;
+}
+.diamond-ocean-peek-bar .ocean-toggle-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #5cecff 0%, #ffffff 24%, #ff92cf 50%, #fff08a 74%, #7affc4 100%);
+  pointer-events: none;
+}
+.diamond-ocean-peek-bar .ocean-toggle-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 24px rgba(18, 26, 40, 0.24),
+    0 0 22px rgba(126, 224, 255, 0.52) !important;
+}
+.diamond-ocean-peek-bar .ocean-toggle-code {
+  color: #475569 !important;
+}
+.diamond-ocean-peek-bar .ocean-toggle-label {
+  color: #141a24 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.diamond-ocean-peek-bar .ocean-toggle-dot {
+  background: linear-gradient(135deg, #62ecff 0%, #ffffff 45%, #ff8fd0 100%) !important;
+  box-shadow: 0 0 8px rgba(110, 220, 255, 0.85) !important;
+}
+
+/* 全屏「钻石火彩海」观海层 */
+.diamond-sea-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: #dce4ee;
+  cursor: grab;
+  user-select: none;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+.diamond-sea-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.diamond-sea-overlay.is-dragging {
+  cursor: grabbing;
+}
+.diamond-sea-overlay canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* 钻石海「回去」直接复用主海洋的同款按钮；这里只补足钻石海开启状态下的显示规则 */
+.diamond-sea-return-btn { z-index: 10000; }
+body.diamond-sea-open .diamond-sea-return-btn {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+body.diamond-sea-open .diamond-sea-return-btn:hover { transform: translate(-50%, -2px); }
+body.diamond-sea-open .diamond-sea-return-btn:active { transform: translate(-50%, 0) scale(0.98); }
+
+/* 钻石火彩海观海时与主海洋一样锁住页面滚动并统一抓取光标 */
+body.diamond-sea-open {
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+body.diamond-sea-open.is-ocean-dragging { cursor: grabbing; }
+
+/* ── 纸页阅览口：JavaScript 不可用时的独立文字入口 ── */
+.paper-access {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  overflow-y: auto;
+  padding: clamp(28px, 7vw, 84px) 20px;
+  color: #e7dac0;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(122, 91, 51, 0.25), transparent 42%),
+    repeating-linear-gradient(90deg, transparent 0 94px, rgba(226, 187, 109, 0.025) 94px 95px),
+    #110e0b;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+}
+.paper-access-sheet {
+  box-sizing: border-box;
+  width: min(100%, 840px);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 56px);
+  background:
+    linear-gradient(135deg, rgba(255, 231, 181, 0.045), transparent 38%),
+    #1c1611;
+  border: 1px solid #76592f;
+  border-left: 5px solid #c69a4d;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 223, 161, 0.045);
+}
+.paper-access-kicker {
+  margin: 0 0 16px;
+  color: #cdaa67;
+  font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+.paper-access-kicker span { color: #846941; }
+.paper-access h1 {
+  margin: 0;
+  color: #f6e7c8;
+  font-size: clamp(26px, 4.2vw, 40px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+}
+.paper-access-lead {
+  max-width: 40em;
+  margin: 22px 0 30px;
+  color: #cbbba0;
+  font-size: 16px;
+  line-height: 1.95;
+}
+.paper-access-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paper-card;
+}
+.paper-access-list li { counter-increment: paper-card; }
+.paper-access-list a {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  column-gap: 16px;
+  padding: 17px 20px;
+  color: #f1e3c7;
+  text-decoration: none;
+  background: rgba(215, 170, 87, 0.055);
+  border: 1px solid rgba(215, 170, 87, 0.23);
+  border-radius: 3px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.paper-access-list a::before {
+  content: "0" counter(paper-card);
+  grid-row: 1 / span 2;
+  padding-top: 2px;
+  color: #d7ae63;
+  font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+.paper-access-list strong {
+  display: block;
+  color: #f5e5c3;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+}
+.paper-access-list small {
+  display: block;
+  margin-top: 5px;
+  color: #b7a68c;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.paper-access-list a:hover,
+.paper-access-list a:focus-visible {
+  background: rgba(215, 170, 87, 0.125);
+  border-color: #c99b50;
+  outline: none;
+  transform: translateX(3px);
+}
+.paper-access-foot {
+  margin: 26px 0 0;
+  padding-top: 17px;
+  color: #9f9078;
+  border-top: 1px dashed rgba(215, 170, 87, 0.3);
+  font-size: 13px;
+  line-height: 1.85;
+}
+@media (max-width: 560px) {
+  .paper-access { padding: 18px 14px; }
+  .paper-access-sheet { padding: 27px 20px; border-left-width: 3px; }
+  .paper-access-lead { margin: 18px 0 24px; font-size: 15px; }
+  .paper-access-list a { grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; padding: 15px 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-access-list a { transition: none; }
+}
+
+
+/* 钻石火彩海的「回去」使用香氛沙龙「看海」按钮同款火彩玻璃风格，保留发光太阳点 */
+body.diamond-sea-open .diamond-sea-return-btn {
+  background:
+    linear-gradient(128deg, rgba(255, 255, 255, 0.94) 0 36%, rgba(235, 243, 252, 0.86) 36% 72%, rgba(255, 255, 255, 0.92) 72% 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 2.5px solid transparent !important;
+  background-clip: padding-box !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 6px 18px rgba(18, 26, 40, 0.18),
+    0 0 14px rgba(140, 226, 255, 0.28) !important;
+  overflow: hidden;
+}
+body.diamond-sea-open .diamond-sea-return-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #5cecff 0%, #ffffff 24%, #ff92cf 50%, #fff08a 74%, #7affc4 100%);
+  pointer-events: none;
+}
+body.diamond-sea-open .diamond-sea-return-btn:hover {
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 24px rgba(18, 26, 40, 0.24),
+    0 0 22px rgba(126, 224, 255, 0.52) !important;
+}
+body.diamond-sea-open .diamond-sea-return-btn .ocean-toggle-code { color: #475569 !important; }
+body.diamond-sea-open .diamond-sea-return-btn .ocean-toggle-label {
+  color: #141a24 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+body.diamond-sea-open .diamond-sea-return-btn .ocean-toggle-dot {
+  background: linear-gradient(135deg, #62ecff 0%, #ffffff 45%, #ff8fd0 100%) !important;
+  box-shadow: 0 0 8px rgba(110, 220, 255, 0.85) !important;
+}
+
+
+/* 钻石火彩海进入/退出时与主海洋观海模式同款的页面淡出、淡入 */
+body.diamond-sea-open .top-bar,
+body.diamond-sea-open .top-toggle-btn,
+body.diamond-sea-open .read-progress-track,
+body.diamond-sea-open .back-to-top,
+body.diamond-sea-open .main-stage,
+body.diamond-sea-open .archive-drawer,
+body.diamond-sea-open .drawer-backdrop,
+body.diamond-sea-open .mobile-edge-vignette,
+body.diamond-sea-open .otherworld-sigils,
+body.diamond-sea-open .world-desaturate-veil,
+body.diamond-sea-open .mist-atmosphere,
+body.diamond-sea-open .ticket-cutscene,
+body.diamond-sea-open .page-snowfall-overlay {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+
+/* DLC 徽章：异界武装 · 黑白蓝图 */
+.market-entry-otherworld .dlc-badge,
+#market-page-otherworld-arms .dlc-badge {
+  color: #080b0f !important;
+  -webkit-text-fill-color: #080b0f !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(90deg, #ffffff 0%, #d4d9df 20%, #8b95a0 44%, #f7f9fb 58%, #b2bbc5 77%, #ffffff 100%) !important;
+  background-size: 200% 100% !important;
+  animation: dlc-gold-shimmer 4.6s linear infinite !important;
+  border-color: rgba(255, 255, 255, 0.94) !important;
+  box-shadow: 0 0 9px rgba(230, 240, 248, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+.market-entry-otherworld .dlc-badge::after,
+#market-page-otherworld-arms .dlc-badge::after {
+  background-image: linear-gradient(100deg, transparent 15%, rgba(255, 255, 255, 0.9) 50%, transparent 85%) !important;
+}
+
+
+/* 外骨骼单件模块价格栏：深色底，避免与红色标题条重复 */
+#workshop-group .workshop-price {
+  border-top: 1px solid #c8d5e0;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.055) 0 1px, transparent 1px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #121820 0%, #080b0f 100%);
+  color: #f5f9fd !important;
+  text-shadow: none;
+  font-weight: 600;
+  letter-spacing: .015em;
+}
+#workshop-group .workshop-price strong {
+  padding: 0;
+  color: #aebac6 !important;
+  background: transparent;
+  border: 0;
+  font-weight: 700;
+}
+
+
+/* 香氛沙龙 DLC 徽章：加入星海同款珠光 */
+.market-entry-diamond .dlc-badge,
+#market-page-fragrance-salon .dlc-badge,
+#subDrumStage .subdrum-item[data-sub-id="fragrance-story"] .dlc-badge {
+  color: #07101d !important;
+  -webkit-text-fill-color: #07101d !important;
+  letter-spacing: 0.12em;
+  background-image: linear-gradient(100deg, #f2fbff 0%, #9fdcff 24%, #ceb3ff 48%, #e4f7ff 72%, #f2fbff 100%) !important;
+  background-size: 220% 100% !important;
+  border-color: rgba(196, 236, 255, 0.88) !important;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.36),
+    0 0 14px rgba(114, 178, 255, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+  text-shadow: none !important;
+  animation: geo-star-badge-shimmer 4.8s linear infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-entry-diamond .dlc-badge,
+  #market-page-fragrance-salon .dlc-badge,
+  #subDrumStage .subdrum-item[data-sub-id="fragrance-story"] .dlc-badge {
+    animation: none !important;
+  }
+}

@@ -11,25 +11,41 @@
   <title>灰境 WIKI · 启明港差分机档案库（精装典藏版）</title>
   <meta name="description" content="灰境 WIKI · 启明港差分机档案库：蒸汽朋克、魔法、北极雾海与旧大陆余烬的世界设定资料库。" />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
-  <link rel="stylesheet" href="assets/site.css?v=9ed97c9a21" />
+  <link rel="stylesheet" href="assets/site.css?v=1bd08a3d39" />
   <!-- 精装典藏版视觉加强与字号放大层 -->
   <meta name="grey-realm-content-rev" content="2">
   </head>
 <body class="home-active is-booting">
 
   <noscript>
-    <div class="nojs-fallback" style="position:fixed;inset:0;z-index:99999;overflow:auto;background:#12100e;color:#e8dcc5;padding:48px 24px;font-family:'Noto Serif SC','Songti SC',Georgia,serif;line-height:1.9;">
-      <div style="max-width:760px;margin:40px auto;">
-        <p style="font-size:22px;letter-spacing:.06em;margin:0 0 8px;">灰境 WIKI</p>
-        <p style="font-size:13px;letter-spacing:.2em;color:#d8b162;margin:0 0 26px;">GREY REALM EXPEDITION // ARCHIVE</p>
-        <p>本页需要 JavaScript 才能显示交互式档案。当前环境无法运行脚本，请改读纯文本版：</p>
-        <ul>
-          <li><a href="ai/index.txt" style="color:#d8b162;">纯文本总目 ai/index.txt</a>（全部篇目、分类与摘要）</li>
-          <li><a href="ai/all.txt" style="color:#d8b162;">全库单文件 ai/all.txt</a>（整库正文，文件较大）</li>
-          <li><a href="llms.txt" style="color:#d8b162;">llms.txt</a>（给联网 AI 的站点说明）</li>
-        </ul>
+    <section class="paper-access" aria-labelledby="paperAccessTitle">
+      <div class="paper-access-sheet">
+        <p class="paper-access-kicker">GREY REALM WIKI <span>//</span> PAPER ACCESS</p>
+        <h1 id="paperAccessTitle">启明港档案库 · 纸页阅览口</h1>
+        <p class="paper-access-lead">当前窗口未执行 JavaScript，差分机交互页面无法展开。馆藏正文另有可离线阅读的纸本副本，请按需要选取入口：</p>
+        <ol class="paper-access-list">
+          <li>
+            <a href="ai/index.txt">
+              <strong>篇目地图</strong>
+              <small>按六个部类检索全部条目，查看编号、文档路径与内容提要</small>
+            </a>
+          </li>
+          <li>
+            <a href="ai/all.txt">
+              <strong>全站合卷</strong>
+              <small>把整座档案库装订成一册；篇幅较长，可交给离线阅读器或知识库</small>
+            </a>
+          </li>
+          <li>
+            <a href="llms.txt">
+              <strong>机器调阅导航</strong>
+              <small>供大语言模型与抓取工具使用的入口清单、分卷目录和单条速查</small>
+            </a>
+          </li>
+        </ol>
+        <p class="paper-access-foot">若要恢复齿轮、转轮与互动算分器，请在浏览器中启用 JavaScript 后重新载入本页。</p>
       </div>
-    </div>
+    </section>
   </noscript>
 
   <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="档案加载中">
@@ -37,112 +53,18 @@
       <div class="page-loader-kicker">BABBAGE ENGINE NO.2 // PORT-27</div>
       <div class="page-loader-title">灰境 WIKI</div>
       <div class="page-loader-sub">GREY REALM EXPEDITION // ARCHIVE</div>
-      <div class="page-loader-track"><span class="page-loader-fill" id="pageLoaderFill"></span></div>
-      <div class="page-loader-status" id="pageLoaderStatus">正在启动差分机…</div>
+            <div class="page-loader-status" id="pageLoaderStatus">正在启动差分机…</div>
     </div>
   </div>
 
   <div class="home-ocean" id="homeOcean" aria-hidden="true">
     <canvas class="home-ocean-canvas" id="homeOceanCanvas" aria-hidden="true"></canvas>
-    <div class="ocean-sea"><div class="ocean-swell"></div></div>
-    <div class="ocean-fog fog-high"></div>
-    <div class="ocean-fog fog-mid"></div>
-    <div class="ocean-fog fog-low"></div>
   </div>
-<div class="mist-atmosphere" aria-hidden="true"></div>
+<div class="page-snowfall-overlay" id="pageSnowfallOverlay" aria-hidden="true">
+    <canvas class="page-snowfall-canvas" id="pageSnowfallCanvas" aria-hidden="true"></canvas>
+  </div>
+  <div class="mist-atmosphere" aria-hidden="true"></div>
   <div class="world-desaturate-veil" aria-hidden="true"></div>
-  <div class="otherworld-ocean" id="otherworldOcean" aria-hidden="true">
-    <div class="otherworld-flip">
-      <div class="ocean-sea"><div class="ocean-swell"></div></div>
-      <div class="ocean-fog fog-high"></div>
-      <div class="ocean-fog fog-mid"></div>
-      <div class="ocean-fog fog-low"></div>
-    </div>
-    <div class="otherworld-sky"></div>
-    <div class="otherworld-eye" aria-hidden="true">
-      <svg viewBox="0 0 360 180" role="presentation">
-        <defs>
-          <radialGradient id="owSocket" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stop-color="#2a183c" stop-opacity=".58"/>
-            <stop offset="64%" stop-color="#120b1d" stop-opacity=".2"/>
-            <stop offset="100%" stop-color="#0a0610" stop-opacity="0"/>
-          </radialGradient>
-          <radialGradient id="owSclera" cx="50%" cy="48%" r="55%">
-            <stop offset="0%" stop-color="#2c1b42"/>
-            <stop offset="55%" stop-color="#140d20"/>
-            <stop offset="100%" stop-color="#06040a"/>
-          </radialGradient>
-          <radialGradient id="owIris" cx="50%" cy="48%" r="50%">
-            <stop offset="0%" stop-color="#9272b8"/>
-            <stop offset="34%" stop-color="#4a3268"/>
-            <stop offset="70%" stop-color="#1c102a"/>
-            <stop offset="100%" stop-color="#07040b"/>
-          </radialGradient>
-          <linearGradient id="owLid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3a254e" stop-opacity=".92"/>
-            <stop offset="100%" stop-color="#0a0610" stop-opacity=".25"/>
-          </linearGradient>
-          <radialGradient id="owPupil" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#f6e7ff"/>
-            <stop offset="32%" stop-color="#cf9bff"/>
-            <stop offset="70%" stop-color="#8b4be0"/>
-            <stop offset="100%" stop-color="#3a1266"/>
-          </radialGradient>
-          <filter id="owPupilGlow" x="-200%" y="-200%" width="500%" height="500%">
-            <feGaussianBlur stdDeviation="4" result="blur"/>
-            <feMerge>
-              <feMergeNode in="blur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-          <filter id="owBlur"><feGaussianBlur stdDeviation="7"/></filter>
-        </defs>
-
-        <ellipse cx="180" cy="94" rx="170" ry="78" fill="url(#owSocket)" filter="url(#owBlur)"/>
-        <path d="M18 90 C78 22 282 22 342 90 C282 158 78 158 18 90 Z" fill="url(#owSclera)" stroke="#0a0610" stroke-width="2"/>
-        <path d="M18 90 C78 22 282 22 342 90" fill="none" stroke="url(#owLid)" stroke-width="8" stroke-linecap="round"/>
-        <path d="M18 90 C78 158 282 158 342 90" fill="none" stroke="#241533" stroke-width="4" stroke-linecap="round" opacity=".85"/>
-
-        <g stroke="#4a2f60" stroke-width=".9" fill="none" opacity=".48">
-          <path d="M44 78 Q80 68 108 82"/>
-          <path d="M46 100 Q84 110 112 98"/>
-          <path d="M316 78 Q280 68 252 82"/>
-          <path d="M314 100 Q276 110 248 98"/>
-          <path d="M74 62 Q104 62 124 76"/>
-          <path d="M286 62 Q256 62 236 76"/>
-        </g>
-
-        <g class="eye-glance">
-          <circle cx="180" cy="90" r="49" fill="url(#owIris)" stroke="#6d4f93" stroke-width="1.6"/>
-          <circle cx="180" cy="90" r="40" fill="none" stroke="#7f61a5" stroke-width=".8" opacity=".55"/>
-          <circle cx="180" cy="90" r="30" fill="none" stroke="#4a3164" stroke-width=".8" opacity=".62"/>
-          <g stroke="#8b6cae" stroke-width=".75" opacity=".42">
-            <path d="M180 50 L180 64"/>
-            <path d="M180 116 L180 130"/>
-            <path d="M140 90 L154 90"/>
-            <path d="M206 90 L220 90"/>
-            <path d="M151 61 L161 71"/>
-            <path d="M209 109 L199 99"/>
-            <path d="M209 71 L199 81"/>
-            <path d="M151 119 L161 109"/>
-            <path d="M132 76 L146 82"/>
-            <path d="M228 104 L214 98"/>
-            <path d="M228 76 L214 82"/>
-            <path d="M132 104 L146 98"/>
-          </g>
-          <ellipse cx="180" cy="90" rx="16" ry="50" fill="#9a57ff" opacity=".22" filter="url(#owBlur)"/>
-          <ellipse cx="180" cy="90" rx="8" ry="45" fill="url(#owPupil)" filter="url(#owPupilGlow)"/>
-          <ellipse cx="180" cy="90" rx="3.2" ry="32" fill="#f3dcff" opacity=".9"/>
-          <ellipse cx="163" cy="69" rx="11" ry="6" fill="#d8c6ee" opacity=".52" transform="rotate(-22 163 69)"/>
-          <circle cx="199" cy="108" r="3" fill="#b9a1d6" opacity=".42"/>
-        </g>
-
-        <path d="M22 88 C82 34 278 34 338 88 C280 68 80 68 22 88 Z" fill="#040207" opacity=".55"/>
-        <path d="M38 76 C95 24 265 24 322 76" fill="none" stroke="#2a183a" stroke-width="2" opacity=".72"/>
-        <path d="M42 106 C100 146 260 146 318 106" fill="none" stroke="#2a183a" stroke-width="1.5" opacity=".5"/>
-      </svg>
-    </div>
-  </div>
   <div class="mobile-edge-vignette" aria-hidden="true"></div>
   <div class="otherworld-sigils" id="otherworldSigils" aria-hidden="true"></div>
   <div class="read-progress-track" aria-hidden="true"><div class="read-progress-fill" id="readProgressFill"></div></div>
@@ -160,13 +82,22 @@
       <span class="brand-code">OUTPOST-27 // BABBAGE ARCHIVE</span>
     </div>
     <div class="top-bar-right">
-<button class="top-expand-ticket" id="expandTicketBtn" type="button" aria-controls="ticketCutscene" aria-expanded="false" disabled title="完成海关船票检查后点亮">
+<button class="top-bgm-btn" id="bgmToggleBtn" type="button" aria-pressed="false" title="播放 / 暂停背景音乐">
+        <span class="top-bgm-code">AUDIO // BGM</span>
+        <span class="top-bgm-label">
+          <span class="bgm-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span id="bgmBtnText">背景音乐</span>
+        </span>
+      </button>
+      <button class="top-expand-ticket" id="expandTicketBtn" type="button" aria-controls="ticketCutscene" aria-expanded="false" disabled title="完成海关船票检查后点亮">
         <span class="top-expand-code">CUSTOMS // TICKET</span>
         <span class="top-expand-label"><span class="top-expand-dot" aria-hidden="true"></span>展开船票</span>
       </button>
       <span class="top-status" id="currentSectorStatus">VIEW: 主页 · 海关封面</span>
     </div>
   </header>
+
+  <audio id="bgMusicAudio" preload="auto" playsinline></audio>
 <!-- 遮罩 -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
@@ -443,7 +374,7 @@
       </div>
     </div>
   </div>
-<script src="data/library.js?v=f00e8525a8"></script>
-  <script src="assets/app.js?v=0e19005be0"></script>
+<script src="data/library.js?v=c19fe060fd"></script>
+  <script src="assets/app.js?v=fa0930d5bd"></script>
 </body>
 </html>

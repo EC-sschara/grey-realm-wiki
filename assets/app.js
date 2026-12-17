@@ -36,6 +36,11 @@
       market.querySelectorAll('.market-page').forEach(el => {
         el.hidden = el.id !== 'market-page-' + page;
       });
+      const diamondOceanPeekBar = document.getElementById('diamondOceanPeekBar');
+      if (diamondOceanPeekBar) diamondOceanPeekBar.hidden = page !== 'fragrance-salon';
+      if (typeof window.syncDiamondSalonWebGL === 'function') {
+        window.syncDiamondSalonWebGL(page === 'fragrance-salon');
+      }
       if (scroll) {
         const top = market.getBoundingClientRect().top + window.scrollY - 72;
         window.scrollTo({ top, behavior: 'smooth' });
@@ -56,6 +61,7 @@
 
     // 切换主板块
     function switchSector(sector, keepDrawerOpen = false) {
+      if (sector === 'music') return;
       document.querySelectorAll('.view-panel').forEach(el => el.classList.remove('active'));
       const targetPanel = document.getElementById('view-' + sector);
       if (targetPanel) targetPanel.classList.add('active');
@@ -267,12 +273,21 @@
 
     // 跳转到具体子卡（若目标或其父容器为折叠状态则自动展开）
     function jumpTo(sector, elementId) {
+      if (sector === 'music') {
+        const trackIndex = Number(String(elementId).replace(/^bgm-/, ''));
+        if (Number.isInteger(trackIndex) && typeof window.greyRealmPlayTrack === 'function') {
+          window.greyRealmPlayTrack(trackIndex);
+        }
+        return;
+      }
       if (sector === 'geo') {
         const target = document.getElementById(elementId);
         if (target && target.closest('#geo-page-old')) {
           geoPageIntent = 'old';
         } else if (target && target.closest('#geo-page-new')) {
           geoPageIntent = 'new';
+        } else if (target && target.closest('#geo-page-guilds')) {
+          geoPageIntent = 'guilds';
         } else {
           geoPageIntent = 'home';
         }
@@ -289,6 +304,8 @@
           marketPageIntent = 'food';
         } else if (target && target.closest('#market-page-workshop')) {
           marketPageIntent = 'workshop';
+        } else if (target && target.closest('#market-page-fragrance-salon')) {
+          marketPageIntent = 'fragrance-salon';
         } else {
           marketPageIntent = 'home';
         }
@@ -511,7 +528,7 @@
       });
       const qaSectionCountEl = document.getElementById('qaSectionCount');
       if (qaSectionCountEl) {
-        qaSectionCountEl.textContent = `SEC 3.1 · 共 ${qaCards.length} 条`;
+        qaSectionCountEl.textContent = `SEC 3A.1 · 共 ${qaCards.length} 条`;
       }
 
       // 2. 动态统计文献数量（单篇档案数据卡 + Q&A 条目，排除 Q&A 外层折叠容器以免重复计数）
@@ -802,6 +819,7 @@
     }
 
     function activateWheelEntry(key) {
+      if (key === 'music') return;
       switchSector(key);
     }
 
@@ -915,8 +933,20 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'subdrum-item';
+        btn.dataset.subId = sub.id;
         btn.innerHTML = `<span>${sub.label}</span><span class="subdrum-go">▸</span>`;
+        btn.addEventListener('pointerdown', () => {
+          if (sectorObj.key === 'music' && typeof window.greyRealmPrepareTrack === 'function') {
+            window.greyRealmPrepareTrack(sub.track);
+          }
+        }, { passive: true });
         btn.addEventListener('click', () => {
+          if (sectorObj.key === 'music') {
+            subWheelIndex = idx;
+            updateSubWheelPositions();
+            jumpTo(sectorObj.key, sub.id);
+            return;
+          }
           if (idx === subWheelIndex) {
             jumpTo(sectorObj.key, sub.id);
           } else {
@@ -1274,6 +1304,8 @@
       '一阶永久魔药': 'market-recipes-1',
       '二阶永久魔药': 'market-recipes-2',
       '蒸奇工坊': 'workshop-backpacks',
+      '外骨骼组装室': 'workshop-backpacks',
+      '香氛沙龙': 'fragrance-story',
       '蒸汽动力背包': 'workshop-backpacks',
       '蒸汽动力': 'workshop-backpacks',
       '上身外骨骼': 'workshop-upper',
@@ -1936,6 +1968,10 @@
         currentMoodName = key;
         moodTarget = MOOD_TARGETS[key].slice();
         document.body.classList.toggle('moss-fog-active', key === 'fog');
+        document.body.classList.toggle('snow-mood-active', key === 'snow');
+        if (typeof window.syncPageSnowfall === 'function') {
+          window.syncPageSnowfall(key === 'snow');
+        }
         if (reduceMotion.matches && running === false && isActive()) {
           moodMix = moodTarget.slice();
           renderFrame(pausedElapsed || 12.0, otherworldMix, skyEyeMix, yaw, moodMix);
@@ -2823,7 +2859,7 @@
           // 1) 高空厚重流雾层（自左向右持续漫流；冬日大晴天雾气更清透）
           float highBand = smoothstep(0.38, 0.70, uv.y) * smoothstep(1.06, 0.72, uv.y);
           if (highBand > 0.005) {
-            vec2 fogUvHigh = vec2((uv.x * aspect + uYaw * 0.65) * 1.15, uv.y * 2.1);
+            vec2 fogUvHigh = vec2((uv.x * aspect + sin(uYaw) * 0.65) * 1.15, uv.y * 2.1);
             float fogHigh = flowingFog(fogUvHigh, t * 0.22, vec2(-0.22, 0.03));
             float highAlpha = smoothstep(0.28, 0.78, fogHigh) * highBand * mix(0.34 * mDay + 0.18 * mSnow + 0.44 * mDusk + 0.36 * mNight + 0.48 * mRain, 0.46, ow);
             vec3 highFogNormal =
@@ -2838,7 +2874,7 @@
           // 2) 海平线主迷雾墙（双层交错翻涌）
           float horizBand = exp(-pow((uv.y - (horizonY - 0.015)) / 0.165, 2.0));
           if (horizBand > 0.008) {
-            vec2 fogUvHoriz = vec2((uv.x * aspect + uYaw * 0.95) * 1.60, (uv.y - horizonY) * 4.0);
+            vec2 fogUvHoriz = vec2((uv.x * aspect + sin(uYaw) * 0.95) * 1.60, (uv.y - horizonY) * 4.0);
             float fogHorizA = flowingFog(fogUvHoriz, t * 0.32, vec2(-0.30, -0.02));
             #if MOBILE_GPU
             float fogHorizB = fbm(fogUvHoriz * 1.65 + vec2(3.4 + t * 0.18, -1.9 + t * 0.03));
@@ -2866,7 +2902,7 @@
           // 3) 海面掠波低空平流雾带（丝缕状贴水滑行，流动方向清晰可见）
           float lowBand = smoothstep(0.0, 0.30, uv.y) * smoothstep(0.68, 0.26, uv.y);
           if (lowBand > 0.005) {
-            vec2 fogUvLow = vec2((uv.x * aspect + uYaw * 1.25) * 2.05, uv.y * 3.0);
+            vec2 fogUvLow = vec2((uv.x * aspect + sin(uYaw) * 1.25) * 2.05, uv.y * 3.0);
             float fogLow = flowingFog(fogUvLow + vec2(0.0, 2.5), t * 0.44, vec2(-0.42, 0.045));
             float fogWisp = fbm(fogUvLow * 2.7 + vec2(-t * 0.28, t * 0.06));
             float lowAlpha = smoothstep(0.36, 0.78, fogLow * 0.68 + fogWisp * 0.32) * lowBand * mix(0.32 * mDay + 0.18 * mSnow + 0.42 * mDusk + 0.40 * mNight + 0.44 * mRain, 0.44, ow);
@@ -2891,7 +2927,7 @@
           float edgeWeight = 0.52 + 0.48 * smoothstep(0.15, 0.95, abs(uv.x - 0.5) * 2.0);
           float foreBand = smoothstep(0.56, 0.0, uv.y) * edgeWeight;
           if (foreBand > 0.005) {
-            vec2 fogUvFore = vec2((uv.x * aspect + uYaw * 1.55) * 1.50, uv.y * 2.35);
+            vec2 fogUvFore = vec2((uv.x * aspect + sin(uYaw) * 1.55) * 1.50, uv.y * 2.35);
             float fogFore = flowingFog(fogUvFore + vec2(7.1, 4.3), t * 0.54, vec2(-0.52, -0.03));
             float foreAlpha = smoothstep(0.42, 0.84, fogFore) * foreBand * mix(0.24 * mDay + 0.14 * mSnow + 0.32 * mDusk + 0.32 * mNight + 0.36 * mRain, 0.34, ow);
             vec3 foreFogNormal =
@@ -2907,12 +2943,12 @@
           // ---------- 5) 阴雨天气：海洋区域斜雨雨幕（在海洋空间内随机高度落水，映带红·紫·蓝三阳微光） ----------
           float rainVis = mRain * (1.0 - ow);
           if (rainVis > 0.005) {
-            float rFar = rainStreakLayer(uv, aspect, uYaw, t, 88.0, 5.2, 6.2, 0.13, 1.1, horizonY);
-            float rMid = rainStreakLayer(uv, aspect, uYaw, t, 54.0, 3.8, 8.0, 0.15, 2.7, horizonY);
+            float rFar = rainStreakLayer(uv, aspect, sin(uYaw), t, 88.0, 5.2, 6.2, 0.13, 1.1, horizonY);
+            float rMid = rainStreakLayer(uv, aspect, sin(uYaw), t, 54.0, 3.8, 8.0, 0.15, 2.7, horizonY);
             #if MOBILE_GPU
             float rNear = 0.0;
             #else
-            float rNear = rainStreakLayer(uv, aspect, uYaw, t, 30.0, 2.5, 10.2, 0.17, 4.3, horizonY);
+            float rNear = rainStreakLayer(uv, aspect, sin(uYaw), t, 30.0, 2.5, 10.2, 0.17, 4.3, horizonY);
             #endif
             // 越往海面（地平线及以下）雨势与溅落雨雾越清晰，高空云端渐隐
             float oceanFocus = smoothstep(0.95, 0.50, uv.y);
@@ -2931,12 +2967,12 @@
           // ---------- 6) 冬晴冰封模式：冰面上空纷飞飘落的晶莹雪花 ----------
           float snowFallVis = mSnow * (1.0 - ow);
           if (snowFallVis > 0.005) {
-            float sFar = snowFlakeLayer(uv, aspect, uYaw, t, 26.0, 0.11, 0.025, 1.3);
-            float sMid = snowFlakeLayer(uv, aspect, uYaw, t, 16.0, 0.16, 0.042, 3.7);
+            float sFar = snowFlakeLayer(uv, aspect, sin(uYaw), t, 26.0, 0.11, 0.025, 1.3);
+            float sMid = snowFlakeLayer(uv, aspect, sin(uYaw), t, 16.0, 0.16, 0.042, 3.7);
             #if MOBILE_GPU
             float sNear = 0.0;
             #else
-            float sNear = snowFlakeLayer(uv, aspect, uYaw, t, 9.5, 0.22, 0.060, 6.1);
+            float sNear = snowFlakeLayer(uv, aspect, sin(uYaw), t, 9.5, 0.22, 0.060, 6.1);
             #endif
             float snowFlakeMask = clamp(sFar * 0.45 + sMid * 0.75 + sNear * 0.95, 0.0, 1.0);
             col = mix(col, vec3(0.99, 0.995, 1.00), snowFlakeMask * 0.88 * snowFallVis);
@@ -3069,7 +3105,7 @@
         const w = canvas.width;
         const h = canvas.height;
         const horizon = h * 0.39;
-        const panPx = -yawVal * w * 0.55;
+        const panPx = -Math.sin(yawVal) * w * 0.55;
         const isDusk = !isOtherworld && moodName === 'dusk';
         const isNight = !isOtherworld && moodName === 'night';
         const isRain = !isOtherworld && moodName === 'rain';
@@ -3650,7 +3686,6 @@
         return;
       }
 
-      container.classList.add('is-canvas-ready');
       document.body.classList.add('ocean-engine-ready');
       resize();
       syncRunState();
@@ -3730,6 +3765,416 @@
       });
     }
 
+    // ================= 背景音乐控制（五首外置曲目，按需加载，柔和淡入淡出 + 首次交互自动解锁） =================
+    function initBgMusic() {
+      const audio = document.getElementById('bgMusicAudio');
+      const btn = document.getElementById('bgmToggleBtn');
+      const textEl = document.getElementById('bgmBtnText');
+      if (!audio || !btn) return;
+
+      const TARGET_VOL = 0.5;
+      // 五首 BGM 作为独立静态音频按需加载；不再以 base64 内嵌进 HTML。
+      const BGM_TRACKS = [
+        { src: 'assets/audio/moss-islands-pt-1.mp3?v=e948693886', title: 'xqgba · Moss Islands Pt 1', mood: 'fog' },
+        { src: 'assets/audio/dusk-05.mp3?v=ffa41b28cc', title: '幽灵碑 · 05_dusk_a_05', mood: 'dusk' },
+        { src: 'assets/audio/would-you-even-know.mp3?v=f83a3b5930', title: 'NCRVeteranRanger · Would You Even Know', mood: 'night' },
+        { src: 'assets/audio/rain-love-dj.mp3?v=169e1d02b7', title: 'DYYL. · 雨爱 (DJ版)', mood: 'rain' },
+        { src: 'assets/audio/snow-magic.mp3?v=39aa2275ff', title: 'Mitchie M feat. 初音ミク · 好き! 雪! 本気マジック', mood: 'snow' }
+      ];
+      let currentTrack = -1;
+      let playQueue = [];
+      // 打开网页时按当前时钟秒数选首曲：1~N 对应 1~N 首，之后按曲目数取模循环。
+      const initialSeconds = Number.isInteger(window.__GREY_OPEN_SECOND) ? window.__GREY_OPEN_SECOND : new Date().getSeconds();
+      let initialTrackPending = true;
+      let fadeRaf = 0;
+      let userPaused = false;
+      let unlocked = false;
+      let playPending = false;
+      let preloadAudio = null;
+
+      audio.volume = 0;
+
+      function cancelFade() {
+        if (fadeRaf) {
+          cancelAnimationFrame(fadeRaf);
+          fadeRaf = 0;
+        }
+      }
+
+      function fadeVolume(toVol, durationMs, onDone) {
+        cancelFade();
+        const fromVol = audio.volume;
+        const start = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - start) / Math.max(1, durationMs));
+          const ease = t * (2 - t);
+          audio.volume = Math.max(0, Math.min(1, fromVol + (toVol - fromVol) * ease));
+          if (t < 1) {
+            fadeRaf = requestAnimationFrame(step);
+          } else {
+            fadeRaf = 0;
+            if (onDone) onDone();
+          }
+        }
+        fadeRaf = requestAnimationFrame(step);
+      }
+
+      function syncBtn(playing) {
+        const loading = playing === 'loading';
+        btn.classList.toggle('is-loading', loading);
+        btn.classList.toggle('is-playing', playing === true);
+        btn.setAttribute('aria-pressed', playing === true ? 'true' : 'false');
+        if (textEl) {
+          textEl.textContent = loading ? '载入中…' : (playing === true ? '乐声中' : (userPaused ? '已静音' : '背景音乐'));
+        }
+      }
+
+      // 首曲按打开网页时的秒数决定；之后按曲目数顺序循环。
+      function fillNextTrackQueue() {
+        playQueue = [];
+        if (initialTrackPending) {
+          const index = (((initialSeconds - 1) % BGM_TRACKS.length) + BGM_TRACKS.length) % BGM_TRACKS.length;
+          playQueue.push(index);
+          initialTrackPending = false;
+          return;
+        }
+        const next = currentTrack < 0 ? 0 : (currentTrack + 1) % BGM_TRACKS.length;
+        playQueue.push(next);
+      }
+
+      function resolveTrackSrc(track) {
+        return track.src || '';
+      }
+
+      function selectNextTrack() {
+        if (!playQueue.length) fillNextTrackQueue();
+        const next = playQueue.shift();
+        currentTrack = next;
+        const track = BGM_TRACKS[next];
+        audio.pause();
+        audio.innerHTML = '';
+        const source = document.createElement('source');
+        source.src = resolveTrackSrc(track);
+        source.type = 'audio/mpeg';
+        audio.appendChild(source);
+        audio.load();
+        btn.title = `播放 / 暂停背景音乐：${track.title}`;
+        window.greyRealmCurrentMood = track.mood;
+        if (typeof window.setOceanMood === 'function') {
+          window.setOceanMood(track.mood);
+        }
+      }
+
+      function startMusic(fadeMs = 1200) {
+        if (currentTrack < 0) selectNextTrack();
+        // 直接给到目标音量，避免 requestAnimationFrame 被系统/WebView 暂停时音量卡在 0。
+        audio.volume = TARGET_VOL;
+        playPending = true;
+        syncBtn('loading');
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            unlocked = true;
+            playPending = false;
+            syncBtn(true);
+            audio.volume = TARGET_VOL;
+          }).catch(() => {
+            playPending = false;
+            syncBtn(false);
+          });
+        } else {
+          unlocked = true;
+          playPending = false;
+          syncBtn(true);
+        }
+      }
+
+      function playTrackAt(index) {
+        if (!Number.isInteger(index) || index < 0 || index >= BGM_TRACKS.length) return;
+        initialTrackPending = false;
+        playQueue = [index];
+        userPaused = false;
+        selectNextTrack();
+        startMusic(600);
+      }
+      window.greyRealmPlayTrack = playTrackAt;
+      window.greyRealmPrepareTrack = function(index) {
+        if (!Number.isInteger(index) || index < 0 || index >= BGM_TRACKS.length) return;
+        try {
+          if (!preloadAudio) preloadAudio = new Audio();
+          preloadAudio.preload = 'auto';
+          preloadAudio.src = resolveTrackSrc(BGM_TRACKS[index]);
+          preloadAudio.load();
+        } catch (e) {}
+      };
+
+      function pauseMusic() {
+        syncBtn(false);
+        fadeVolume(0, 380, () => {
+          audio.pause();
+        });
+        // 淡出失败时也保证最终能暂停。
+        setTimeout(() => {
+          if (userPaused) audio.pause();
+        }, 520);
+      }
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (playPending) return;
+        if (audio.paused) {
+          userPaused = false;
+          startMusic(700);
+        } else {
+          userPaused = true;
+          pauseMusic();
+        }
+        btn.blur();
+      });
+
+      // 先按当前秒数选曲；首次进入尝试自动播放，被拦截则在首次点击/按键时启动
+      selectNextTrack();
+      startMusic(1400);
+
+      function unlockOnGesture(e) {
+        if (unlocked || userPaused || playPending || !audio.paused) return;
+        if (e.target && e.target.closest && e.target.closest('#bgmToggleBtn, #subDrumFrame, .subdrum-item')) return;
+        startMusic(1200);
+      }
+      window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+      window.addEventListener('touchstart', unlockOnGesture, { passive: true });
+      window.addEventListener('touchend', unlockOnGesture, { passive: true });
+      window.addEventListener('click', unlockOnGesture, { passive: true });
+      window.addEventListener('keydown', unlockOnGesture, { passive: true });
+
+      audio.addEventListener('play', () => {
+        if (!playPending) syncBtn(true);
+      });
+      audio.addEventListener('playing', () => {
+        playPending = false;
+        unlocked = true;
+        syncBtn(true);
+        // 当前曲目开始后，后台预载下一首，减少自然切歌时的等待。
+        const nextTrack = BGM_TRACKS[(currentTrack + 1) % BGM_TRACKS.length];
+        if (nextTrack) {
+          try {
+            if (!preloadAudio) preloadAudio = new Audio();
+            preloadAudio.preload = 'auto';
+            preloadAudio.src = resolveTrackSrc(nextTrack);
+            preloadAudio.load();
+          } catch (e) {}
+        }
+      });
+      audio.addEventListener('pause', () => {
+        playPending = false;
+        if (!fadeRaf) syncBtn(false);
+      });
+      audio.addEventListener('ended', () => {
+        if (userPaused) return;
+        audio.volume = 0;
+        selectNextTrack();
+        startMusic(700);
+      });
+      audio.addEventListener('error', () => {
+        playPending = false;
+        if (userPaused) return;
+        audio.volume = 0;
+        selectNextTrack();
+        startMusic(500);
+      });
+    }
+
+    // ================= 统一商品价格位置：单开一行移至卡片左下角 =================
+    function initUnifiedItemPrices() {
+      const pairs = [
+        ['.shop-item', '.shop-item-head .shop-price'],
+        ['.cigarette-item', '.cigarette-head .cigarette-price'],
+        ['.food-item', '.food-head .food-price']
+      ];
+      pairs.forEach(([cardSel, priceSel]) => {
+        document.querySelectorAll(cardSel).forEach(card => {
+          const price = card.querySelector(priceSel);
+          if (price) card.appendChild(price);
+        });
+      });
+    }
+
+    // ================= 主页飘雪效果（播放《好き! 雪! 本気マジック》时主页板块上飘落雪花） =================
+    function initPageSnowfall() {
+      const overlay = document.getElementById('pageSnowfallOverlay');
+      const canvas = document.getElementById('pageSnowfallCanvas');
+      if (!overlay || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isMobile = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+      let w = 0;
+      let h = 0;
+      let rafId = 0;
+      let running = false;
+      let lastTime = performance.now();
+      let flakes = [];
+      let softSprite = null;
+      let lastDrawTime = 0;
+
+      // 缓存柔焦雪粒精灵，避免每帧为每个雪粒重新创建径向渐变
+      function buildSoftSprite() {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const g = c.getContext('2d');
+        if (!g) return;
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+        grad.addColorStop(0.55, 'rgba(232, 246, 255, 0.55)');
+        grad.addColorStop(1, 'rgba(232, 246, 255, 0)');
+        g.fillStyle = grad;
+        g.beginPath();
+        g.arc(32, 32, 32, 0, Math.PI * 2);
+        g.fill();
+        softSprite = c;
+      }
+      buildSoftSprite();
+
+      function createFlakes() {
+        const count = isMobile ? 42 : 76;
+        flakes = Array.from({ length: count }, (_, i) => {
+          const isCrystal = i % 4 === 0;
+          return {
+            x: Math.random() * Math.max(w, 320),
+            y: Math.random() * Math.max(h, 480),
+            r: isCrystal ? (1.6 + Math.random() * 1.4) : (0.75 + Math.random() * 1.3),
+            vy: 28 + Math.random() * 44,
+            vx: (Math.random() - 0.5) * 16,
+            swayAmp: 12 + Math.random() * 22,
+            swayFreq: 0.7 + Math.random() * 1.1,
+            phase: Math.random() * Math.PI * 2,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.9,
+            alpha: 0.45 + Math.random() * 0.48,
+            isCrystal
+          };
+        });
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+        w = Math.max(1, window.innerWidth || 1280);
+        h = Math.max(1, window.innerHeight || 720);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!flakes.length) createFlakes();
+      }
+
+      function drawCrystalFlake(f) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.strokeStyle = `rgba(244, 250, 255, ${f.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.15;
+        ctx.lineCap = 'round';
+        const R = f.r * 1.45;
+        for (let b = 0; b < 3; b++) {
+          const a = (b * Math.PI) / 3;
+          const dx = Math.cos(a) * R;
+          const dy = Math.sin(a) * R;
+          ctx.beginPath();
+          ctx.moveTo(-dx, -dy);
+          ctx.lineTo(dx, dy);
+          ctx.stroke();
+        }
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, f.alpha + 0.15).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, f.r * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function render(now) {
+        if (!running) return;
+        // 飘雪是缓慢氛围动画，限制在约 30fps，减少与主渲染争抢主线程
+        if (now - lastDrawTime < 1000 / 30) {
+          rafId = requestAnimationFrame(render);
+          return;
+        }
+        lastDrawTime = now;
+        const dt = Math.min(0.08, Math.max(0.001, (now - lastTime) * 0.001));
+        lastTime = now;
+        const t = now * 0.001;
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          if (!reduceMotion.matches) {
+            f.y += f.vy * dt;
+            f.x += (f.vx + Math.sin(t * f.swayFreq + f.phase) * f.swayAmp) * dt;
+            f.rot += f.vRot * dt;
+            if (f.y > h + 14) {
+              f.y = -12;
+              f.x = Math.random() * w;
+            }
+            if (f.x > w + 14) f.x = -12;
+            else if (f.x < -14) f.x = w + 12;
+          }
+
+          if (f.isCrystal) {
+            drawCrystalFlake(f);
+          } else {
+            const rr = f.r * 1.7;
+            ctx.globalAlpha = f.alpha;
+            if (softSprite) ctx.drawImage(softSprite, f.x - rr, f.y - rr, rr * 2, rr * 2);
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        if (!reduceMotion.matches) {
+          rafId = requestAnimationFrame(render);
+        } else {
+          running = false;
+        }
+      }
+
+      function shouldRun() {
+        const cls = document.body.classList;
+        return (
+          cls.contains('snow-mood-active') &&
+          !cls.contains('otherworld-active') &&
+          !cls.contains('ocean-view-mode') &&
+          !document.hidden
+        );
+      }
+
+      function sync() {
+        if (shouldRun()) {
+          if (!w || !h) resize();
+          if (!running) {
+            running = true;
+            lastTime = performance.now();
+            rafId = requestAnimationFrame(render);
+          }
+        } else {
+          if (running) {
+            running = false;
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          }
+        }
+      }
+
+      window.syncPageSnowfall = sync;
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      document.addEventListener('visibilitychange', sync);
+      const obs = new MutationObserver(sync);
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+
     const bootTasks = [
       ['整理市场标价', initUnifiedItemPrices],
       ['校正响应式表格', initResponsiveTables],
@@ -3743,22 +4188,47 @@
       ['更新滚动装饰', updateScrollDecor],
       ['同步异界迷雾', syncOtherworldEffect],
       ['织入站内链接', initWikiLinks],
+      ['铺开主页飘雪', initPageSnowfall],
+      ['装载唱片机', initBgMusic],
       ['启动冰海渲染', initHomeOcean],
+      ['校准唱片机时辰', () => {
+        const mood = window.greyRealmCurrentMood;
+        if (mood && typeof window.setOceanMood === 'function') {
+          window.setOceanMood(mood);
+        }
+      }],
       ['准备观海模式', initOceanViewMode],
       ['展开海关船票', initTicketCutscene]
     ];
-    const loaderFill = document.getElementById('pageLoaderFill');
     const loaderStatus = document.getElementById('pageLoaderStatus');
     let bootIndex = 0;
-    function setLoaderProgress(percent, text) {
-      if (loaderFill) loaderFill.style.width = Math.max(0, Math.min(100, percent)) + '%';
+    let bootRevealPending = false;
+    function setLoaderStatus(text) {
       if (loaderStatus && text) loaderStatus.textContent = text;
     }
+    function waitForImages() {
+      const imgs = Array.from(document.images || []);
+      return Promise.all(imgs.map((img) => {
+        if (img.complete) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      }));
+    }
     function finishArchiveBoot() {
-      setLoaderProgress(100, '档案已就绪');
-      setTimeout(() => {
-        document.body.classList.remove('is-booting');
-      }, 120);
+      if (bootRevealPending) return;
+      bootRevealPending = true;
+      setLoaderStatus('档案已就绪');
+      const loadWait = document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
+      const fontWait = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      Promise.all([loadWait, fontWait, waitForImages()]).then(() => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          document.body.classList.remove('is-booting');
+        }));
+      });
     }
     function runNextBootTask() {
       if (bootIndex >= bootTasks.length) {
@@ -3766,7 +4236,7 @@
         return;
       }
       const [label, task] = bootTasks[bootIndex];
-      setLoaderProgress(Math.max(4, Math.round((bootIndex / bootTasks.length) * 100)), label + '…');
+      setLoaderStatus(label + '…');
       setTimeout(() => {
         try {
           task();
@@ -3777,6 +4247,811 @@
         runNextBootTask();
       }, 24);
     }
-    setLoaderProgress(4, '正在启动差分机…');
+    setLoaderStatus('正在启动差分机…');
     setTimeout(runNextBootTask, 60);
+
+    // ===== 香氛沙龙 DLC · 阳光钻石切面 WebGL 折射渲染器 =====
+    (function initFragranceDiamondWebGL() {
+      let gl = null;
+      let program = null;
+      let uRes = null;
+      let uTime = null;
+      let rafId = 0;
+      let active = false;
+      let startTs = 0;
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const VS_SRC = `
+        attribute vec2 aPos;
+        void main() {
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const FS_SRC = `
+        precision mediump float;
+        uniform vec2 uRes;
+        uniform float uTime;
+
+        vec2 hash2(vec2 p) {
+          p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+          return fract(sin(p) * 43758.5453);
+        }
+
+        // 高饱和光谱色散（钻石火彩：电光青、洋红粉、柠檬黄、翠绿、紫罗兰）
+        vec3 spectrum(float t) {
+          vec3 a = vec3(0.52, 0.52, 0.54);
+          vec3 b = vec3(0.50, 0.50, 0.50);
+          vec3 c = vec3(1.0, 1.0, 1.0);
+          vec3 d = vec3(0.00, 0.33, 0.67);
+          vec3 col = a + b * cos(6.28318 * (c * t + d));
+          // 提升饱和度，避免发白
+          float lum = dot(col, vec3(0.299, 0.587, 0.114));
+          return clamp(mix(vec3(lum), col, 1.48), 0.0, 1.0);
+        }
+
+        void main() {
+          vec2 uv = gl_FragCoord.xy / max(uRes, vec2(1.0));
+          float aspect = uRes.x / max(uRes.y, 1.0);
+          vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5) * 3.8;
+
+          // Voronoi 晶体切面
+          vec2 n = floor(p);
+          vec2 f = fract(p);
+          float md = 8.0;
+          float md2 = 8.0;
+          vec2 cellId = vec2(0.0);
+          vec2 bestVec = vec2(0.0);
+
+          for (int j = -1; j <= 1; j++) {
+            for (int i = -1; i <= 1; i++) {
+              vec2 g = vec2(float(i), float(j));
+              vec2 o = hash2(n + g);
+              o = 0.5 + 0.38 * sin(uTime * 0.25 + 6.2831 * o);
+              vec2 r = g + o - f;
+              float d = dot(r, r);
+              if (d < md) {
+                md2 = md;
+                md = d;
+                cellId = n + g;
+                bestVec = r;
+              } else if (d < md2) {
+                md2 = d;
+              }
+            }
+          }
+
+          vec2 cidHash = hash2(cellId);
+          // 切面法线近似与阳光方向
+          vec3 normal = normalize(vec3((cidHash - 0.5) * 1.85 + bestVec * 0.45, 0.85));
+          vec3 sunDir = normalize(vec3(cos(uTime * 0.22) * 0.65, sin(uTime * 0.16) * 0.55 + 0.25, 0.78));
+          float diff = clamp(dot(normal, sunDir), 0.0, 1.0);
+          float spec = pow(clamp(dot(reflect(-sunDir, normal), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 10.0);
+
+          // 切面棱线与内折射色散带（收窄范围，使火彩占比约 30%）
+          float borderDist = sqrt(md2) - sqrt(md);
+          float edge = smoothstep(0.055, 0.0, borderDist);
+          float prismBand = smoothstep(0.11, 0.015, borderDist);
+
+          // 阳光下的澄澈白钻基底（约 70% 主导：浅银白到纯白，保留干净切面层次）
+          vec3 shadowFacet = vec3(0.74, 0.77, 0.82);
+          vec3 midFacet    = vec3(0.90, 0.92, 0.95);
+          vec3 brightFacet = vec3(0.99, 0.995, 1.0);
+          vec3 baseCrystal = diff < 0.45
+            ? mix(shadowFacet, midFacet, diff / 0.45)
+            : mix(midFacet, brightFacet, (diff - 0.45) / 0.55);
+
+          // 钻石色散火彩（仅在棱线与强高光角点缀，约占 30%）
+          float dispPhase = cidHash.x * 3.0 + cidHash.y * 1.8 + diff * 1.9 + uTime * 0.1;
+          vec3 fireA = spectrum(dispPhase);
+          vec3 fireB = spectrum(dispPhase + 0.25);
+          float specFire = smoothstep(0.28, 0.85, spec);
+          float fireMask = clamp(prismBand * 0.42 + specFire * 0.65, 0.0, 0.72);
+
+          vec3 col = mix(baseCrystal, fireA, fireMask * 0.52);
+          col += fireB * specFire * 0.22;
+          col += vec3(1.0, 0.995, 0.98) * (edge * 0.32 + pow(spec, 3.0) * 0.48);
+
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      function setup(canvas) {
+        if (gl) return true;
+        gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+        if (!gl) return false;
+
+        function compile(type, src) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            gl.deleteShader(sh);
+            return null;
+          }
+          return sh;
+        }
+
+        const vs = compile(gl.VERTEX_SHADER, VS_SRC);
+        const fs = compile(gl.FRAGMENT_SHADER, FS_SRC);
+        if (!vs || !fs) { gl = null; return false; }
+
+        program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          gl = null;
+          return false;
+        }
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(program, 'aPos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        uRes = gl.getUniformLocation(program, 'uRes');
+        uTime = gl.getUniformLocation(program, 'uTime');
+        return true;
+      }
+
+      function render(ts) {
+        if (!active) return;
+        const canvas = document.getElementById('fragranceDiamondCanvas');
+        if (!canvas || !gl) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+        const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          gl.viewport(0, 0, w, h);
+        }
+
+        if (!startTs) startTs = ts;
+        const elapsed = reduceMotion && reduceMotion.matches ? 2.4 : (ts - startTs) * 0.001;
+
+        gl.useProgram(program);
+        gl.uniform2f(uRes, w, h);
+        gl.uniform1f(uTime, elapsed);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        if (!(reduceMotion && reduceMotion.matches)) {
+          rafId = requestAnimationFrame(render);
+        }
+      }
+
+      window.syncDiamondSalonWebGL = function (isOpen) {
+        active = !!isOpen;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        if (!active) return;
+        const canvas = document.getElementById('fragranceDiamondCanvas');
+        if (!canvas) return;
+        if (!setup(canvas)) return;
+        rafId = requestAnimationFrame(render);
+      };
+    })();
+
+    // ===== 香氛沙龙 DLC · 全屏「钻石火彩海」WebGL 观海模式 =====
+    (function initDiamondFireSeaView() {
+      let overlay = null;
+      let canvas = null;
+      let gl = null;
+      let program = null;
+      let uRes = null;
+      let uTime = null;
+      let uYaw = null;
+      let rafId = 0;
+      let open = false;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isMobileGpu = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+      let stableMobileWidth = 0;
+      let stableMobileHeight = 0;
+      let running = false;
+      let pausedElapsed = 0;
+      let startTime = 0;
+      let lastTickNow = 0;
+      let lastRenderNow = 0;
+      let desktopFrameBudget = 0;
+      let yaw = 0;
+      let targetYaw = 0;
+      let yawVel = 0;
+      let isDraggingOcean = false;
+      let activeDragId = null;
+      let lastDragX = 0;
+      let lastDragTime = 0;
+
+      const VS_SRC = `
+        attribute vec2 aPos;
+        void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+      `;
+
+      const FS_SRC = `
+#define MOBILE_GPU ${isMobileGpu ? 1 : 0}
+        precision mediump float;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform float uYaw;
+
+        const mat2 SEA_ROT = mat2(0.80, 0.60, -0.60, 0.80);
+
+        float hash21(vec2 p) {
+          p = mod(p, 64.0);
+          float x = fract(p.x * 0.1031 + p.y * 0.1731);
+          float y = fract(p.y * 0.1030 + p.x * 0.1373);
+          float d = x * (y + 0.3713) + y * (x + 0.5179);
+          x = fract((x + d) * 2.7183);
+          y = fract((y + d) * 3.1416);
+          return fract(x * (y + 0.6180) * 7.3891 + y * 4.6692);
+        }
+
+        vec2 hash2(vec2 p) {
+          p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+          return fract(sin(p) * 43758.5453);
+        }
+
+        float vnoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash21(i + vec2(0.0, 0.0)), hash21(i + vec2(1.0, 0.0)), u.x),
+            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        // 套用主海洋引擎的尖峰海浪基函数与高度场参数
+        float seaOctave(vec2 uv, float choppy) {
+          uv += vnoise(uv) * 0.85;
+          vec2 s = sin(uv);
+          vec2 c = cos(uv);
+          vec2 wv = 1.0 - sqrt(s * s + 0.008);
+          vec2 swv = sqrt(c * c + 0.008);
+          wv = mix(wv, swv, clamp(wv, 0.0, 1.0));
+          float prod = clamp(wv.x * wv.y, 0.002, 0.998);
+          float base = clamp(1.0 - pow(prod, 0.65), 0.002, 1.0);
+          return pow(base, choppy);
+        }
+
+        float seaHeightCoarse(vec2 p, float t) {
+          float freq = 0.28;
+          float amp = 0.46;
+          float choppy = 2.9;
+          vec2 uv = p;
+          uv.x *= 0.82;
+          float h = 0.0;
+          #if MOBILE_GPU
+          for (int i = 0; i < 2; i++) {
+          #else
+          for (int i = 0; i < 3; i++) {
+          #endif
+            float d1 = seaOctave((uv + vec2(t * 0.64, -t * 0.36)) * freq, choppy);
+            float d2 = seaOctave((uv + vec2(-t * 0.46, -t * 0.60)) * freq, choppy);
+            h += (d1 + d2) * amp;
+            uv = SEA_ROT * uv;
+            freq *= 1.92;
+            amp *= 0.25;
+            choppy = mix(choppy, 1.1, 0.24);
+          }
+          h += 0.20 * sin(p.x * 0.14 + p.y * 0.28 - t * 0.78);
+          h += 0.13 * sin(p.x * -0.22 + p.y * 0.19 - t * 0.54 + 1.3);
+          return h;
+        }
+
+        float seaHeightDetailed(vec2 p, float t, float distFade) {
+          float freq = 0.28;
+          float amp = 0.46;
+          float choppy = 2.9;
+          vec2 uv = p;
+          uv.x *= 0.82;
+          float h = 0.0;
+          #if MOBILE_GPU
+          for (int i = 0; i < 3; i++) {
+            float detailWeight = (i >= 2) ? distFade : 1.0;
+          #else
+          for (int i = 0; i < 5; i++) {
+            float detailWeight = (i >= 3) ? distFade : 1.0;
+          #endif
+            float d1 = seaOctave((uv + vec2(t * 0.64, -t * 0.36)) * freq, choppy);
+            float d2 = seaOctave((uv + vec2(-t * 0.46, -t * 0.60)) * freq, choppy);
+            h += (d1 + d2) * amp * detailWeight;
+            uv = SEA_ROT * uv;
+            freq *= 1.92;
+            amp *= 0.24;
+            choppy = mix(choppy, 1.05, 0.22);
+          }
+          h += 0.20 * sin(p.x * 0.14 + p.y * 0.28 - t * 0.78);
+          h += 0.13 * sin(p.x * -0.22 + p.y * 0.19 - t * 0.54 + 1.3);
+          return h;
+        }
+
+        float traceSea(vec3 ro, vec3 rd, float t) {
+          float denom = min(rd.y, -0.0006);
+          float flatD = min(220.0, -ro.y / denom);
+          if (flatD > 105.0) return flatD;
+
+          float dMin = max(0.8, (0.95 - ro.y) / denom);
+          float dMax = min(130.0, (-0.30 - ro.y) / denom);
+          if (dMax <= dMin) return flatD;
+
+          float seaT = t * 0.88;
+          float prevD = dMin;
+          float lo = dMin;
+          float hi = dMax;
+          bool found = false;
+
+          #if MOBILE_GPU
+          const int LIN_STEPS = 5;
+          const int BIN_STEPS = 3;
+          #else
+          const int LIN_STEPS = 8;
+          const int BIN_STEPS = 5;
+          #endif
+
+          for (int i = 1; i <= LIN_STEPS; i++) {
+            float curD = mix(dMin, dMax, float(i) / float(LIN_STEPS));
+            vec3 pos = ro + rd * curD;
+            float dispFade = smoothstep(120.0, 26.0, curD);
+            float err = pos.y - seaHeightCoarse(pos.xz * 0.48, seaT) * 0.48 * dispFade;
+            if (err <= 0.0) {
+              lo = prevD;
+              hi = curD;
+              found = true;
+              break;
+            }
+            prevD = curD;
+          }
+          if (!found) return flatD;
+
+          for (int j = 0; j < BIN_STEPS; j++) {
+            float mid = 0.5 * (lo + hi);
+            vec3 pos = ro + rd * mid;
+            float dispFade = smoothstep(120.0, 26.0, mid);
+            float err = pos.y - seaHeightCoarse(pos.xz * 0.48, seaT) * 0.48 * dispFade;
+            if (err > 0.0) lo = mid;
+            else hi = mid;
+          }
+          return 0.5 * (lo + hi);
+        }
+
+        vec3 spectrum(float t) {
+          vec3 a = vec3(0.54, 0.54, 0.56);
+          vec3 b = vec3(0.48, 0.48, 0.48);
+          vec3 c = vec3(1.0, 1.0, 1.0);
+          vec3 d = vec3(0.00, 0.33, 0.67);
+          vec3 col = a + b * cos(6.28318 * (c * t + d));
+          float lum = dot(col, vec3(0.299, 0.587, 0.114));
+          return clamp(mix(vec3(lum), col, 1.48), 0.0, 1.0);
+        }
+
+        vec3 evalDiamondSky(vec3 rd, vec3 sunDir, float t) {
+          float y = clamp(rd.y, 0.0, 1.0);
+          vec3 sky = mix(vec3(0.96, 0.98, 1.0), vec3(0.74, 0.83, 0.94), pow(y, 0.68));
+          float sdot = max(dot(rd, sunDir), 0.0);
+          float sunDisc = smoothstep(0.9965, 0.9994, sdot);
+          float sunHalo = pow(sdot, 18.0) * 0.42 + pow(sdot, 4.0) * 0.14;
+          // 柔和钻石日晕色散环
+          float haloRing = exp(-pow((acos(clamp(sdot, -1.0, 1.0)) - 0.22) * 14.0, 2.0));
+          vec3 ringPrism = spectrum(sdot * 12.0 + t * 0.06);
+          sky += vec3(1.0, 0.99, 0.96) * (sunDisc * 1.1 + sunHalo);
+          sky = mix(sky, ringPrism, haloRing * 0.16);
+          return clamp(sky, 0.0, 1.0);
+        }
+
+        void main() {
+          vec2 uv = gl_FragCoord.xy / max(uRes, vec2(1.0));
+          float aspect = uRes.x / max(uRes.y, 1.0);
+          float t = uTime;
+
+          // 与主海洋引擎完全一致的相机高度、地平线位置、呼吸与环视矩阵
+          float horizonY = 0.61;
+          vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - horizonY);
+          float camBob = sin(t * 0.45) * 0.07;
+          vec3 ro = vec3(0.0, 3.65 + camBob, t * 0.38);
+          vec3 rd = normalize(vec3(p.x, p.y - 0.035, 1.48));
+          float cy = cos(uYaw);
+          float sy = sin(uYaw);
+          rd.xz = mat2(cy, sy, -sy, cy) * rd.xz;
+
+          vec3 sunDir = normalize(vec3(0.36, 0.34, 1.0));
+
+          vec3 col;
+          if (rd.y >= 0.0) {
+            col = evalDiamondSky(rd, sunDir, t);
+          } else {
+            vec3 horizonSkyCol = evalDiamondSky(normalize(vec3(rd.x, 0.0, rd.z)), sunDir, t);
+            float dist = traceSea(ro, rd, t);
+            vec3 hitPos = ro + rd * dist;
+            vec2 seaP = hitPos.xz * 0.48;
+            float seaT = t * 0.88;
+
+            float distFade = exp(-dist * 0.017);
+            float eps = max(0.032, dist * 0.0038);
+            float hC = seaHeightDetailed(seaP, seaT, distFade);
+            float hX = seaHeightDetailed(seaP + vec2(eps, 0.0), seaT, distFade);
+            float hZ = seaHeightDetailed(seaP + vec2(0.0, eps), seaT, distFade);
+
+            vec3 nrm = normalize(vec3((hC - hX) * 0.90, eps * 1.38, (hC - hZ) * 0.90));
+            nrm = normalize(mix(vec3(0.0, 1.0, 0.0), nrm, smoothstep(190.0, 14.0, dist)));
+
+            vec3 V = -rd;
+            float NdotV = clamp(dot(nrm, V), 0.0, 0.999);
+            float fresnel = 0.025 + 0.975 * pow(max(1.0 - NdotV, 0.0001), 4.4);
+
+            vec3 reflDir = reflect(rd, nrm);
+            reflDir.y = max(reflDir.y, 0.012);
+            vec3 reflCol = evalDiamondSky(reflDir, sunDir, t);
+
+            // 70% 澄澈白钻海体 + 浪峰透光
+            float crestFactor = smoothstep(0.38, 1.32, hC);
+            float sssBase = clamp(dot(V, -sunDir + nrm * 0.45), 0.0001, 1.0);
+            float sss = pow(sssBase, 3.0) * crestFactor * 0.72;
+            vec3 deepDiamond = vec3(0.68, 0.75, 0.84);
+            vec3 shallowDiamond = vec3(0.96, 0.98, 1.0);
+            vec3 waterBody = mix(deepDiamond, shallowDiamond, clamp(crestFactor * 0.65 + sss, 0.0, 1.0));
+
+            vec3 seaCol = mix(waterBody, reflCol, clamp(fresnel * 0.82, 0.0, 0.92));
+
+            // 阳光碎钻火彩：由真实波面法线驱动的连续高光 + 流动焦散光纹。
+            // 不再使用固定的 Voronoi 晶格：高光与色散会随海浪自然流动、变形。
+            vec3 halfV = normalize(sunDir + V);
+            float ndh = clamp(dot(nrm, halfV), 0.0, 1.0);
+            float sunBroad = pow(ndh, 20.0);
+            float sunSharp = pow(ndh, 180.0) * distFade;
+
+            // 色散：红、绿、蓝对略微错开的半程向量响应不同，高光边缘自然分出细彩边。
+            vec3 hR = normalize(halfV + vec3(0.018, 0.0, 0.0));
+            vec3 hB = normalize(halfV - vec3(0.018, 0.0, 0.0));
+            vec3 prism = vec3(
+              pow(clamp(dot(nrm, hR), 0.0, 1.0), 120.0),
+              pow(ndh, 120.0),
+              pow(clamp(dot(nrm, hB), 0.0, 1.0), 120.0)
+            );
+            seaCol += prism * 0.9 * distFade;
+            seaCol += vec3(1.0, 0.995, 0.98) * sunSharp * 0.8;
+
+            // 焦散光纹：两组被海浪法线与低频噪声共同扭曲的干涉光带，随水流向太阳方向漂移。
+            float warpA = vnoise(seaP * 1.6 + vec2(t * 0.15, 3.7));
+            float warpB = vnoise(seaP * 1.25 + vec2(-5.3, -t * 0.12));
+            float causticA = sin(seaP.x * 3.8 + seaP.y * 2.4 + nrm.x * 2.0 + hC * 4.0 + t * 0.80 + (warpA - 0.5) * 4.5);
+            float causticB = sin(seaP.x * -1.8 + seaP.y * 5.2 - nrm.z * 2.0 - hC * 3.2 - t * 0.55 + 1.7 + (warpB - 0.5) * 4.0);
+            float caustic = pow(clamp(1.0 - abs(causticA * causticB), 0.0, 1.0), 7.0);
+            float flowFire = caustic * (sunBroad * 0.75 + sunSharp * 0.45) * distFade;
+            vec3 fireHue = spectrum(hC * 2.4 + seaP.x * 0.08 + seaP.y * 0.05 + t * 0.08);
+            seaCol += fireHue * flowFire * 0.60;
+
+            // 受光波面的薄彩光泽，让大面积的太阳反光也有柔和虹彩层次。
+            float sheen = sunBroad * (0.5 + 0.5 * sin(seaP.x * 1.7 + seaP.y * 1.2 + hC * 3.0 + t * 0.30));
+            seaCol += spectrum(hC * 1.3 + nrm.x * 2.0 + t * 0.04) * sheen * 0.10 * distFade;
+
+            // 浪脊上流动的细彩光带，让火彩沿浪形游走。
+            float ribbon = pow(0.5 + 0.5 * sin(hC * 9.0 - t * 0.9 + seaP.x * 2.5 + nrm.x * 4.0), 9.0);
+            seaCol += spectrum(hC * 2.7 + t * 0.12 + seaP.y * 0.2) * ribbon * (0.06 + 0.10 * crestFactor) * distFade;
+
+            // 远景柔和海天雾化衔接
+            float fogAmt = smoothstep(32.0, 185.0, dist);
+            col = mix(seaCol, horizonSkyCol, fogAmt);
+          }
+
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      function ensureOverlay() {
+        if (overlay) return;
+        overlay = document.createElement('div');
+        overlay.className = 'diamond-sea-overlay';
+        overlay.innerHTML =
+          '<canvas id="diamondSeaFullscreenCanvas"></canvas>' +
+          '<button class="ocean-toggle-btn ocean-return-btn diamond-sea-return-btn" type="button" aria-label="返回灰境 WIKI 界面">' +
+          '<span class="ocean-toggle-code">PRISM SEA // RETURN</span>' +
+          '<span class="ocean-toggle-label"><span class="ocean-toggle-dot" aria-hidden="true"></span>回去</span>' +
+          '</button>';
+        document.body.appendChild(overlay);
+        canvas = overlay.querySelector('canvas');
+        overlay.querySelector('.diamond-sea-return-btn').addEventListener('click', closeSea);
+
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          gl = null;
+          stopLoop();
+        }, false);
+        canvas.addEventListener('webglcontextrestored', () => {
+          if (open && setupGL()) {
+            resize();
+            syncRunState();
+          }
+        }, false);
+      }
+
+      function setupGL() {
+        if (gl) return true;
+        gl = canvas.getContext('webgl', {
+          alpha: false,
+          antialias: false,
+          depth: false,
+          stencil: false,
+          powerPreference: 'low-power',
+          preserveDrawingBuffer: false
+        }) || canvas.getContext('experimental-webgl');
+        if (!gl) return false;
+        function compile(type, src) {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { gl.deleteShader(sh); return null; }
+          return sh;
+        }
+        const vs = compile(gl.VERTEX_SHADER, VS_SRC);
+        const fs = compile(gl.FRAGMENT_SHADER, FS_SRC);
+        if (!vs || !fs) { gl = null; return false; }
+        program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { gl = null; return false; }
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(program, 'aPos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        uRes = gl.getUniformLocation(program, 'uRes');
+        uTime = gl.getUniformLocation(program, 'uTime');
+        uYaw = gl.getUniformLocation(program, 'uYaw');
+        return true;
+      }
+
+      // 与主海洋完全相同的分辨率预算、DPR 上限、动态视口与 viewport 更新方式。
+      function resize() {
+        if (!canvas) return;
+        const vw = Math.max(1, Math.round(window.innerWidth || 1280));
+        let vh;
+        if (isMobileGpu) {
+          if (Math.abs(vw - stableMobileWidth) > 2) {
+            stableMobileWidth = vw;
+            stableMobileHeight = 0;
+          }
+          if (!stableMobileHeight) {
+            stableMobileHeight = Math.max(
+              window.innerHeight || 0,
+              window.visualViewport ? window.visualViewport.height : 0,
+              window.screen ? window.screen.height : 0
+            );
+          }
+          vh = stableMobileHeight;
+        } else {
+          vh = window.innerHeight || 720;
+        }
+        vh = Math.max(1, Math.round(vh));
+        const dpr = Math.min(window.devicePixelRatio || 1, isMobileGpu ? 0.9 : 1.2);
+        const maxW = isMobileGpu ? 460 : 1360;
+        const maxPixels = isMobileGpu ? 210000 : 1100000;
+        let scale = Math.min(dpr, maxW / Math.max(vw, 1));
+        const pxScale = Math.sqrt(maxPixels / Math.max(vw * vh, 1));
+        scale = Math.min(scale, pxScale);
+        const targetW = Math.max(240, Math.round(vw * scale));
+        const targetH = Math.max(180, Math.round(vh * scale));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+
+      function renderFrame(elapsedSec) {
+        if (!gl || !canvas) return;
+        gl.useProgram(program);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform1f(uTime, elapsedSec);
+        gl.uniform1f(uYaw, yaw);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      function tick(now) {
+        if (!running) return;
+        const frameDeltaMs = Math.min(100, Math.max(0, now - lastTickNow));
+        const dt = Math.min(0.1, Math.max(0.001, frameDeltaMs * 0.001));
+        lastTickNow = now;
+        const transitioning =
+          isDraggingOcean ||
+          Math.abs(yawVel) > 0.002 ||
+          Math.abs(targetYaw - yaw) > 0.001;
+
+        // 松手惯性滑行，与主海洋同一阻尼与阻尼系数。
+        if (!isDraggingOcean && Math.abs(yawVel) > 0.0005) {
+          targetYaw += yawVel * dt;
+          yawVel *= Math.exp(-dt * 4.8);
+          if (Math.abs(yawVel) <= 0.0005) yawVel = 0;
+        }
+        if (Math.abs(targetYaw - yaw) > 0.0002) {
+          yaw += (targetYaw - yaw) * Math.min(1, dt * (isDraggingOcean ? 18 : 6.5));
+        } else {
+          yaw = targetYaw;
+        }
+
+        // 桌面端限制到约 60fps；拖动或惯性滑行时仍保持全帧率。
+        if (!isMobileGpu) {
+          if (transitioning) {
+            desktopFrameBudget = 0;
+          } else {
+            const desktopFrameMs = 1000 / 60;
+            desktopFrameBudget += frameDeltaMs;
+            if (desktopFrameBudget < desktopFrameMs - 0.5) {
+              rafId = requestAnimationFrame(tick);
+              return;
+            }
+            desktopFrameBudget = Math.max(0, desktopFrameBudget - desktopFrameMs);
+          }
+        }
+
+        // 移动端观海约 33fps、拖动/惯性态约 50fps，与主海洋一致。
+        if (isMobileGpu) {
+          const minInterval = transitioning ? 20 : 30;
+          if (now - lastRenderNow < minInterval) {
+            rafId = requestAnimationFrame(tick);
+            return;
+          }
+        }
+        lastRenderNow = now;
+        const elapsedSec = pausedElapsed + (now - startTime) * 0.001;
+        renderFrame(elapsedSec);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function startLoop() {
+        if (!open || !gl) return;
+        resize();
+        if (reduceMotion.matches) {
+          stopLoop();
+          renderFrame(pausedElapsed || 12.0);
+          return;
+        }
+        if (running) return;
+        running = true;
+        startTime = performance.now();
+        lastTickNow = startTime;
+        desktopFrameBudget = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function stopLoop() {
+        if (running) {
+          pausedElapsed += (performance.now() - startTime) * 0.001;
+          running = false;
+        }
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      }
+
+      function isActive() { return open && !document.hidden; }
+      function syncRunState() { if (isActive()) startLoop(); else stopLoop(); }
+
+      // 观海模式左右拖动环视（支持手机触控与鼠标拖拽，带惯性阻尼）——参数与主海洋一致。
+      function beginOceanDrag(clientX, pointerId) {
+        if (!open) return;
+        isDraggingOcean = true;
+        activeDragId = pointerId;
+        lastDragX = clientX;
+        lastDragTime = performance.now();
+        yawVel = 0;
+        if (overlay) overlay.classList.add('is-dragging');
+        document.body.classList.add('is-ocean-dragging');
+      }
+
+      function moveOceanDrag(clientX) {
+        if (!isDraggingOcean) return;
+        const now = performance.now();
+        const dx = clientX - lastDragX;
+        const dt = Math.max(0.008, (now - lastDragTime) * 0.001);
+        lastDragX = clientX;
+        lastDragTime = now;
+        const sens = (Math.PI * 0.85) / Math.max(window.innerWidth || 390, 320);
+        const deltaYaw = -dx * sens;
+        targetYaw += deltaYaw;
+        yawVel = yawVel * 0.35 + (deltaYaw / dt) * 0.65;
+        if (reduceMotion.matches) {
+          yaw = targetYaw;
+          renderFrame(pausedElapsed || 12.0);
+        }
+      }
+
+      function endOceanDrag() {
+        if (!isDraggingOcean) return;
+        isDraggingOcean = false;
+        activeDragId = null;
+        if (overlay) overlay.classList.remove('is-dragging');
+        document.body.classList.remove('is-ocean-dragging');
+      }
+
+      window.addEventListener('pointerdown', (e) => {
+        if (!open) return;
+        if (e.target && e.target.closest && e.target.closest('button')) return;
+        if (activeDragId !== null) return;
+        beginOceanDrag(e.clientX, e.pointerId);
+      }, { passive: true });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDraggingOcean || e.pointerId !== activeDragId) return;
+        moveOceanDrag(e.clientX);
+      }, { passive: true });
+
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerId === activeDragId) endOceanDrag();
+      }, { passive: true });
+
+      window.addEventListener('pointercancel', (e) => {
+        if (e.pointerId === activeDragId) endOceanDrag();
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (isDraggingOcean && open) e.preventDefault();
+      }, { passive: false });
+
+      window.addEventListener('resize', () => {
+        if (!canvas) return;
+        resize();
+        if (open && !document.hidden) renderFrame(pausedElapsed || 12.0);
+      }, { passive: true });
+
+      document.addEventListener('visibilitychange', syncRunState);
+      if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', syncRunState);
+
+      function openSea() {
+        if (open) return;
+        ensureOverlay();
+        if (!setupGL()) return;
+        yaw = 0;
+        targetYaw = 0;
+        yawVel = 0;
+        isDraggingOcean = false;
+        activeDragId = null;
+        // 首次打开时先触发一次样式计算，让新插入的覆盖层也能走完整的 0.8s 淡入。
+        void overlay.offsetWidth;
+        open = true;
+        overlay.classList.add('is-open');
+        document.body.classList.add('diamond-sea-open');
+        if (typeof window.syncDiamondSalonWebGL === 'function') {
+          window.syncDiamondSalonWebGL(false);
+        }
+        syncRunState();
+      }
+
+      function closeSea() {
+        if (!open) return;
+        open = false;
+        stopLoop();
+        isDraggingOcean = false;
+        activeDragId = null;
+        yaw = 0;
+        targetYaw = 0;
+        yawVel = 0;
+        if (overlay) overlay.classList.remove('is-open', 'is-dragging');
+        document.body.classList.remove('diamond-sea-open', 'is-ocean-dragging');
+        const salonPage = document.getElementById('market-page-fragrance-salon');
+        if (salonPage && !salonPage.hidden && typeof window.syncDiamondSalonWebGL === 'function') {
+          window.syncDiamondSalonWebGL(true);
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#fragranceViewOceanBtn')) {
+          openSea();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && open) closeSea();
+      });
+    })();
   
