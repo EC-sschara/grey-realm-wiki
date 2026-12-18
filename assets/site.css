@@ -9933,7 +9933,23 @@ body.ocean-view-mode .page-snowfall-overlay { opacity:0 !important; visibility:h
   display: block;
 }
 /* 钻石海「回去」直接复用主海洋的同款按钮；这里只补足钻石海开启状态下的显示规则 */
-.diamond-sea-return-btn { z-index: 10000; }
+.diamond-sea-return-btn {
+  position: fixed;
+  left: 50%;
+  bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 16px);
+  z-index: 10000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.45s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
 body.diamond-sea-open .diamond-sea-return-btn {
   opacity: 1;
   visibility: visible;
@@ -10197,3 +10213,7 @@ body.diamond-sea-open .page-snowfall-overlay {
     animation: none !important;
   }
 }
+
+
+/* 「看火彩海」入口只属于香氛沙龙：作者样式的 display:flex 不能盖过 hidden 属性 */
+#diamondOceanPeekBar[hidden] { display: none !important; }

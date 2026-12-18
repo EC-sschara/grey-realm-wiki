@@ -3723,6 +3723,16 @@
           syncRunState();
         }
       }, false);
+
+      // 退出/进入观海时清除可能残留的拖拽指针状态，避免手机端 touchmove preventDefault 吞掉后续点按。
+      window.resetOceanViewDragState = function () {
+        isDraggingOcean = false;
+        activeDragId = null;
+        yawVel = 0;
+        targetYaw = 0;
+        document.body.classList.remove('is-ocean-dragging');
+      };
+      window.addEventListener('blur', () => window.resetOceanViewDragState());
     }
 
     // ================= 观海模式（「看看海洋」/「看看海洋...？」隐藏全部 UI /「回去」恢复） =================
@@ -3737,16 +3747,31 @@
       function enterOceanMode(triggerBtn) {
         closeDrawer();
         document.body.classList.add('ocean-view-mode');
+        if (typeof window.resetOceanViewDragState === 'function') window.resetOceanViewDragState();
         if (triggerBtn) triggerBtn.blur();
       }
 
       function exitOceanMode() {
         document.body.classList.remove('ocean-view-mode');
+        if (typeof window.resetOceanViewDragState === 'function') window.resetOceanViewDragState();
         exitBtn.blur();
       }
 
       enterBtns.forEach(btn => btn.addEventListener('click', () => enterOceanMode(btn)));
       exitBtn.addEventListener('click', exitOceanMode);
+
+      // 触屏上 click 偶尔会被拖拽/过渡吞掉：同一根手指按下并抬起在「回去」上时也直接退出。
+      let exitTapPointerId = null;
+      exitBtn.addEventListener('pointerdown', (e) => {
+        if (document.body.classList.contains('ocean-view-mode')) exitTapPointerId = e.pointerId;
+      }, { passive: true });
+      exitBtn.addEventListener('pointerup', (e) => {
+        if (exitTapPointerId !== null && e.pointerId === exitTapPointerId) {
+          exitTapPointerId = null;
+          exitOceanMode();
+        }
+      }, { passive: true });
+      exitBtn.addEventListener('pointercancel', () => { exitTapPointerId = null; }, { passive: true });
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && document.body.classList.contains('ocean-view-mode')) {
@@ -4154,6 +4179,7 @@
           cls.contains('snow-mood-active') &&
           !cls.contains('otherworld-active') &&
           !cls.contains('ocean-view-mode') &&
+          !cls.contains('diamond-sea-open') &&
           !document.hidden
         );
       }
@@ -4763,7 +4789,7 @@
         overlay.className = 'diamond-sea-overlay';
         overlay.innerHTML =
           '<canvas id="diamondSeaFullscreenCanvas"></canvas>' +
-          '<button class="ocean-toggle-btn ocean-return-btn diamond-sea-return-btn" type="button" aria-label="返回灰境 WIKI 界面">' +
+          '<button class="ocean-toggle-btn diamond-sea-return-btn" type="button" aria-label="返回灰境 WIKI 界面">' +
           '<span class="ocean-toggle-code">PRISM SEA // RETURN</span>' +
           '<span class="ocean-toggle-label"><span class="ocean-toggle-dot" aria-hidden="true"></span>回去</span>' +
           '</button>';
@@ -5060,6 +5086,9 @@
 
       document.addEventListener('click', (e) => {
         if (e.target.closest('#fragranceViewOceanBtn')) {
+          const salonPage = document.getElementById('market-page-fragrance-salon');
+          const marketView = document.getElementById('view-market');
+          if (!salonPage || salonPage.hidden || !marketView || !marketView.classList.contains('active')) return;
           openSea();
         }
       });
